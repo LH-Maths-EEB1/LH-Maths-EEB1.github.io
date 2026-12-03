@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Vecteurs S6 – ex. 8 à 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: classe, calme, lisible au fond de la salle
+   IDEA: la feuille d'exercices posée sur le bureau, corrigée au stylo rouge
+   PICTURE: la page A4 elle-même, cadrée par une caméra
+   COLOUR and TYPE: bureau sombre, papier blanc, encre rouge Caveat ; énoncé en serif type LaTeX
+   LAYOUT: scène plein écran + barre de commandes en bas */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#20252d;color:#e8ecf2;font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0 0 64px 0;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.nt{transition:none}
+.page{position:absolute;top:0;width:794px;min-height:1123px;background:#fff;color:#111;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:60px 70px;font:17px/1.5 "STIX Two Text",Georgia,serif}
+.hdr{border:1.5px solid #2a3f8f;background:#eef0fb;border-radius:8px;padding:10px 18px 14px;text-align:center;margin-bottom:34px}
+.hdr .top{display:flex;justify-content:space-between;font-size:13px}
+.hdr h1{margin:6px 0 0;font-size:25px;font-weight:700;line-height:1.2}
+.ex{padding:10px 12px;border-radius:6px;outline:3px solid transparent;outline-offset:4px;transition:outline-color .4s}
+.ex.focus{outline-color:#3b82f6}
+.ex h2{font-size:17px;margin:0 0 6px;font-weight:700}
+.ex h2 b{color:#2a3f8f}
+.ex ol{margin:6px 0 0;padding-left:26px}
+.ex li{margin:4px 0}
+.q{border-radius:4px;padding:1px 4px;margin-left:-4px;transition:background .35s}
+.q.hl{background:#fde68a}
+.corr{margin-top:14px;border:1px solid #c9ced8;border-radius:6px;min-height:120px;padding:8px 16px 14px;position:relative}
+.corr .lab{font:600 12px Inter,sans-serif;color:#7a8394;margin-bottom:2px}
+.ln{min-height:46px;border-bottom:1px dotted #c3c8d2;display:flex;align-items:flex-end;padding-bottom:3px}
+.qn{font:600 13px Inter,sans-serif;color:#9aa1ad;margin:10px 0 0}
+.rv{font:700 27px/1.15 Caveat,cursive;color:#c8102e;padding-right:.15em;display:inline-flex;align-items:center;gap:.25em;flex-wrap:wrap;clip-path:inset(-12px 100% -12px 0);transition:clip-path .7s ease-out}
+.rv.shown{clip-path:inset(-12px -.4em -12px -.3em)}
+.v{display:inline-block;position:relative;padding-top:.28em}
+.v::before{content:"";position:absolute;left:.05em;right:.05em;top:.12em;border-top:.075em solid currentColor}
+.v::after{content:"";position:absolute;right:.02em;top:.02em;width:.2em;height:.2em;border:solid currentColor;border-width:.075em .075em 0 0;transform:rotate(45deg)}
+.page .v{padding-top:.22em}
+.c{display:inline-flex;align-items:center}
+.c::before,.c::after{content:"";width:.28em;align-self:stretch;border:.07em solid currentColor;border-radius:50%}
+.c::before{border-right:0;border-top-left-radius:.6em .9em;border-bottom-left-radius:.6em .9em}
+.c::after{border-left:0;border-top-right-radius:.6em .9em;border-bottom-right-radius:.6em .9em}
+.c>span{display:flex;flex-direction:column;align-items:center;line-height:1;padding:.05em .15em;gap:.05em}
+.sq{text-decoration:overline}
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#151920;border-top:1px solid #2c333e;display:flex;align-items:center;gap:14px;padding:0 16px}
+#lbl{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cnt{color:#9aa3b2;font-variant-numeric:tabular-nums;white-space:nowrap}
+#prog{position:absolute;left:0;top:-3px;height:3px;background:#3b82f6;transition:width .4s}
+button{background:#262d38;color:#e8ecf2;border:1px solid #3a4250;border-radius:8px;height:44px;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+button:hover{background:#2f3846}
+button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+body.ov .ex{cursor:zoom-in}
+body.ov .ex:hover{outline-color:rgba(59,130,246,.45)}
+@media(max-width:640px){#bar button.opt{display:none}}
+.ex+.ex{margin-top:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;margin:8px 0 0;padding:0;list-style:none}
+.grid3 li{margin:2px 0}
+.fig{display:block;margin:10px auto 4px}
+.ln.sm{min-height:40px}
+#clock{position:fixed;top:10px;right:12px;display:none;background:rgba(20,24,31,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:4px 10px;color:#fff;pointer-events:none;z-index:10;text-align:right;font-family:Inter,system-ui,sans-serif}
+#clock.on{display:block}
+#clock .t{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+#clock .b{font-size:12px;opacity:.8}
+#rtab{position:fixed;left:12px;top:10px;z-index:12;display:inline-flex;align-items:center;gap:7px;background:rgba(20,24,31,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);color:#e3e8f0;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 12px 5px 10px;font:500 12px/1 Inter,sans-serif;letter-spacing:.01em;cursor:pointer;opacity:.7;transition:opacity .2s,background .2s}
+#rtab:hover,#rtab:focus-visible{opacity:1;background:rgba(20,24,31,.7)}
+#rtab:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+#rtab svg{width:14px;height:14px;flex:none}
+#rtab[aria-expanded=true]{opacity:0;pointer-events:none}
+#rpanel{position:fixed;left:0;top:0;bottom:64px;width:min(360px,85vw);z-index:13;background:#fbfaf7;color:#111;box-shadow:8px 0 30px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .35s ease;overflow-y:auto;padding:16px 18px 20px;font:15px/1.45 "STIX Two Text",Georgia,serif}
+#rpanel.open{transform:none}
+#rpanel h3{font:600 13px Inter,sans-serif;color:#2a3f8f;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+#rclose{background:none;border:0;color:#555;font-size:20px;height:32px;width:32px;cursor:pointer;padding:0}
+#rpanel section{display:none}
+#rpanel section.on{display:block}
+#rpanel h4{font:600 14px Inter,sans-serif;margin:12px 0 6px;color:#222}
+#rpanel ul{margin:0;padding-left:18px}
+#rpanel li{margin:6px 0}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},
+ startup:{pageReady:()=>MathJax.startup.defaultPageReady().then(()=>{if(window.__rf)window.__rf()})}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
+</head>
+<body>
+<div id="clock" aria-hidden="true"><div class="t" id="clkT"></div><div class="b" id="clkB"></div></div>
+<button id="rtab" aria-expanded="false" aria-controls="rpanel" title="Rappel de cours (touche R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Rappel de cours</span></button>
+<aside id="rpanel" aria-label="Rappel de cours"><h3>Rappel de cours <button id="rclose" aria-label="Fermer">×</button></h3><section data-ex="ex8"><h4>Exercice 8 — vecteur directeur</h4><ul><li>\(\vec{u}\) est un vecteur directeur de \(d\) s'il existe deux points distincts \(A\) et \(B\) de \(d\) tels que \(\overrightarrow{AB}=\vec{u}\).</li><li>Un vecteur directeur n'est jamais nul.</li><li>Si \(\vec{u}\) dirige \(d\) : \(\vec{v}\) dirige \(d\) \(\iff\) \(\vec{v}\neq\vec{0}\) et \(\vec{v}\) colinéaire à \(\vec{u}\).</li><li>Colinéarité : \(\det(\vec{u},\vec{v})=xy'-x'y=0\).</li></ul></section><section data-ex="ex9"><h4>Exercice 9 — représentation paramétrique</h4><ul><li>Équation vectorielle de la droite passant par \(A\) et dirigée par \(\vec{u}\) : \(\overrightarrow{AM}=k\vec{u}\), \(k\in\mathbb{R}\).</li><li>Avec \(A(x_0;y_0)\) et \(\vec{u}\begin{pmatrix}\alpha\\\beta\end{pmatrix}\) : \(\begin{cases}x=x_0+k\alpha\\y=y_0+k\beta\end{cases}\quad k\in\mathbb{R}\).</li><li>Pour la droite \((BC)\), on peut prendre \(\vec{u}=\overrightarrow{BC}\).</li><li>L'axe des abscisses est dirigé par \(\vec{i}\begin{pmatrix}1\\0\end{pmatrix}\).</li></ul></section><section data-ex="ex10"><h4>Exercice 10 — exploiter une représentation paramétrique</h4><ul><li>Dans \(\begin{cases}x=x_0+k\alpha\\y=y_0+k\beta\end{cases}\) : \(A(x_0;y_0)\in d\) (pour \(k=0\)) et \(\vec{u}\begin{pmatrix}\alpha\\\beta\end{pmatrix}\) dirige \(d\).</li><li>\(M\in d\iff\) une même valeur de \(k\) vérifie les deux équations.</li><li>Point d'abscisse donnée : on trouve \(k\) avec l'équation en \(x\), puis on calcule \(y\).</li><li>Un point est sur l'axe des abscisses \(\iff y=0\).</li></ul></section></aside>
+<div id="stage"><div id="world">
+ <div class="page" id="p1" style="left:0">
+  <div class="ex" id="ex8">
+<h2><b>Exercice 8</b> Vecteurs directeurs</h2>
+<div>On considère la droite \(d\) passant par les points \(A(1\,;2)\) et \(B(3\,;-4)\).</div>
+<ol>
+<li><span class="q" id="e8q1">Donner un vecteur directeur de \(d\).</span></li>
+<li><span class="q" id="e8q2">Parmi les vecteurs suivants, lesquels sont des vecteurs directeurs de \(d\) ? Justifier.<br>
+\(\vec{u}\begin{pmatrix}1\\-3\end{pmatrix}\) ; \(\vec{v}\begin{pmatrix}-2\\6\end{pmatrix}\) ; \(\vec{w}\begin{pmatrix}3\\1\end{pmatrix}\) ; \(\vec{z}\begin{pmatrix}0\\0\end{pmatrix}\).</span></li>
+<li><span class="q" id="e8q3">Donner un vecteur directeur de \(d\) dont l'abscisse vaut \(5\).</span></li>
+</ol>
+<div class="corr"><div class="lab">Correction</div>
+<div class="qn">1.</div>
+<div class="ln"><span class="rv" id="h1">\(\overrightarrow{AB}\begin{pmatrix}3-1\\-4-2\end{pmatrix}\) donc \(\overrightarrow{AB}\begin{pmatrix}2\\-6\end{pmatrix}\) est un vecteur directeur de \(d\).</span></div>
+<div class="qn">2.</div>
+<div class="ln"><span class="rv" id="h2">\(\det(\overrightarrow{AB},\vec{u})=2\times(-3)-1\times(-6)=0\) : \(\vec{u}\) est directeur.</span></div>
+<div class="ln"><span class="rv" id="h3">\(\det(\overrightarrow{AB},\vec{v})=2\times 6-(-2)\times(-6)=0\) : \(\vec{v}\) est directeur.</span></div>
+<div class="ln"><span class="rv" id="h4">\(\det(\overrightarrow{AB},\vec{w})=2\times 1-3\times(-6)=20\neq 0\) : \(\vec{w}\) ne l'est pas.</span></div>
+<div class="ln"><span class="rv" id="h5">\(\vec{z}=\vec{0}\) : un vecteur directeur n'est jamais nul.</span></div>
+<div class="qn">3.</div>
+<div class="ln"><span class="rv" id="h6">\(5\vec{u}\begin{pmatrix}5\\-15\end{pmatrix}\) est colinéaire à \(\overrightarrow{AB}\) et non nul : il convient.</span></div>
+</div></div>
+ </div>
+ <div class="page" id="p2" style="left:874px">
+  <div class="ex" id="ex9">
+<h2><b>Exercice 9</b> Écrire une représentation paramétrique</h2>
+<div>Dans chaque cas, écrire l'équation vectorielle puis une représentation paramétrique de la droite.</div>
+<ol>
+<li><span class="q" id="e9q1">La droite \(d_1\) passant par \(A(2\,;-1)\) et de vecteur directeur \(\vec{u}\begin{pmatrix}3\\4\end{pmatrix}\).</span></li>
+<li><span class="q" id="e9q2">La droite \((BC)\), avec \(B(-1\,;5)\) et \(C(3\,;1)\).</span></li>
+<li><span class="q" id="e9q3">La droite \(d_3\) passant par \(D(0\,;4)\) et parallèle à l'axe des abscisses.</span></li>
+</ol>
+<div class="corr"><div class="lab">Correction</div>
+<div class="qn">1.</div>
+<div class="ln"><span class="rv" id="i1">\(\overrightarrow{AM}=k\vec{u}\), \(k\in\mathbb{R}\)</span></div>
+<div class="ln"><span class="rv" id="i2">\(\begin{cases}x=2+3k\\y=-1+4k\end{cases}\quad k\in\mathbb{R}\)</span></div>
+<div class="qn">2.</div>
+<div class="ln"><span class="rv" id="i3">\(\overrightarrow{BC}\begin{pmatrix}3-(-1)\\1-5\end{pmatrix}\) donc \(\overrightarrow{BC}\begin{pmatrix}4\\-4\end{pmatrix}\) ; \(\overrightarrow{BM}=k\overrightarrow{BC}\)</span></div>
+<div class="ln"><span class="rv" id="i4">\(\begin{cases}x=-1+4k\\y=5-4k\end{cases}\quad k\in\mathbb{R}\)</span></div>
+<div class="qn">3.</div>
+<div class="ln"><span class="rv" id="i5">L'axe des abscisses est dirigé par \(\vec{i}\begin{pmatrix}1\\0\end{pmatrix}\) ; \(\overrightarrow{DM}=k\vec{i}\)</span></div>
+<div class="ln"><span class="rv" id="i6">\(\begin{cases}x=k\\y=4\end{cases}\quad k\in\mathbb{R}\)</span></div>
+</div></div>
+  <div class="ex" id="ex10">
+<h2><b>Exercice 10</b> Exploiter une représentation paramétrique</h2>
+<div>On considère la droite \(d\) de représentation paramétrique \(\begin{cases}x=1+2k\\y=-3+k\end{cases}\quad k\in\mathbb{R}\).</div>
+<ol>
+<li><span class="q" id="e10q1">Donner un point de \(d\) et un vecteur directeur de \(d\).</span></li>
+<li><span class="q" id="e10q2">Les points \(P(5\,;-1)\) et \(Q(-3\,;-4)\) appartiennent-ils à la droite \(d\) ?</span></li>
+<li><span class="q" id="e10q3">Déterminer l'ordonnée du point de \(d\) d'abscisse \(7\).</span></li>
+<li><span class="q" id="e10q4">Déterminer le point d'intersection de \(d\) avec l'axe des abscisses.</span></li>
+</ol>
+<div class="corr"><div class="lab">Correction</div>
+<div class="qn">1.</div>
+<div class="ln"><span class="rv" id="j1">Pour \(k=0\) : \(A(1\,;-3)\in d\) ; vecteur directeur \(\vec{u}\begin{pmatrix}2\\1\end{pmatrix}\)</span></div>
+<div class="qn">2.</div>
+<div class="ln"><span class="rv" id="j2">\(P\) : \(5=1+2k \iff k=2\), puis \(y=-3+2=-1\) ✓ donc \(P\in d\).</span></div>
+<div class="ln"><span class="rv" id="j3">\(Q\) : \(-3=1+2k \iff k=-2\), puis \(y=-3-2=-5\neq-4\) donc \(Q\notin d\).</span></div>
+<div class="qn">3.</div>
+<div class="ln"><span class="rv" id="j4">\(7=1+2k \iff k=3\), donc \(y=-3+3=0\).</span></div>
+<div class="qn">4.</div>
+<div class="ln"><span class="rv" id="j5">\(y=0 \iff -3+k=0 \iff k=3\), donc \(x=1+2\times3=7\).</span></div>
+<div class="ln"><span class="rv" id="j6">Le point d'intersection est \((7\,;0)\) : c'est le point de la question 3.</span></div>
+</div></div>
+ </div>
+</div></div>
+<div id="bar">
+ <div id="prog"></div><div id="lbl"></div><div id="cnt"></div>
+ <button id="bp" aria-label="Étape précédente">◀ Préc.</button>
+ <button id="bn" aria-label="Étape suivante">Suiv. ▶</button>
+ <button id="bo" class="opt">Vue d'ensemble</button>
+ <button id="bf" class="opt">Plein écran</button>
+</div>
+<script>
+{
+const steps=[{"focus": "all", "label": "Vue d'ensemble"}, {"focus": "ex8", "label": "Exercice 8 — énoncé"}, {"focus": "ex8", "label": "Q1 : un vecteur directeur", "hl": "e8q1"}, {"focus": "ex8", "label": "Q1 : vecteur AB", "reveal": "h1", "hl": "e8q1"}, {"focus": "ex8", "label": "Q2 : lesquels sont directeurs ?", "hl": "e8q2"}, {"focus": "ex8", "label": "Q2 : vecteur u", "reveal": "h2", "hl": "e8q2"}, {"focus": "ex8", "label": "Q2 : vecteur v", "reveal": "h3", "hl": "e8q2"}, {"focus": "ex8", "label": "Q2 : vecteur w", "reveal": "h4", "hl": "e8q2"}, {"focus": "ex8", "label": "Q2 : vecteur nul", "reveal": "h5", "hl": "e8q2"}, {"focus": "ex8", "label": "Q3 : abscisse 5", "hl": "e8q3"}, {"focus": "ex8", "label": "Q3 : réponse", "reveal": "h6", "hl": "e8q3"}, {"focus": "p2", "label": "Page suivante"}, {"focus": "ex9", "label": "Exercice 9 — énoncé"}, {"focus": "ex9", "label": "Q1 : droite d1", "hl": "e9q1"}, {"focus": "ex9", "label": "Q1 : équation vectorielle", "reveal": "i1", "hl": "e9q1"}, {"focus": "ex9", "label": "Q1 : représentation paramétrique", "reveal": "i2", "hl": "e9q1"}, {"focus": "ex9", "label": "Q2 : droite (BC)", "hl": "e9q2"}, {"focus": "ex9", "label": "Q2 : vecteur BC", "reveal": "i3", "hl": "e9q2"}, {"focus": "ex9", "label": "Q2 : représentation paramétrique", "reveal": "i4", "hl": "e9q2"}, {"focus": "ex9", "label": "Q3 : droite d3", "hl": "e9q3"}, {"focus": "ex9", "label": "Q3 : vecteur directeur", "reveal": "i5", "hl": "e9q3"}, {"focus": "ex9", "label": "Q3 : représentation paramétrique", "reveal": "i6", "hl": "e9q3"}, {"focus": "ex10", "label": "Exercice 10 — énoncé"}, {"focus": "ex10", "label": "Q1 : point et vecteur", "hl": "e10q1"}, {"focus": "ex10", "label": "Q1 : réponse", "reveal": "j1", "hl": "e10q1"}, {"focus": "ex10", "label": "Q2 : P et Q", "hl": "e10q2"}, {"focus": "ex10", "label": "Q2 : point P", "reveal": "j2", "hl": "e10q2"}, {"focus": "ex10", "label": "Q2 : point Q", "reveal": "j3", "hl": "e10q2"}, {"focus": "ex10", "label": "Q3 : abscisse 7", "hl": "e10q3"}, {"focus": "ex10", "label": "Q3 : ordonnée", "reveal": "j4", "hl": "e10q3"}, {"focus": "ex10", "label": "Q4 : axe des abscisses", "hl": "e10q4"}, {"focus": "ex10", "label": "Q4 : calcul", "reveal": "j5", "hl": "e10q4"}, {"focus": "ex10", "label": "Q4 : conclusion", "reveal": "j6", "hl": "e10q4"}, {"focus": "all", "label": "Correction terminée"}];
+const N=steps.length, revealAt={};
+steps.forEach((s,i)=>{if(s.reveal&&revealAt[s.reveal]===undefined)revealAt[s.reveal]=i});
+const stage=document.getElementById('stage'), world=document.getElementById('world');
+let cur=0, scale=1, overview=false, peek=null;
+const isOv=()=>overview||/^(all|p\d+)$/.test(steps[cur].focus);
+function toggleOv(){if(peek){peek=null;overview=true}else overview=!overview;render()}
+
+function rectOf(id){
+ const wr=world.getBoundingClientRect();
+ let els=id==='all'?[...document.querySelectorAll('.page')]:[document.getElementById(id)];
+ let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+ els.forEach(e=>{const r=e.getBoundingClientRect();x1=Math.min(x1,(r.left-wr.left)/scale);y1=Math.min(y1,(r.top-wr.top)/scale);x2=Math.max(x2,(r.right-wr.left)/scale);y2=Math.max(y2,(r.bottom-wr.top)/scale)});
+ const m=14;return {x:x1-m,y:y1-m,w:x2-x1+2*m,h:y2-y1+2*m};
+}
+function frame(id,instant){
+ const r=rectOf(id), st=stage.getBoundingClientRect(), m=20;
+ const s=Math.min((st.width-2*m)/r.w,(st.height-2*m)/r.h,4);
+ const tx=st.width/2-(r.x+r.w/2)*s, ty=st.height/2-(r.y+r.h/2)*s;
+ if(instant)world.classList.add('nt');
+ world.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
+ scale=s;
+ if(instant){world.getBoundingClientRect();world.classList.remove('nt')}
+}
+function render(instant){
+ const s=steps[cur];
+ for(const id in revealAt)document.getElementById(id).classList.toggle('shown',revealAt[id]<=cur);
+ document.querySelectorAll('.q').forEach(q=>q.classList.toggle('hl',(!overview||peek)&&q.id===s.hl));
+ let f=peek||(overview?'all':s.focus);
+ const el=f!=='all'&&document.getElementById(f);
+ const ex=el&&el.closest('.ex');
+ if(ex)f=ex.id;
+ window.__curEx=ex?ex.id:null;if(window.__ds)window.__ds();
+ document.querySelectorAll('.ex').forEach(e=>e.classList.toggle('focus',(peek||!overview)&&e.id===f));
+ document.body.classList.toggle('ov',!peek&&isOv());
+ frame(f,instant);
+ document.getElementById('lbl').textContent=peek?'Zoom : '+document.querySelector('#'+peek+' h2 b').textContent+' — étape inchangée':(overview?"Vue d'ensemble":s.label);
+ document.getElementById('cnt').textContent=(cur+1)+' / '+N;
+ document.getElementById('prog').style.width=(100*cur/(N-1))+'%';
+ history.replaceState(null,'','#e'+(cur+1));
+}
+function go(i){cur=Math.max(0,Math.min(N-1,i));overview=false;peek=null;render()}
+function fromHash(){const m=/^#e(\d+)$/.exec(location.hash);if(m){cur=Math.max(0,Math.min(N-1,+m[1]-1))}}
+document.getElementById('bn').onclick=e=>{e.stopPropagation();go(cur+1)};
+document.getElementById('bp').onclick=e=>{e.stopPropagation();go(cur-1)};
+document.getElementById('bo').onclick=e=>{e.stopPropagation();toggleOv()};
+document.getElementById('bf').onclick=e=>{e.stopPropagation();fs()};
+function fs(){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(err){}}
+stage.addEventListener('click',e=>{
+ if(peek){peek=null;render();return}
+ if(isOv()){const ex=e.target.closest('.ex');if(ex){peek=ex.id;render();return}}
+ e.shiftKey?go(cur-1):go(cur+1)});
+document.addEventListener('keydown',e=>{
+ const k=e.key;
+ if(['ArrowRight',' ','Enter','PageDown'].includes(k)){e.preventDefault();go(cur+1)}
+ else if(['ArrowLeft','Backspace','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+ else if(k==='Home'){go(0)}else if(k==='End'){go(N-1)}
+ else if(k==='o'||k==='O'){toggleOv()}
+ else if(k==='Escape'&&peek){peek=null;render()}
+ else if(k==='f'||k==='F'){fs()}
+});
+window.addEventListener('hashchange',()=>{fromHash();overview=false;peek=null;render()});
+window.__rf=()=>render(true);
+fromHash();
+render(true);
+const ro=new ResizeObserver(()=>render(true));ro.observe(stage);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render(true));
+}
+</script>
+<script>
+{
+const BELLS=['08:10','08:55','09:00','09:45','09:50','10:35','10:55','11:40','11:45','12:30','12:35','13:20','13:25','14:10','14:15','15:00','15:05','15:50'];
+const clk=document.getElementById('clock'),T=document.getElementById('clkT'),B=document.getElementById('clkB');
+const p2=n=>String(n).padStart(2,'0');
+function tick(){
+ const d=new Date(),m=d.getHours()*60+d.getMinutes(),wd=d.getDay();
+ T.textContent=p2(d.getHours())+':'+p2(d.getMinutes());
+ let nx=null;
+ if(wd!==0&&wd!==6)nx=BELLS.find(b=>{const[h,mm]=b.split(':').map(Number);return h*60+mm>m});
+ B.textContent=nx?'Sonnerie à '+nx.replace(':','h'):'Fin des cours';
+}
+function upd(){clk.classList.toggle('on',!!document.fullscreenElement);tick()}
+document.addEventListener('fullscreenchange',upd);
+setInterval(tick,15000);upd();
+}
+</script>
+<script>
+{
+const panel=document.getElementById('rpanel'),tab=document.getElementById('rtab');
+const secs=[...panel.querySelectorAll('section')];
+function sync(){const cur=window.__curEx;const has=secs.some(s=>s.dataset.ex===cur);secs.forEach(s=>s.classList.toggle('on',!has||s.dataset.ex===cur))}
+window.__ds=sync;
+function setOpen(o){panel.classList.toggle('open',o);tab.setAttribute('aria-expanded',o);sync()}
+tab.onclick=e=>{e.stopPropagation();setOpen(!panel.classList.contains('open'))};
+document.getElementById('rclose').onclick=e=>{e.stopPropagation();setOpen(false)};
+panel.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('keydown',e=>{
+ if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey){setOpen(!panel.classList.contains('open'))}
+ else if(e.key==='Escape'&&panel.classList.contains('open')){e.stopImmediatePropagation();setOpen(false)}
+},true);
+sync();
+}
+</script>
+</body>
+</html>

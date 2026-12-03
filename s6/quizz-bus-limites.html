@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QuizzDansLeBus Limites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: révision ludique pour élèves de S6
+   IDEA une appli de cartes de révision, comme un jeu de cartes colorées qu'on retourne
+   PICTURE la carte-question géante au centre, avec ses 4 réponses en grosses tuiles
+   COLOUR blanc, encre bleu nuit, bleu #2563eb dominant, orange #ea580c, vert #16a34a, rouge pour l'erreur
+   TYPE Fredoka (titres, chiffres) + Nunito (texte)
+   LAYOUT colonne unique de 560px max, barre d'onglets fixe en bas, sur ordinateur la colonne reste centrée */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1424);--ink:light-dark(#14203a,#e8edf7);--mute:light-dark(#5a6680,#9aa7c0);--card:light-dark(#ffffff,#16203a);--line:light-dark(#dfe5f0,#2a3656);--blue:#2563eb;--orange:#ea580c;--green:#16a34a;--red:#dc2626;--blueT:light-dark(#eaf1ff,#16264d);--orangeT:light-dark(#fff1e8,#3a2112);--greenT:light-dark(#e8f7ee,#0f2e1d);--redT:light-dark(#fdecec,#3a1416)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3,.fred{font-family:Fredoka,Nunito,sans-serif;letter-spacing:-.01em}
+#app{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.tag-bus{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--greenT);color:var(--green);font-weight:800;font-size:15px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 10px}
+header h1{font-size:28px;line-height:1.05;margin:0}
+header h1 small{display:block;font:700 14px Nunito,sans-serif;color:var(--mute);margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font:700 14px Nunito,sans-serif;white-space:nowrap}
+.streak{background:var(--orangeT);color:var(--orange)}
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tab{border-radius:16px;padding:12px 8px;font:600 17px Fredoka,sans-serif;background:var(--blueT);color:var(--blue);transition:transform .15s}
+.tab[aria-selected=true]{background:var(--blue);color:#fff}
+.tab:active{transform:scale(.97)}
+.pane{display:none}.pane.on{display:block}
+/* ---- quiz blanc ---- */
+.timer{display:flex;align-items:center;gap:14px;background:var(--blue);color:#fff;border-radius:22px;padding:14px 16px;margin:6px 0 14px}
+.timer .t{font:700 40px Fredoka,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+.timer .lbl{font-size:14px;opacity:.9;flex:1}
+.timer .lbl b{display:block;font-size:16px;opacity:1}
+.tb{background:rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;min-height:44px}
+.score{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-weight:700;color:var(--mute);font-size:15px}
+.score b{font:700 22px Fredoka,sans-serif;color:var(--ink)}
+.ex{border-radius:22px;border:2px solid var(--c);background:var(--t);padding:14px 14px 6px;margin-bottom:14px}
+.ex h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:21px;color:var(--c)}
+.ex h2 span{font:800 14px Nunito,sans-serif}
+.ex p.st{margin:0 0 8px;font-size:15px}
+.q{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;border:1px solid var(--line)}
+.qh{display:flex;align-items:center;gap:10px}
+.qh .l{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 15px Fredoka,sans-serif}
+.qh .m{flex:1;overflow-x:auto}
+.qh .pts{font-size:13px;color:var(--mute);white-space:nowrap}
+.sol{margin-top:10px;display:none;border-top:2px dashed var(--line);padding-top:10px}
+.q.open .sol{display:block;animation:pop .35s ease}
+.sol ol{margin:0;padding-left:20px}
+.sol li{margin:4px 0;overflow-x:auto}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bt{border-radius:12px;padding:10px 14px;font-weight:800;font-size:15px;min-height:44px}
+.bt.show{background:var(--c);color:#fff}
+.bt.ok{background:var(--greenT);color:var(--green)}
+.bt.ko{background:var(--redT);color:var(--red)}
+.bt.sel.ok{background:var(--green);color:#fff}
+.bt.sel.ko{background:var(--red);color:#fff}
+.graph{background:var(--card);border-radius:12px;margin-top:8px;border:1px solid var(--line)}
+.graph svg{display:block;width:100%;height:auto}
+/* ---- QCM ---- */
+.themes{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.th{flex:none;border-radius:999px;padding:9px 14px;font-weight:800;font-size:14px;background:var(--blueT);color:var(--blue);min-height:40px}
+.th.on{background:var(--ink);color:var(--bg)}
+.prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.prog i{height:10px;border-radius:6px;background:var(--line);transition:background .3s}
+.prog i.cur{background:var(--blue)}.prog i.g{background:var(--green)}.prog i.r{background:var(--red)}
+.card{background:linear-gradient(160deg,var(--blue),#1d4ed8);color:#fff;border-radius:26px;padding:20px 18px 22px;min-height:180px;display:flex;flex-direction:column;justify-content:center;gap:10px;box-shadow:0 10px 0 #1e3a8a;margin-bottom:22px;animation:flip .45s ease}
+.card .tag{font-weight:800;font-size:13px;opacity:.85}
+.card .qq{font:600 21px/1.35 Fredoka,sans-serif;overflow-x:auto}
+.card .qq mjx-container{color:#fff}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;min-height:58px;font-weight:700;font-size:17px;box-shadow:0 4px 0 var(--line);transition:transform .1s,border-color .2s,background .2s}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--blueT);color:var(--blue);font:700 16px Fredoka,sans-serif}
+.opt .a{flex:1;overflow-x:auto}
+.opt.good{border-color:var(--green);background:var(--greenT);box-shadow:0 4px 0 var(--green)}
+.opt.good .k{background:var(--green);color:#fff}
+.opt.bad{border-color:var(--red);background:var(--redT);box-shadow:0 4px 0 var(--red);animation:shake .35s}
+.opt.bad .k{background:var(--red);color:#fff}
+.opt.dim{opacity:.55}
+.fb{margin-top:14px;border-radius:18px;padding:14px;display:none;animation:pop .3s ease}
+.fb.on{display:block}
+.fb.g{background:var(--greenT);border:2px solid var(--green)}
+.fb.r{background:var(--redT);border:2px solid var(--red)}
+.fb h3{margin:0 0 4px;font-size:20px}
+.fb.g h3{color:var(--green)}.fb.r h3{color:var(--red)}
+.fb p{margin:4px 0;overflow-x:auto}
+.next{width:100%;margin-top:12px;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px;font:600 18px Fredoka,sans-serif;min-height:52px}
+.end{text-align:center;padding:10px 0}
+.big{font:700 clamp(64px,22vw,96px)/1 Fredoka,sans-serif;color:var(--blue)}
+.end h2{margin:6px 0 4px;font-size:26px}
+.end p{color:var(--mute);margin:0 0 16px}
+.rev{text-align:left;display:grid;gap:8px;margin-bottom:14px}
+.rv{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rv b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px}
+.rv .m{flex:1;overflow-x:auto;font-size:15px}
+.best{font-size:14px;color:var(--mute);margin-top:8px}
+.share{margin:18px 0 6px;padding:16px;border-radius:20px;background:var(--orangeT);border:2px solid var(--orange);text-align:left}
+.share h3{margin:0 0 4px;color:var(--orange);font-size:20px}
+.share p{margin:0 0 10px;color:var(--ink);font-size:15px}
+.share label{display:block;font-weight:800;font-size:14px;margin-bottom:4px}
+.share input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.sbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sb{border-radius:14px;padding:12px;font-weight:800;font-size:15px;min-height:48px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.sb.copy{background:var(--orange);color:#fff}
+.sb.wa{background:#1fa855;color:#fff}
+.share .done{font-size:14px;color:var(--green);font-weight:800;margin-top:8px;min-height:20px}
+.defi{border-radius:18px;padding:12px 14px;margin-bottom:12px;background:var(--orange);color:#fff;font-weight:800}
+.defi small{display:block;font-weight:700;opacity:.9}
+.vs{font:700 22px Fredoka,sans-serif;margin:4px 0 10px}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+mjx-container{max-width:100%}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes flip{from{transform:rotateX(70deg) translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},startup:{typeset:true}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>QuizzDansLeBus<small>S6MA5 · Chapitre 4 · Limites de fonctions</small></h1>
+  <span class="chip streak" id="streak" title="Série de bonnes réponses">Série : 0</span>
+</header>
+<p class="tag-bus">Entre deux séances de scrolling, pensez au QuizzDansLeBus !</p>
+
+<!-- ===== Onglet 1 : quiz blanc ===== -->
+<section class="pane on" id="p-blanc" role="tabpanel">
+  <div class="timer">
+    <div class="t" id="clock">15:00</div>
+    <div class="lbl"><b>Conditions réelles</b>15 min, sans calculatrice</div>
+    <button class="tb" id="tgo">Démarrer</button>
+    <button class="tb" id="trs" aria-label="Remettre à zéro">↺</button>
+  </div>
+  <div class="score"><span>Fais le quiz sur papier, puis ouvre chaque corrigé et auto-évalue-toi.</span><b id="sc">0 / 10</b></div>
+  <div id="exos"></div>
+</section>
+
+<!-- ===== Onglet 2 : QCM ===== -->
+<section class="pane" id="p-qcm" role="tabpanel">
+  <div class="themes" id="themes"></div>
+  <div id="qcm"></div>
+</section>
+</div>
+
+<nav><div class="in" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-p="p-blanc" id="t1">Quiz blanc</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="p-qcm" id="t2">QCM de révision</button>
+</div></nav>
+<canvas id="conf"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const tp=el=>{try{if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{});}}catch(e){}};
+let store={};try{store=JSON.parse(localStorage.getItem('qa-lim')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('qa-lim',JSON.stringify(store))}catch(e){}};
+
+/* ---------- onglets ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+  window.scrollTo(0,0);
+});
+
+/* ---------- quiz blanc ---------- */
+const graph=()=>{const W=320,H=220,x0=-4,x1=10,y0=-5,y1=5,X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/(y1-y0)*H;
+  let g='';for(let i=x0;i<=x1;i++)g+=`<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="${H}" stroke="var(--line)"/>`;
+  for(let j=y0;j<=y1;j++)g+=`<line x1="0" y1="${Y(j)}" x2="${W}" y2="${Y(j)}" stroke="var(--line)"/>`;
+  const path=(a,b)=>{let d='';for(let k=0;k<=80;k++){const x=a+(b-a)*k/80,y=(x+1)/(4-x);if(y<y0-1||y>y1+1)continue;d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);}return d};
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe de f avec asymptotes x=4 et y=-1">${g}
+  <line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="var(--ink)" stroke-width="1.5"/>
+  <line x1="${X(4)}" y1="0" x2="${X(4)}" y2="${H}" stroke="var(--orange)" stroke-width="2" stroke-dasharray="6 5"/>
+  <line x1="0" y1="${Y(-1)}" x2="${W}" y2="${Y(-1)}" stroke="var(--orange)" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="${path(-4,3.75)}" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="${path(4.25,10)}" fill="none" stroke="var(--blue)" stroke-width="3"/>
+  <text x="${X(4)+6}" y="16" font-size="13" font-weight="800" fill="var(--orange)">x = 4</text>
+  <text x="${W-56}" y="${Y(-1)-6}" font-size="13" font-weight="800" fill="var(--orange)">y = −1</text></svg>`};
+const EX=[
+ {n:'Exercice 1',c:'--blue',t:'--blueT',pts:'1,5 pt',st:'Réponse seule, sans justification (0,5 point par question).',qs:[
+  {l:'a',p:.5,m:'\\(\\displaystyle\\lim_{x\\to+\\infty}x^3\\)',s:['Puissance de \\(x\\) en \\(+\\infty\\) : \\(\\displaystyle\\lim_{x\\to+\\infty}x^3=+\\infty\\).']},
+  {l:'b',p:.5,m:'\\(\\displaystyle\\lim_{x\\to-\\infty}x^3\\)',s:['Puissance impaire : le signe est conservé.','\\(\\displaystyle\\lim_{x\\to-\\infty}x^3=-\\infty\\).']},
+  {l:'c',p:.5,m:'\\(\\displaystyle\\lim_{x\\to0^-}\\frac1x\\)',s:['« \\(\\frac{1}{0^-}\\) » : \\(\\displaystyle\\lim_{x\\to0^-}\\frac1x=-\\infty\\).']}]},
+ {n:'Exercice 2',c:'--orange',t:'--orangeT',pts:'6 pts',st:'Calculer en justifiant (nommer la règle utilisée).',qs:[
+  {l:'a',p:1,m:'\\(\\displaystyle\\lim_{x\\to+\\infty}\\left(-2x^3+5x^2-1\\right)\\)',s:['Méthode directe : « \\(-\\infty+\\infty\\) », forme indéterminée.','Terme de plus haut degré : \\(\\displaystyle\\lim_{x\\to+\\infty}(-2x^3)=-\\infty\\).','Donc la limite vaut \\(-\\infty\\).']},
+  {l:'b',p:2,m:'\\(\\displaystyle\\lim_{x\\to4^\\pm}\\frac{x+1}{4-x}\\)',s:['\\(\\displaystyle\\lim_{x\\to4}(x+1)=5\\) et \\(\\displaystyle\\lim_{x\\to4}(4-x)=0\\) : « \\(\\frac50\\) ».','Si \\(x<4\\) : \\(4-x>0\\), donc \\(\\displaystyle\\lim_{x\\to4^-}\\frac{x+1}{4-x}=+\\infty\\) par quotient.','Si \\(x>4\\) : \\(4-x<0\\), donc \\(\\displaystyle\\lim_{x\\to4^+}\\frac{x+1}{4-x}=-\\infty\\).','Asymptote verticale d\'équation \\(x=4\\).']},
+  {l:'c',p:2,m:'\\(\\displaystyle\\lim_{x\\to5}\\frac{x^2-25}{x-5}\\)',s:['On remplace : « \\(\\frac00\\) », forme indéterminée.','\\(x^2-25=(x-5)(x+5)\\), donc pour \\(x\\neq5\\) : \\(\\dfrac{x^2-25}{x-5}=x+5\\).','Donc la limite vaut \\(5+5=10\\).']},
+  {l:'d',p:1,m:'\\(\\displaystyle\\lim_{x\\to+\\infty}\\sqrt{4+\\frac1x}\\)',s:['\\(\\displaystyle\\lim_{x\\to+\\infty}\\frac1x=0\\), donc \\(\\displaystyle\\lim_{x\\to+\\infty}\\left(4+\\frac1x\\right)=4\\) par somme.','\\(\\sqrt4=2\\), donc la limite vaut \\(2\\) par composée.']}]},
+ {n:'Exercice 3',c:'--green',t:'--greenT',pts:'2,5 pts',st:'À l\'aide de l\'exercice 2, déterminer l\'allure de la courbe de \\(f(x)=\\dfrac{x+1}{4-x}\\) en faisant apparaître ses asymptotes. On pourra déterminer les limites de \\(f\\) en \\(\\pm\\infty\\).',qs:[
+  {l:'1',p:1,m:'Limites en \\(\\pm\\infty\\)',s:['Méthode directe : « \\(\\frac{\\infty}{\\infty}\\) », forme indéterminée.','On factorise par \\(x\\) : \\(f(x)=\\dfrac{1+\\frac1x}{\\frac4x-1}\\) pour \\(x\\neq0\\).','Donc \\(\\displaystyle\\lim_{x\\to\\pm\\infty}f(x)=\\frac{1}{-1}=-1\\) : asymptote horizontale \\(y=-1\\).']},
+  {l:'2',p:1.5,m:'Allure de la courbe',s:['Asymptote verticale \\(x=4\\) (exercice 2 b) : \\(f\\to+\\infty\\) à gauche, \\(f\\to-\\infty\\) à droite.','Quelques points : \\(f(-1)=0\\) et \\(f(0)=\\frac14\\).'],g:true}]}
+];
+let self={};
+const scoreUpd=()=>{let s=0;EX.forEach((e,i)=>e.qs.forEach((q,j)=>{if(self[i+'-'+j]===1)s+=q.p}));$('#sc').textContent=String(s).replace('.',',')+' / 10'};
+$('#exos').innerHTML=EX.map((e,i)=>`<article class="ex" style="--c:var(${e.c});--t:var(${e.t})"><h2>${e.n}<span>${e.pts}</span></h2><p class="st">${e.st}</p>${e.qs.map((q,j)=>`
+ <div class="q" id="q${i}-${j}"><div class="qh"><span class="l">${q.l}</span><span class="m">${q.m}</span><span class="pts">${String(q.p).replace('.',',')} pt</span></div>
+ <div class="acts"><button class="bt show" data-k="${i}-${j}">Voir le corrigé</button></div>
+ <div class="sol"><ol>${q.s.map(x=>`<li>${x}</li>`).join('')}</ol>${q.g?`<div class="graph">${graph()}</div>`:''}
+  <div class="acts"><button class="bt ok" data-ev="${i}-${j}" data-v="1">✓ J'avais juste</button><button class="bt ko" data-ev="${i}-${j}" data-v="0">✗ À revoir</button></div></div></div>`).join('')}</article>`).join('');
+$('#exos').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.k){const q=$('#q'+b.dataset.k);q.classList.toggle('open');b.textContent=q.classList.contains('open')?'Cacher le corrigé':'Voir le corrigé';}
+  if(b.dataset.ev){self[b.dataset.ev]=+b.dataset.v;b.parentNode.querySelectorAll('.bt').forEach(x=>x.classList.toggle('sel',x===b));scoreUpd();}
+});
+/* minuteur */
+let left=900,tick=null;
+const showT=()=>{$('#clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')};
+$('#tgo').onclick=()=>{if(tick){clearInterval(tick);tick=null;$('#tgo').textContent='Reprendre';return;}
+  $('#tgo').textContent='Pause';tick=setInterval(()=>{left--;showT();if(left<=0){clearInterval(tick);tick=null;left=0;showT();$('#tgo').textContent='Terminé';}},1000)};
+$('#trs').onclick=()=>{clearInterval(tick);tick=null;left=900;showT();$('#tgo').textContent='Démarrer'};
+
+/* ---------- banque QCM ---------- */
+// t : inf / a / fi / comp ; c : [réponse, juste?, explication]
+const B=[
+ {t:'inf',q:'\\(\\displaystyle\\lim_{x\\to+\\infty}\\frac1x\\)',c:[['\\(0\\)',1,'Quand \\(x\\) devient très grand, \\(\\frac1x\\) devient très petit : la limite est \\(0\\).'],['\\(+\\infty\\)',0,'C\'est le dénominateur qui grandit, pas la fraction : \\(\\frac1x\\) se rapproche de \\(0\\).'],['\\(1\\)',0,'Le numérateur reste 1, mais on divise par un nombre de plus en plus grand : la limite est \\(0\\).'],['Elle n\'existe pas',0,'Elle existe : \\(\\frac1x\\) s\'accumule autour de \\(0\\).']]},
+ {t:'inf',q:'\\(\\displaystyle\\lim_{x\\to-\\infty}x^2\\)',c:[['\\(+\\infty\\)',1,'Un carré est positif et devient très grand : \\(+\\infty\\).'],['\\(-\\infty\\)',0,'Un carré est toujours positif : \\((-1000)^2=1\\,000\\,000\\).'],['\\(0\\)',0,'\\(x^2\\) grandit sans limite, il ne se rapproche pas de \\(0\\).'],['Forme indéterminée',0,'Pas d\'indétermination ici : c\'est une fonction de référence, sa limite est \\(+\\infty\\).']]},
+ {t:'inf',q:'\\(\\displaystyle\\lim_{x\\to-\\infty}x^3\\)',c:[['\\(-\\infty\\)',1,'Puissance impaire : le signe est conservé, donc \\(-\\infty\\).'],['\\(+\\infty\\)',0,'Puissance impaire : \\((-10)^3=-1000\\), le signe reste négatif.'],['\\(0\\)',0,'\\(x^3\\) s\'éloigne de \\(0\\) quand \\(x\\to-\\infty\\).'],['\\(1\\)',0,'Aucune raison de tendre vers 1 : \\(x^3\\to-\\infty\\).']]},
+ {t:'inf',q:'\\(\\displaystyle\\lim_{x\\to+\\infty}\\left(-3x^3+2x^2+7\\right)\\)',c:[['\\(-\\infty\\)',1,'Terme de plus haut degré : \\(\\displaystyle\\lim_{x\\to+\\infty}(-3x^3)=-\\infty\\).'],['\\(+\\infty\\)',0,'Attention au coefficient \\(-3\\) : le terme dominant \\(-3x^3\\) tend vers \\(-\\infty\\).'],['Forme indéterminée, on ne peut pas conclure',0,'C\'est bien « \\(-\\infty+\\infty\\) », mais on la lève avec le terme de plus haut degré : \\(-\\infty\\).'],['\\(7\\)',0,'La constante est négligeable devant \\(-3x^3\\).']]},
+ {t:'inf',q:'\\(\\displaystyle\\lim_{x\\to-\\infty}\\left(2x^2-5x+1\\right)\\)',c:[['\\(+\\infty\\)',1,'Terme de plus haut degré : \\(\\displaystyle\\lim_{x\\to-\\infty}2x^2=+\\infty\\).'],['\\(-\\infty\\)',0,'En \\(-\\infty\\), \\(2x^2\\to+\\infty\\) (carré) et c\'est lui qui l\'emporte.'],['\\(1\\)',0,'Le terme constant ne compte pas en l\'infini.'],['\\(2\\)',0,'2 est le coefficient de \\(x^2\\), pas la limite : \\(2x^2\\to+\\infty\\).']]},
+ {t:'inf',q:'\\(\\displaystyle\\lim_{x\\to+\\infty}\\left(2+\\frac3x\\right)\\)',c:[['\\(2\\)',1,'\\(\\frac3x\\to0\\), donc la somme tend vers \\(2+0=2\\).'],['\\(5\\)',0,'\\(\\frac3x\\) ne tend pas vers 3 mais vers 0 : on obtient \\(2\\).'],['\\(+\\infty\\)',0,'Rien ne grandit ici : \\(\\frac3x\\to0\\), la limite est \\(2\\).'],['\\(0\\)',0,'Seul \\(\\frac3x\\) tend vers 0 ; il reste le 2.']]},
+ {t:'inf',q:'\\(\\displaystyle\\lim_{x\\to+\\infty}\\frac{5}{x^2+1}\\)',c:[['\\(0\\)',1,'\\(x^2+1\\to+\\infty\\), donc \\(\\frac{5}{x^2+1}\\to0\\) par quotient.'],['\\(5\\)',0,'Le numérateur est fixe mais le dénominateur grandit : \\(0\\).'],['\\(+\\infty\\)',0,'On divise 5 par un nombre de plus en plus grand : \\(0\\).'],['\\(1\\)',0,'Le « +1 » est négligeable : la limite est \\(0\\).']]},
+ {t:'inf',q:'\\(\\displaystyle\\lim_{x\\to+\\infty}(x+1)\\left(3-\\frac1x\\right)\\)',c:[['\\(+\\infty\\)',1,'\\(x+1\\to+\\infty\\) et \\(3-\\frac1x\\to3>0\\) : \\(+\\infty\\) par produit.'],['\\(3\\)',0,'Le premier facteur tend vers \\(+\\infty\\) : le produit aussi.'],['Forme indéterminée',0,'« \\(+\\infty\\times3\\) » n\'est pas indéterminé : c\'est \\(+\\infty\\).'],['\\(0\\)',0,'Aucun facteur ne tend vers 0 : \\(+\\infty\\times3=+\\infty\\).']]},
+ {t:'a',q:'\\(\\displaystyle\\lim_{x\\to0^+}\\frac1x\\)',c:[['\\(+\\infty\\)',1,'« \\(\\frac{1}{0^+}\\) » : la limite est \\(+\\infty\\).'],['\\(-\\infty\\)',0,'À droite de 0, \\(x>0\\) : \\(\\frac1x\\) est positif, donc \\(+\\infty\\).'],['\\(0\\)',0,'Diviser par un nombre minuscule donne un nombre énorme : \\(+\\infty\\).'],['\\(1\\)',0,'\\(\\frac{1}{0{,}001}=1000\\) : ça explose vers \\(+\\infty\\).']]},
+ {t:'a',q:'\\(\\displaystyle\\lim_{x\\to3^-}\\frac{2}{x-3}\\)',c:[['\\(-\\infty\\)',1,'Si \\(x<3\\), \\(x-3<0\\) : « \\(\\frac{2}{0^-}\\) » donne \\(-\\infty\\).'],['\\(+\\infty\\)',0,'Attention au signe : à gauche de 3, \\(x-3\\) est négatif, donc \\(-\\infty\\).'],['\\(0\\)',0,'« \\(\\frac20\\) » n\'est pas \\(0\\) : c\'est une limite infinie.'],['\\(\\frac23\\)',0,'On ne remplace pas \\(x-3\\) par 3 : le dénominateur tend vers 0.']]},
+ {t:'a',q:'\\(\\displaystyle\\lim_{x\\to1}\\frac{4}{(x-1)^2}\\)',c:[['\\(+\\infty\\)',1,'\\((x-1)^2\\to0^+\\) des deux côtés (un carré est positif) : \\(+\\infty\\).'],['\\(-\\infty\\)',0,'Le dénominateur est un carré, donc positif : \\(+\\infty\\).'],['Elle n\'existe pas (différente à gauche et à droite)',0,'Ici, pas de changement de signe : un carré reste positif, la limite est \\(+\\infty\\) des deux côtés.'],['\\(4\\)',0,'Le dénominateur tend vers 0 : la limite est infinie.']]},
+ {t:'a',q:'\\(\\displaystyle\\lim_{x\\to2^+}\\frac{x-5}{x-2}\\)',c:[['\\(-\\infty\\)',1,'Numérateur \\(\\to-3\\), dénominateur \\(\\to0^+\\) : « \\(\\frac{-3}{0^+}\\) » \\(=-\\infty\\).'],['\\(+\\infty\\)',0,'Le dénominateur est bien positif, mais le numérateur vaut \\(-3\\) : \\(-\\infty\\).'],['\\(-3\\)',0,'\\(-3\\) est la limite du numérateur seulement.'],['\\(0\\)',0,'On divise par un nombre qui tend vers 0 : limite infinie.']]},
+ {t:'a',q:'\\(\\displaystyle\\lim_{x\\to2}\\frac{x^2+1}{x+3}\\)',c:[['\\(1\\)',1,'On remplace : \\(\\frac{4+1}{2+3}=\\frac55=1\\).'],['\\(0\\)',0,'On remplace \\(x\\) par 2 : \\(\\frac55=1\\).'],['\\(+\\infty\\)',0,'Le dénominateur vaut 5, il ne tend pas vers 0 : la limite est \\(1\\).'],['Forme indéterminée',0,'On obtient directement un nombre, \\(1\\) : pas d\'indétermination.']]},
+ {t:'fi',q:'\\(\\displaystyle\\lim_{x\\to3}\\frac{x^2-9}{x-3}\\)',c:[['\\(6\\)',1,'« \\(\\frac00\\) » : \\(\\frac{(x-3)(x+3)}{x-3}=x+3\\to6\\).'],['\\(0\\)',0,'« \\(\\frac00\\) » n\'est pas 0 : c\'est une forme indéterminée, on factorise.'],['\\(+\\infty\\)',0,'Après simplification, \\(x+3\\to6\\) : pas de limite infinie.'],['\\(3\\)',0,'Après simplification on obtient \\(x+3\\), qui tend vers \\(3+3=6\\).']]},
+ {t:'fi',q:'\\(\\displaystyle\\lim_{x\\to1}\\frac{x^2-1}{x^2+x-2}\\)',c:[['\\(\\frac23\\)',1,'\\(\\frac{(x-1)(x+1)}{(x-1)(x+2)}=\\frac{x+1}{x+2}\\to\\frac23\\).'],['\\(0\\)',0,'« \\(\\frac00\\) » est indéterminé : on factorise par \\((x-1)\\).'],['\\(1\\)',0,'On ne simplifie pas les \\(x^2\\) : on factorise puis on obtient \\(\\frac{x+1}{x+2}\\to\\frac23\\).'],['\\(+\\infty\\)',0,'Après factorisation, le dénominateur \\(x+2\\to3\\), pas 0.']]},
+ {t:'fi',q:'\\(\\displaystyle\\lim_{x\\to4}\\frac{\\sqrt x-2}{x-4}\\)',c:[['\\(\\frac14\\)',1,'Conjuguée : \\(\\frac{x-4}{(x-4)(\\sqrt x+2)}=\\frac{1}{\\sqrt x+2}\\to\\frac14\\).'],['\\(\\frac12\\)',0,'Erreur fréquente : \\(\\sqrt4+2=4\\), donc \\(\\frac14\\).'],['\\(0\\)',0,'« \\(\\frac00\\) » : on multiplie par la quantité conjuguée \\(\\sqrt x+2\\).'],['\\(4\\)',0,'On obtient \\(\\frac{1}{\\sqrt x+2}\\), donc \\(\\frac14\\), pas 4.']]},
+ {t:'fi',q:'Laquelle de ces formes est indéterminée ?',c:[['« \\(+\\infty-\\infty\\) »',1,'Oui : selon les fonctions, le résultat peut être n\'importe quoi.'],['« \\(+\\infty+\\infty\\) »',0,'Pas indéterminée : \\(+\\infty+\\infty=+\\infty\\).'],['« \\(0\\times5\\) »',0,'Pas indéterminée : ça fait 0. La forme indéterminée est « \\(0\\times\\infty\\) ».'],['« \\(\\frac{3}{\\infty}\\) »',0,'Pas indéterminée : ça fait 0.']]},
+ {t:'fi',q:'Pour \\(\\displaystyle\\lim_{x\\to9}\\frac{\\sqrt x-3}{x-9}\\), quelle méthode ?',c:[['La quantité conjuguée',1,'« \\(\\frac00\\) » avec une racine : on multiplie par \\(\\sqrt x+3\\).'],['Le terme de plus haut degré',0,'Ce théorème sert pour les polynômes en l\'infini, pas en un réel.'],['Remplacer directement',0,'On obtient « \\(\\frac00\\) » : il faut lever l\'indétermination.'],['Un tableau de signes',0,'Le signe sert pour « \\(\\frac k0\\) », pas pour « \\(\\frac00\\) ».']]},
+ {t:'fi',q:'\\(\\displaystyle\\lim_{x\\to0}\\left(\\frac1x-\\frac1{x^2}\\right)\\)',c:[['\\(-\\infty\\)',1,'Même dénominateur : \\(\\frac{x-1}{x^2}\\), « \\(\\frac{-1}{0^+}\\) » \\(=-\\infty\\).'],['\\(+\\infty\\)',0,'Après réduction : \\(\\frac{x-1}{x^2}\\), numérateur \\(\\to-1\\), donc \\(-\\infty\\).'],['\\(0\\)',0,'« \\(\\infty-\\infty\\) » ne vaut pas 0 : on réduit au même dénominateur.'],['On ne peut pas conclure',0,'On peut : on réduit au même dénominateur et on obtient \\(-\\infty\\).']]},
+ {t:'comp',q:'\\(\\displaystyle\\lim_{x\\to+\\infty}\\sqrt{9+\\frac1x}\\)',c:[['\\(3\\)',1,'\\(9+\\frac1x\\to9\\) et \\(\\sqrt9=3\\) : \\(3\\) par composée.'],['\\(9\\)',0,'N\'oublie pas la racine : \\(\\sqrt9=3\\).'],['\\(+\\infty\\)',0,'\\(\\frac1x\\to0\\) : l\'intérieur tend vers 9, pas vers \\(+\\infty\\).'],['\\(\\sqrt{10}\\)',0,'\\(\\frac1x\\) tend vers 0, pas vers 1.']]},
+ {t:'comp',q:'\\(\\displaystyle\\lim_{x\\to2^+}\\frac{1}{\\sqrt{x-2}}\\)',c:[['\\(+\\infty\\)',1,'\\(\\sqrt{x-2}\\to0^+\\) par composée, puis « \\(\\frac{1}{0^+}\\) » \\(=+\\infty\\).'],['\\(-\\infty\\)',0,'Une racine carrée est toujours positive : \\(+\\infty\\).'],['\\(0\\)',0,'C\'est le dénominateur qui tend vers 0 : le quotient explose.'],['\\(\\frac{1}{\\sqrt2}\\)',0,'On remplace \\(x\\) par 2 dans \\(x-2\\), pas dans \\(x\\) seul : \\(\\sqrt0=0\\).']]},
+ {t:'comp',q:'Si \\(\\displaystyle\\lim_{x\\to2^+}f(x)=+\\infty\\), alors…',c:[['La droite \\(x=2\\) est asymptote verticale',1,'Limite infinie en un réel \\(a\\) : asymptote verticale \\(x=a\\).'],['La droite \\(y=2\\) est asymptote horizontale',0,'Une asymptote horizontale vient d\'une limite finie en \\(\\pm\\infty\\).'],['\\(f(2)=+\\infty\\)',0,'\\(+\\infty\\) n\'est pas une valeur : \\(f\\) n\'est souvent même pas définie en 2.'],['On ne peut rien dire',0,'Si : la courbe a une asymptote verticale \\(x=2\\).']]},
+ {t:'comp',q:'Si \\(\\displaystyle\\lim_{x\\to+\\infty}f(x)=-1\\), alors…',c:[['La droite \\(y=-1\\) est asymptote horizontale en \\(+\\infty\\)',1,'Limite finie \\(\\ell\\) en l\'infini : asymptote horizontale \\(y=\\ell\\).'],['La droite \\(x=-1\\) est asymptote verticale',0,'Asymptote verticale : limite infinie en un réel. Ici c\'est l\'inverse.'],['\\(f(-1)=+\\infty\\)',0,'Rien à voir : on parle de \\(x\\to+\\infty\\), pas de \\(x=-1\\).'],['La courbe passe par \\((0\\,;-1)\\)',0,'La limite en \\(+\\infty\\) ne dit rien de \\(f(0)\\).']]},
+ {t:'comp',q:'\\(\\displaystyle\\lim_{x\\to+\\infty}\\frac{1}{x^2-3x}\\)',c:[['\\(0\\)',1,'Terme de plus haut degré : \\(x^2-3x\\to+\\infty\\), donc le quotient \\(\\to0\\).'],['\\(+\\infty\\)',0,'Le dénominateur grandit : la fraction devient minuscule, \\(0\\).'],['\\(-\\frac13\\)',0,'On ne garde pas \\(-3x\\) : c\'est \\(x^2\\) qui domine, donc \\(0\\).'],['Forme indéterminée',0,'« \\(\\frac{1}{+\\infty}\\) » n\'est pas indéterminé : ça fait 0.']]}
+];
+const TH=[['all','Tout'],['inf','En l\'infini'],['a','En un réel'],['fi','Formes indéterminées'],['comp','Composées & asymptotes']];
+const TN={inf:'Limite en l\'infini',a:'Limite en un réel',fi:'Forme indéterminée',comp:'Composées & asymptotes'};
+let theme='all',serie=[],idx=0,res=[],streak=0,answered=false;
+$('#themes').innerHTML=TH.map(([k,v])=>`<button class="th${k==='all'?' on':''}" data-t="${k}">${v}</button>`).join('');
+$('#themes').onclick=e=>{const b=e.target.closest('.th');if(!b)return;theme=b.dataset.t;document.querySelectorAll('.th').forEach(x=>x.classList.toggle('on',x===b));newSerie()};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PERMS=[];(function g(a,r){if(!r.length){PERMS.push(a);return}r.forEach((x,i)=>g(a.concat(x),r.filter((_,j)=>j!==i)))})([],[0,1,2,3]);
+const BASE_URL='https://lh-maths-eeb1.github.io/s6/quizz-bus-limites.html';
+let defi=null;
+const mk=(i,p)=>({...B[i],c:PERMS[p].map(k=>B[i].c[k]),id:i,perm:p});
+function newSerie(){defi=null;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  const pool=B.map((q,i)=>i).filter(i=>theme==='all'||B[i].t===theme);serie=shuffle(pool).slice(0,5).map(i=>mk(i,Math.floor(Math.random()*24)));idx=0;res=[];show()}
+function code(){return serie.map(q=>q.id.toString(36)+q.perm.toString(36)).join('')}
+function loadDefi(h){const m=/^#defi-([0-9a-z]{10})-([0-5])(?:-([A-Za-z]{1,12}))?$/.exec(h||'');if(!m)return false;
+  const ids=[];for(let k=0;k<10;k+=2){const i=parseInt(m[1][k],36),p=parseInt(m[1][k+1],36);if(!(i<B.length)||!(p<24))return false;ids.push([i,p])}
+  defi={score:+m[2],name:m[3]||''};serie=ids.map(([i,p])=>mk(i,p));idx=0;res=[];
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.id==='t2'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-qcm'));show();return true}
+function prog(){return `<div class="prog">${serie.map((_,i)=>`<i class="${i<res.length?(res[i]?'g':'r'):(i===idx?'cur':'')}"></i>`).join('')}</div>`}
+function show(){const q=serie[idx];answered=false;
+  $('#qcm').innerHTML=(defi?`<div class="defi" id="defiBan"></div>`:'')+prog()+`<div class="card"><span class="tag">Question ${idx+1} / ${serie.length} · ${TN[q.t]}</span><div class="qq">${q.q}</div></div>
+  <div class="opts">${q.c.map((c,i)=>`<button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span class="a">${c[0]}</span></button>`).join('')}</div>
+  <div class="fb" id="fb"></div>`;
+  if(defi)$('#defiBan').innerHTML='Défi ! '+'<small></small>',defi&&($('#defiBan small').textContent=(defi.name||'Un autre S6')+' a fait '+defi.score+'/5 sur cette série. À toi de faire mieux !');
+  tp($('#qcm'));
+}
+$('#qcm').addEventListener('click',e=>{
+  const o=e.target.closest('.opt'),n=e.target.closest('.next'),r=e.target.closest('.again');
+  if(r){newSerie();return}
+  if(n){idx++;if(idx<serie.length)show();else end();window.scrollTo(0,0);return}
+  if(!o||answered)return;answered=true;
+  const q=serie[idx],i=+o.dataset.i,ok=q.c[i][1]===1,gi=q.c.findIndex(c=>c[1]===1);
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.classList.add(k===gi?'good':(k===i?'bad':'dim'))});
+  res.push(ok);streak=ok?streak+1:0;store.best=Math.max(store.best||0,streak);save();$('#streak').textContent='Série : '+streak;
+  const fb=$('#fb');fb.className='fb on '+(ok?'g':'r');
+  fb.innerHTML=ok?`<h3>Bravo !</h3><p>${q.c[i][2]}</p>`:`<h3>Pas tout à fait…</h3><p><b>Ton choix :</b> ${q.c[i][2]}</p><p><b>Bonne réponse :</b> ${q.c[gi][0]} — ${q.c[gi][2]}</p>`;
+  fb.innerHTML+=`<button class="next">${idx<serie.length-1?'Question suivante':'Voir mon score'}</button>`;
+  tp(fb);document.querySelector('.prog').outerHTML=prog();
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+function end(){const s=res.filter(Boolean).length;
+  const msg=s===5?['Parfait !','5 sur 5, tu es prêt pour mercredi.']:s>=3?['Bien joué !','Relis les explications des erreurs, puis refais une série.']:['On s\'accroche !','Retourne voir la fiche « Limites en un réel a », puis retente.'];
+  $('#qcm').innerHTML=`<div class="end"><div class="big">${s}/5</div><h2>${msg[0]}</h2><p>${msg[1]}</p>
+  <div class="rev">${serie.map((q,i)=>`<div class="rv"><b style="background:var(${res[i]?'--green':'--red'})">${res[i]?'✓':'✗'}</b><span class="m">${q.q}</span></div>`).join('')}</div>
+  ${defi?`<div class="vs" id="vs"></div>`:''}
+  <div class="share"><h3>Partage ton score et challenge un autre S6 !</h3><p>Il recevra exactement le même QCM et devra battre ton score.</p>
+  <label for="sname">Ton prénom (facultatif, sans accents)</label><input id="sname" maxlength="12" autocomplete="off" placeholder="ex. Lea">
+  <div class="sbtns"><button class="sb copy" id="scopy">Copier le défi</button><a class="sb wa" id="swa" target="_blank" rel="noopener" href="#">WhatsApp</a></div>
+  <div class="done" id="sdone"></div></div>
+  <button class="next again">Nouvelle série de 5</button><div class="best">Meilleure série de bonnes réponses : ${store.best||0}</div></div>`;
+  if(defi){const v=$('#vs'),who=defi.name||'ton adversaire';v.textContent=s>defi.score?'Défi gagné ! '+s+'/5 contre '+defi.score+'/5 pour '+who+'.':s===defi.score?'Égalité avec '+who+' : '+s+'/5 partout.':'Défi perdu : '+s+'/5 contre '+defi.score+'/5 pour '+who+'. Revanche ?';}
+  const name=()=>($('#sname').value||'').normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,12);
+  const link=()=>BASE_URL+'#defi-'+code()+'-'+s+(name()?'-'+name():'');
+  const smsg=()=>(name()?name()+' a':"J'ai")+' fait '+s+'/5 au QuizzDansLeBus (limites, S6). Même QCM pour toi, fais mieux : '+link();
+  const upd=()=>{$('#swa').href='https://wa.me/?text='+encodeURIComponent(smsg())};upd();
+  $('#sname').addEventListener('input',upd);
+  $('#scopy').onclick=()=>{const t=smsg();const ok=()=>{$('#sdone').textContent='Copié ! Colle-le dans ta conversation.'};
+    try{navigator.clipboard.writeText(t).then(ok,()=>{$('#sdone').textContent=t})}catch(e){$('#sdone').textContent=t}};
+  tp($('#qcm'));if(s>=4)confetti();
+}
+/* confettis */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=$('#conf'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#2563eb','#ea580c','#16a34a','#facc15','#dc2626'];
+  const P=Array.from({length:120},()=>({x:cv.width/2,y:cv.height*0.35,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,s:Math.random()*6+4,c:cols[Math.floor(Math.random()*5)],r:Math.random()*6}));
+  let f=0;const step=()=>{cx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+    if(++f<110)requestAnimationFrame(step);else cx.clearRect(0,0,cv.width,cv.height)};step();
+}
+if(!loadDefi(location.hash))newSerie();
+window.addEventListener('hashchange',()=>{if(/^#defi-/.test(location.hash))loadDefi(location.hash)});
+}
+</script>
+</body>
+</html>

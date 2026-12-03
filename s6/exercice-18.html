@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Exercice 18 S6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#20252d;color:#e8eaed;font-family:system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+#stage{flex:1;position:relative;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.noanim{transition:none}
+.page{position:absolute;top:0;width:794px;min-height:1123px;background:#fff;color:#111;box-shadow:0 10px 40px rgba(0,0,0,.55);
+  padding:42px 52px 70px;font-family:"STIX Two Text",serif;font-size:15px;line-height:1.35}
+#recto{left:0}#verso{left:874px}
+.hdr{display:flex;justify-content:space-between;font-size:12.5px}
+.ttl{text-align:center;margin:12px 0 10px}.ttl b{font-size:21px;display:block}.ttl i{font-size:13px}
+.foot{position:absolute;left:52px;right:52px;bottom:26px;border-top:1px solid #111;padding-top:4px;display:flex;justify-content:space-between;font-style:italic;font-size:12px}
+.meth{position:relative;border:1px solid #3c6e5a;background:#e8f0ec;border-radius:8px;padding:16px 14px 8px;margin:10px 0 6px;outline:3px solid transparent;outline-offset:3px;transition:outline-color .3s}
+.meth .tag{position:absolute;top:-11px;left:16px;background:#e8f0ec;border:1px solid #3c6e5a;border-radius:4px;padding:0 8px;font-weight:700;font-size:14px}
+.meth ul{margin:4px 0 0;padding-left:18px}.meth li{margin:2px 0}
+h3{font-size:16px;margin:14px 0 6px}
+.cas,.ex{border-radius:6px;outline:3px solid transparent;outline-offset:3px;transition:outline-color .3s}
+.focus{outline-color:#2f7de1!important}
+.exb{padding-left:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='10'%3E%3Cpath d='M4 0 Q8 2.5 4 5 Q0 7.5 4 10' stroke='%23111' fill='none' stroke-width='1.3'/%3E%3C/svg%3E") left top repeat-y}
+.row{display:flex;justify-content:space-between;gap:18px}
+.row>.ex{width:48.5%;min-width:0}
+.ex{padding:4px 6px}
+.q{display:inline-block;padding:2px 4px;border-radius:4px;transition:background .3s}
+.q.hl{background:#fde68a}
+.note{font-style:italic;font-size:13px}
+.zone{margin-top:2px}
+.ln{height:44px;border-bottom:1.4px dotted #9aa0a6;position:relative;white-space:nowrap}
+.rv{position:absolute;left:0;bottom:3px;font-family:Kalam,cursive;font-weight:700;color:#c8102e;font-size:18px;line-height:38px;
+  padding-right:.15em;clip-path:inset(-14px 100% -14px 0);transition:clip-path .7s ease-out}
+.rv.shown{clip-path:inset(-14px -.4em -14px -.3em)}
+.rv mjx-container{color:#c8102e}
+h2{font-size:18px;margin:6px 0 8px;display:inline-block;border-bottom:1.5px solid #111;padding-bottom:1px}
+#enonce p{margin:4px 0 2px 20px}#enonce ul{margin:2px 0 6px 20px;padding-left:18px}
+.fl{display:grid;grid-template-columns:1fr 1fr 1fr;row-gap:6px;margin:6px 0 4px 20px}
+.fl span:nth-child(4){grid-column:1}
+.fbox{border:1.4px solid #3c6e5a;border-radius:10px;padding:8px 12px 6px;margin:16px 0 4px;background:#fbfdfc}
+.ft{font-size:16px;margin-bottom:2px}
+.task{display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:8px;align-items:start}
+.tl{font-size:12.5px;font-weight:700;color:#3c6e5a;padding:3px 5px;margin-top:14px;border-radius:4px;transition:background .3s;justify-self:start}
+.tl.hl{background:#fde68a}
+#bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#161a20;border-top:1px solid #2c323b}
+#lab{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cnt{font-variant-numeric:tabular-nums;color:#9aa4b2;font-size:14px}
+#prog{width:160px;height:5px;background:#2c323b;border-radius:3px;overflow:hidden}
+#prog i{display:block;height:100%;background:#2f7de1;width:0;transition:width .3s}
+button{background:#2a313b;color:#e8eaed;border:1px solid #3a424e;border-radius:6px;padding:7px 12px;font-size:14px;cursor:pointer}
+button:hover{background:#343c48}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'global'},startup:{pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__mjDone&&window.__mjDone();});}}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<div id="app">
+<div id="stage"><div id="world">
+<section class="page" id="recto">
+  <div class="hdr"><span>S6MA5 - Mathématiques</span><span>Ecole européenne Bruxelles I</span></div>
+  <div class="ex" id="enonce"><h2>Exercice 18 : Limites et asymptotes</h2>
+<p>Pour chaque fonction ci-dessous, effectuer les tâches suivantes, dans cet ordre.</p>
+<ul><li>Déterminer le domaine de définition de la fonction.</li><li>Déterminer le zéro de la fonction.</li>
+<li>Déterminer les coordonnées de l'intersection de la courbe $\mathcal{C}_f$ avec l'axe des ordonnées.</li>
+<li>Déterminer les limites aux bornes du domaine.</li><li>Déterminer les équations des éventuelles asymptotes.</li></ul>
+<div class="fl"><span>1. &nbsp;$f_1 : x\mapsto x^2-3x+6$</span><span>3. &nbsp;$f_3 : x\mapsto \dfrac{4-x}{6+2x}$</span><span>4. &nbsp;$f_4 : x\mapsto \sqrt{2x-1}$</span><span>2. &nbsp;$f_2 : x\mapsto \dfrac{2}{1+2x}$</span></div></div><div class="ex fbox" id="cf1"><div class="ft"><span class="q" id="qf1"><b>1.</b> $f_1 : x\mapsto x^2-3x+6$</span></div><div class="task"><span class="tl" id="t1D">Domaine</span><div class="zone"><div class="ln"><span class="rv" id="r1D1">\(f_1\) est un polynôme : \(\mathcal{D}_{f_1}=\mathbb{R}\).</span></div></div></div><div class="task"><span class="tl" id="t1Z">Zéro</span><div class="zone"><div class="ln"><span class="rv" id="r1Z1">\(x^2-3x+6=0\) : \(\Delta=(-3)^2-4\times1\times6=-15<0\)</span></div><div class="ln"><span class="rv" id="r1Z2">donc \(f_1\) n'a pas de zéro.</span></div></div></div><div class="task"><span class="tl" id="t1O">Axe des ordonnées</span><div class="zone"><div class="ln"><span class="rv" id="r1O1">\(f_1(0)=6\) : \(\mathcal{C}_{f_1}\) coupe l'axe des ordonnées en \((0\,;6)\).</span></div></div></div><div class="task"><span class="tl" id="t1L">Limites</span><div class="zone"><div class="ln"><span class="rv" id="r1L1">Terme de plus haut degré : \(\displaystyle\lim_{x\to-\infty}f_1(x)=\lim_{x\to-\infty}x^2=+\infty\)</span></div><div class="ln"><span class="rv" id="r1L2">et \(\displaystyle\lim_{x\to+\infty}f_1(x)=\lim_{x\to+\infty}x^2=+\infty\).</span></div></div></div><div class="task"><span class="tl" id="t1A">Asymptotes</span><div class="zone"><div class="ln"><span class="rv" id="r1A1">Limites infinies en \(\pm\infty\) et pas de valeur interdite : aucune asymptote.</span></div></div></div></div><div class="ex fbox" id="cf2"><div class="ft"><span class="q" id="qf2"><b>2.</b> $f_2 : x\mapsto \dfrac{2}{1+2x}$</span></div><div class="task"><span class="tl" id="t2D">Domaine</span><div class="zone"><div class="ln"><span class="rv" id="r2D1">\(1+2x=0\iff x=-\frac12\), donc \(\mathcal{D}_{f_2}=\mathbb{R}\setminus\left\{-\frac12\right\}\).</span></div></div></div><div class="task"><span class="tl" id="t2Z">Zéro</span><div class="zone"><div class="ln"><span class="rv" id="r2Z1">Le numérateur vaut \(2\neq0\) : \(f_2\) n'a pas de zéro.</span></div></div></div><div class="task"><span class="tl" id="t2O">Axe des ordonnées</span><div class="zone"><div class="ln"><span class="rv" id="r2O1">\(f_2(0)=\dfrac21=2\) : \(\mathcal{C}_{f_2}\) coupe l'axe des ordonnées en \((0\,;2)\).</span></div></div></div><div class="task"><span class="tl" id="t2L">Limites</span><div class="zone"><div class="ln"><span class="rv" id="r2L1">Si \(x\to\pm\infty\), alors \(1+2x\to\pm\infty\), donc \(\displaystyle\lim_{x\to\pm\infty}f_2(x)=0\) par quotient.</span></div><div class="ln"><span class="rv" id="r2L2">En \(-\frac12\) : le numérateur vaut \(2\) et \(1+2x\to0\) : forme « \(\dfrac20\) ».</span></div><div class="ln"><span class="rv" id="r2L3">Si \(x\to\left(-\frac12\right)^-\), alors \(1+2x\to0^-\), donc \(\displaystyle\lim_{x\to(-\frac12)^-}f_2(x)=-\infty\).</span></div><div class="ln"><span class="rv" id="r2L4">Si \(x\to\left(-\frac12\right)^+\), alors \(1+2x\to0^+\), donc \(\displaystyle\lim_{x\to(-\frac12)^+}f_2(x)=+\infty\).</span></div></div></div><div class="task"><span class="tl" id="t2A">Asymptotes</span><div class="zone"><div class="ln"><span class="rv" id="r2A1">La droite d'équation \(y=0\) est asymptote horizontale à \(\mathcal{C}_{f_2}\) en \(-\infty\) et en \(+\infty\).</span></div><div class="ln"><span class="rv" id="r2A2">La droite d'équation \(x=-\frac12\) est asymptote verticale à \(\mathcal{C}_{f_2}\).</span></div></div></div></div>
+  <div class="foot"><span>S6MA5 - Chap 4 - Exercices sur les limites de fonctions</span><span>Exercice 18 – correction 1/2</span><span>novembre 2026</span></div>
+</section>
+<section class="page" id="verso">
+  <div class="ex fbox" id="cf3"><div class="ft"><span class="q" id="qf3"><b>3.</b> $f_3 : x\mapsto \dfrac{4-x}{6+2x}$</span></div><div class="task"><span class="tl" id="t3D">Domaine</span><div class="zone"><div class="ln"><span class="rv" id="r3D1">\(6+2x=0\iff x=-3\), donc \(\mathcal{D}_{f_3}=\mathbb{R}\setminus\{-3\}\).</span></div></div></div><div class="task"><span class="tl" id="t3Z">Zéro</span><div class="zone"><div class="ln"><span class="rv" id="r3Z1">\(f_3(x)=0\iff4-x=0\iff x=4\) (et \(4\in\mathcal{D}_{f_3}\)) : le zéro de \(f_3\) est \(4\).</span></div></div></div><div class="task"><span class="tl" id="t3O">Axe des ordonnées</span><div class="zone"><div class="ln"><span class="rv" id="r3O1">\(f_3(0)=\dfrac46=\dfrac23\) : \(\mathcal{C}_{f_3}\) coupe l'axe des ordonnées en \(\left(0\,;\frac23\right)\).</span></div></div></div><div class="task"><span class="tl" id="t3L">Limites</span><div class="zone"><div class="ln"><span class="rv" id="r3L1">En \(\pm\infty\) : forme « \(\dfrac{\infty}{\infty}\) », indéterminée. On factorise par \(x\) :</span></div><div class="ln"><span class="rv" id="r3L2">pour \(x\neq0\), \(f_3(x)=\dfrac{\frac4x-1}{\frac6x+2}\), avec \(\dfrac4x\to0\) et \(\dfrac6x\to0\),</span></div><div class="ln"><span class="rv" id="r3L3">donc \(\displaystyle\lim_{x\to\pm\infty}f_3(x)=\frac{-1}{2}=-\frac12\).</span></div><div class="ln"><span class="rv" id="r3L4">En \(-3\) : \(4-x\to7\) et \(6+2x\to0\) : forme « \(\dfrac70\) ».</span></div><div class="ln"><span class="rv" id="r3L5">Si \(x\to-3^-\), alors \(6+2x\to0^-\), donc \(\displaystyle\lim_{x\to-3^-}f_3(x)=-\infty\).</span></div><div class="ln"><span class="rv" id="r3L6">Si \(x\to-3^+\), alors \(6+2x\to0^+\), donc \(\displaystyle\lim_{x\to-3^+}f_3(x)=+\infty\).</span></div></div></div><div class="task"><span class="tl" id="t3A">Asymptotes</span><div class="zone"><div class="ln"><span class="rv" id="r3A1">La droite d'équation \(y=-\frac12\) est asymptote horizontale à \(\mathcal{C}_{f_3}\) en \(-\infty\) et en \(+\infty\).</span></div><div class="ln"><span class="rv" id="r3A2">La droite d'équation \(x=-3\) est asymptote verticale à \(\mathcal{C}_{f_3}\).</span></div></div></div></div><div class="ex fbox" id="cf4"><div class="ft"><span class="q" id="qf4"><b>4.</b> $f_4 : x\mapsto \sqrt{2x-1}$</span></div><div class="task"><span class="tl" id="t4D">Domaine</span><div class="zone"><div class="ln"><span class="rv" id="r4D1">Il faut \(2x-1\geqslant0\iff x\geqslant\frac12\),</span></div><div class="ln"><span class="rv" id="r4D2">donc \(\mathcal{D}_{f_4}=\left[\frac12\,;+\infty\right[\).</span></div></div></div><div class="task"><span class="tl" id="t4Z">Zéro</span><div class="zone"><div class="ln"><span class="rv" id="r4Z1">\(f_4(x)=0\iff2x-1=0\iff x=\frac12\) : le zéro de \(f_4\) est \(\frac12\).</span></div></div></div><div class="task"><span class="tl" id="t4O">Axe des ordonnées</span><div class="zone"><div class="ln"><span class="rv" id="r4O1">\(0\notin\mathcal{D}_{f_4}\) : \(\mathcal{C}_{f_4}\) ne coupe pas l'axe des ordonnées.</span></div></div></div><div class="task"><span class="tl" id="t4L">Limites</span><div class="zone"><div class="ln"><span class="rv" id="r4L1">En \(\frac12\) : \(f_4\) est définie en \(\frac12\), donc \(\displaystyle\lim_{x\to\frac12}f_4(x)=f_4\!\left(\frac12\right)=0\).</span></div><div class="ln"><span class="rv" id="r4L2">Si \(x\to+\infty\), alors \(2x-1\to+\infty\), donc \(\displaystyle\lim_{x\to+\infty}f_4(x)=+\infty\) par composée.</span></div></div></div><div class="task"><span class="tl" id="t4A">Asymptotes</span><div class="zone"><div class="ln"><span class="rv" id="r4A1">Limite infinie en \(+\infty\) et pas de limite infinie en \(\frac12\) : aucune asymptote.</span></div></div></div></div>
+  <div class="foot"><span>S6MA5 - Chap 4 - Exercices sur les limites de fonctions</span><span>Exercice 18 – correction 2/2</span><span>novembre 2026</span></div>
+</section>
+</div></div>
+<div id="bar">
+  <span id="lab">…</span><span id="cnt"></span><span id="prog"><i></i></span>
+  <button id="bPrev">◀ Préc.</button><button id="bNext">Suiv. ▶</button>
+  <button id="bAll">Vue d'ensemble</button><button id="bFs">Plein écran</button>
+</div>
+</div>
+<script>
+{
+const stage=document.getElementById('stage'),world=document.getElementById('world');
+const steps=[{"focus": "all", "label": "Vue d'ensemble"}, {"focus": "recto", "label": "Recto"}, {"focus": "enonce", "box": "enonce", "label": "Énoncé : les 5 tâches, dans cet ordre"}, {"focus": "cf1", "box": "cf1", "hl": "qf1", "label": "Fonction f1"}, {"focus": "cf1", "box": "cf1", "hl": "t1D", "reveal": "r1D1", "label": "f1 – Domaine"}, {"focus": "cf1", "box": "cf1", "hl": "t1Z", "reveal": "r1Z1", "label": "f1 – Zéro"}, {"focus": "cf1", "box": "cf1", "hl": "t1Z", "reveal": "r1Z2", "label": "f1 – Zéro"}, {"focus": "cf1", "box": "cf1", "hl": "t1O", "reveal": "r1O1", "label": "f1 – Axe des ordonnées"}, {"focus": "cf1", "box": "cf1", "hl": "t1L", "reveal": "r1L1", "label": "f1 – Limites"}, {"focus": "cf1", "box": "cf1", "hl": "t1L", "reveal": "r1L2", "label": "f1 – Limites"}, {"focus": "cf1", "box": "cf1", "hl": "t1A", "reveal": "r1A1", "label": "f1 – Asymptotes"}, {"focus": "cf2", "box": "cf2", "hl": "qf2", "label": "Fonction f2"}, {"focus": "cf2", "box": "cf2", "hl": "t2D", "reveal": "r2D1", "label": "f2 – Domaine"}, {"focus": "cf2", "box": "cf2", "hl": "t2Z", "reveal": "r2Z1", "label": "f2 – Zéro"}, {"focus": "cf2", "box": "cf2", "hl": "t2O", "reveal": "r2O1", "label": "f2 – Axe des ordonnées"}, {"focus": "cf2", "box": "cf2", "hl": "t2L", "reveal": "r2L1", "label": "f2 – Limites"}, {"focus": "cf2", "box": "cf2", "hl": "t2L", "reveal": "r2L2", "label": "f2 – Limites"}, {"focus": "cf2", "box": "cf2", "hl": "t2L", "reveal": "r2L3", "label": "f2 – Limites"}, {"focus": "cf2", "box": "cf2", "hl": "t2L", "reveal": "r2L4", "label": "f2 – Limites"}, {"focus": "cf2", "box": "cf2", "hl": "t2A", "reveal": "r2A1", "label": "f2 – Asymptotes"}, {"focus": "cf2", "box": "cf2", "hl": "t2A", "reveal": "r2A2", "label": "f2 – Asymptotes"}, {"focus": "verso", "label": "Verso"}, {"focus": "cf3", "box": "cf3", "hl": "qf3", "label": "Fonction f3"}, {"focus": "cf3", "box": "cf3", "hl": "t3D", "reveal": "r3D1", "label": "f3 – Domaine"}, {"focus": "cf3", "box": "cf3", "hl": "t3Z", "reveal": "r3Z1", "label": "f3 – Zéro"}, {"focus": "cf3", "box": "cf3", "hl": "t3O", "reveal": "r3O1", "label": "f3 – Axe des ordonnées"}, {"focus": "cf3", "box": "cf3", "hl": "t3L", "reveal": "r3L1", "label": "f3 – Limites"}, {"focus": "cf3", "box": "cf3", "hl": "t3L", "reveal": "r3L2", "label": "f3 – Limites"}, {"focus": "cf3", "box": "cf3", "hl": "t3L", "reveal": "r3L3", "label": "f3 – Limites"}, {"focus": "cf3", "box": "cf3", "hl": "t3L", "reveal": "r3L4", "label": "f3 – Limites"}, {"focus": "cf3", "box": "cf3", "hl": "t3L", "reveal": "r3L5", "label": "f3 – Limites"}, {"focus": "cf3", "box": "cf3", "hl": "t3L", "reveal": "r3L6", "label": "f3 – Limites"}, {"focus": "cf3", "box": "cf3", "hl": "t3A", "reveal": "r3A1", "label": "f3 – Asymptotes"}, {"focus": "cf3", "box": "cf3", "hl": "t3A", "reveal": "r3A2", "label": "f3 – Asymptotes"}, {"focus": "cf4", "box": "cf4", "hl": "qf4", "label": "Fonction f4"}, {"focus": "cf4", "box": "cf4", "hl": "t4D", "reveal": "r4D1", "label": "f4 – Domaine"}, {"focus": "cf4", "box": "cf4", "hl": "t4D", "reveal": "r4D2", "label": "f4 – Domaine"}, {"focus": "cf4", "box": "cf4", "hl": "t4Z", "reveal": "r4Z1", "label": "f4 – Zéro"}, {"focus": "cf4", "box": "cf4", "hl": "t4O", "reveal": "r4O1", "label": "f4 – Axe des ordonnées"}, {"focus": "cf4", "box": "cf4", "hl": "t4L", "reveal": "r4L1", "label": "f4 – Limites"}, {"focus": "cf4", "box": "cf4", "hl": "t4L", "reveal": "r4L2", "label": "f4 – Limites"}, {"focus": "cf4", "box": "cf4", "hl": "t4A", "reveal": "r4A1", "label": "f4 – Asymptotes"}, {"focus": "all", "label": "Correction terminée"}];
+const revealAt={};steps.forEach((s,i)=>{if(s.reveal)revealAt[s.reveal]=i;});
+const N=steps.length;let cur=0,overview=false;
+function box(el){let x=0,y=0,e=el;while(e&&e!==world){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}return {x:x,y:y,w:el.offsetWidth,h:el.offsetHeight};}
+function pad(r,p){return {x:r.x-p,y:r.y-p,w:r.w+2*p,h:r.h+2*p};}
+function rectOf(id){
+  if(id==='all'){const a=box(document.getElementById('recto')),b=box(document.getElementById('verso'));return pad({x:0,y:0,w:b.x+b.w,h:Math.max(a.h,b.h)},30);}
+  return pad(box(document.getElementById(id)),id==='recto'||id==='verso'?24:14);
+}
+function frame(id){
+  const r=rectOf(id),st=stage.getBoundingClientRect(),m=20;
+  const sc=Math.min((st.width-2*m)/r.w,(st.height-2*m)/r.h,4);
+  const tx=st.width/2-(r.x+r.w/2)*sc,ty=st.height/2-(r.y+r.h/2)*sc;
+  world.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
+}
+function fit(){document.querySelectorAll('.rv').forEach(r=>{r.style.fontSize='';const w=r.parentNode.clientWidth;let f=18;while(r.scrollWidth>w&&f>12){f-=1;r.style.fontSize=f+'px';}});}
+function render(anim){
+  const s=steps[cur];
+  if(!anim)world.classList.add('noanim');
+  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  if(s.box)document.getElementById(s.box).classList.add('focus');
+  if(s.hl)document.getElementById(s.hl).classList.add('hl');
+  for(const id in revealAt)document.getElementById(id).classList.toggle('shown',revealAt[id]<=cur);
+  frame(s.focus);
+  if(!anim){void world.offsetWidth;world.classList.remove('noanim');}
+  document.getElementById('lab').textContent=s.label;
+  document.getElementById('cnt').textContent=(cur+1)+' / '+N;
+  document.querySelector('#prog i').style.width=(100*cur/(N-1))+'%';
+  try{history.replaceState(null,'','#e'+(cur+1));}catch(e){}
+}
+function go(n){overview=false;n=Math.max(0,Math.min(N-1,n));if(n===cur){render(true);return;}cur=n;render(true);}
+function toggleAll(){if(overview){overview=false;render(true);}else{overview=true;frame('all');document.getElementById('lab').textContent='Vue d’ensemble';}}
+function fs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
+function readHash(){const m=/^#e(\d+)$/.exec(location.hash);return m?Math.max(0,Math.min(N-1,parseInt(m[1],10)-1)):0;}
+document.addEventListener('keydown',e=>{const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='Enter'||k==='PageDown'){e.preventDefault();go(cur+1);}
+  else if(k==='ArrowLeft'||k==='Backspace'||k==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(k==='Home'){go(0);}else if(k==='End'){go(N-1);}
+  else if(k==='o'||k==='O'){toggleAll();}else if(k==='f'||k==='F'){fs();}});
+stage.addEventListener('click',e=>{if(e.shiftKey)go(cur-1);else go(cur+1);});
+document.getElementById('bPrev').onclick=()=>go(cur-1);
+document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bAll').onclick=toggleAll;
+document.getElementById('bFs').onclick=fs;
+window.addEventListener('hashchange',()=>{const n=readHash();if(n!==cur){cur=n;render(true);}});
+let started=false,ready=0;
+function start(){fit();cur=readHash();render(false);if(started)return;started=true;
+  try{new ResizeObserver(()=>frame(overview?'all':steps[cur].focus)).observe(stage);}catch(e){}}
+function one(){if(++ready>=2)start();}
+window.__mjDone=one;
+(document.fonts?document.fonts.ready:Promise.resolve()).then(one);
+setTimeout(()=>{if(!started)start();},4000);
+cur=readHash();render(false);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Vecteurs S6 – ex. 3 à 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: classe, calme, lisible au fond de la salle
+   IDEA: la feuille d'exercices posée sur le bureau, corrigée au stylo rouge
+   PICTURE: la page A4 elle-même, cadrée par une caméra
+   COLOUR and TYPE: bureau sombre, papier blanc, encre rouge Caveat ; énoncé en serif type LaTeX
+   LAYOUT: scène plein écran + barre de commandes en bas */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#20252d;color:#e8ecf2;font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0 0 64px 0;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.nt{transition:none}
+.page{position:absolute;top:0;width:794px;min-height:1123px;background:#fff;color:#111;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:60px 70px;font:17px/1.5 "STIX Two Text",Georgia,serif}
+.hdr{border:1.5px solid #2a3f8f;background:#eef0fb;border-radius:8px;padding:10px 18px 14px;text-align:center;margin-bottom:34px}
+.hdr .top{display:flex;justify-content:space-between;font-size:13px}
+.hdr h1{margin:6px 0 0;font-size:25px;font-weight:700;line-height:1.2}
+.ex{padding:10px 12px;border-radius:6px;outline:3px solid transparent;outline-offset:4px;transition:outline-color .4s}
+.ex.focus{outline-color:#3b82f6}
+.ex h2{font-size:17px;margin:0 0 6px;font-weight:700}
+.ex h2 b{color:#2a3f8f}
+.ex ol{margin:6px 0 0;padding-left:26px}
+.ex li{margin:4px 0}
+.q{border-radius:4px;padding:1px 4px;margin-left:-4px;transition:background .35s}
+.q.hl{background:#fde68a}
+.corr{margin-top:14px;border:1px solid #c9ced8;border-radius:6px;min-height:120px;padding:8px 16px 14px;position:relative}
+.corr .lab{font:600 12px Inter,sans-serif;color:#7a8394;margin-bottom:2px}
+.ln{min-height:46px;border-bottom:1px dotted #c3c8d2;display:flex;align-items:flex-end;padding-bottom:3px}
+.qn{font:600 13px Inter,sans-serif;color:#9aa1ad;margin:10px 0 0}
+.rv{font:700 27px/1.15 Caveat,cursive;color:#c8102e;padding-right:.15em;display:inline-flex;align-items:center;gap:.25em;flex-wrap:wrap;clip-path:inset(-12px 100% -12px 0);transition:clip-path .7s ease-out}
+.rv.shown{clip-path:inset(-12px -.4em -12px -.3em)}
+.v{display:inline-block;position:relative;padding-top:.28em}
+.v::before{content:"";position:absolute;left:.05em;right:.05em;top:.12em;border-top:.075em solid currentColor}
+.v::after{content:"";position:absolute;right:.02em;top:.02em;width:.2em;height:.2em;border:solid currentColor;border-width:.075em .075em 0 0;transform:rotate(45deg)}
+.page .v{padding-top:.22em}
+.c{display:inline-flex;align-items:center}
+.c::before,.c::after{content:"";width:.28em;align-self:stretch;border:.07em solid currentColor;border-radius:50%}
+.c::before{border-right:0;border-top-left-radius:.6em .9em;border-bottom-left-radius:.6em .9em}
+.c::after{border-left:0;border-top-right-radius:.6em .9em;border-bottom-right-radius:.6em .9em}
+.c>span{display:flex;flex-direction:column;align-items:center;line-height:1;padding:.05em .15em;gap:.05em}
+.sq{text-decoration:overline}
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#151920;border-top:1px solid #2c333e;display:flex;align-items:center;gap:14px;padding:0 16px}
+#lbl{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cnt{color:#9aa3b2;font-variant-numeric:tabular-nums;white-space:nowrap}
+#prog{position:absolute;left:0;top:-3px;height:3px;background:#3b82f6;transition:width .4s}
+button{background:#262d38;color:#e8ecf2;border:1px solid #3a4250;border-radius:8px;height:44px;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+button:hover{background:#2f3846}
+button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+body.ov .ex{cursor:zoom-in}
+body.ov .ex:hover{outline-color:rgba(59,130,246,.45)}
+@media(max-width:640px){#bar button.opt{display:none}}
+.ex+.ex{margin-top:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;margin:8px 0 0;padding:0;list-style:none}
+.grid3 li{margin:2px 0}
+.fig{display:block;margin:10px auto 4px}
+.ln.sm{min-height:40px}
+#clock{position:fixed;top:10px;right:12px;display:none;background:rgba(20,24,31,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:4px 10px;color:#fff;pointer-events:none;z-index:10;text-align:right;font-family:Inter,system-ui,sans-serif}
+#clock.on{display:block}
+#clock .t{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+#clock .b{font-size:12px;opacity:.8}
+#rtab{position:fixed;left:12px;top:10px;z-index:12;display:inline-flex;align-items:center;gap:7px;background:rgba(20,24,31,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);color:#e3e8f0;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 12px 5px 10px;font:500 12px/1 Inter,sans-serif;letter-spacing:.01em;cursor:pointer;opacity:.7;transition:opacity .2s,background .2s}
+#rtab:hover,#rtab:focus-visible{opacity:1;background:rgba(20,24,31,.7)}
+#rtab:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+#rtab svg{width:14px;height:14px;flex:none}
+#rtab[aria-expanded=true]{opacity:0;pointer-events:none}
+#rpanel{position:fixed;left:0;top:0;bottom:64px;width:min(360px,85vw);z-index:13;background:#fbfaf7;color:#111;box-shadow:8px 0 30px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .35s ease;overflow-y:auto;padding:16px 18px 20px;font:15px/1.45 "STIX Two Text",Georgia,serif}
+#rpanel.open{transform:none}
+#rpanel h3{font:600 13px Inter,sans-serif;color:#2a3f8f;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+#rclose{background:none;border:0;color:#555;font-size:20px;height:32px;width:32px;cursor:pointer;padding:0}
+#rpanel section{display:none}
+#rpanel section.on{display:block}
+#rpanel h4{font:600 14px Inter,sans-serif;margin:12px 0 6px;color:#222}
+#rpanel ul{margin:0;padding-left:18px}
+#rpanel li{margin:6px 0}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},
+ startup:{pageReady:()=>MathJax.startup.defaultPageReady().then(()=>{if(window.__rf)window.__rf()})}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
+</head>
+<body>
+<div id="clock" aria-hidden="true"><div class="t" id="clkT"></div><div class="b" id="clkB"></div></div>
+<button id="rtab" aria-expanded="false" aria-controls="rpanel" title="Rappel de cours (touche R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Rappel de cours</span></button>
+<aside id="rpanel" aria-label="Rappel de cours"><h3>Rappel de cours <button id="rclose" aria-label="Fermer">×</button></h3><section data-ex="ex3"><h4>Exercice 3 — lire un vecteur</h4><ul><li>On lit le déplacement de l'origine vers l'extrémité de la flèche : horizontal (\(x\)), puis vertical (\(y\)).</li><li>Deux vecteurs sont égaux \(\iff\) mêmes coordonnées (même direction, même sens, même longueur).</li><li>\(\vec{u}\) et \(\vec{v}\) (avec \(\vec{v}\neq\vec{0}\)) sont colinéaires \(\iff\) il existe \(k\in\mathbb{R}\) tel que \(\vec{u}=k\vec{v}\).</li><li>Si \(\vec u\begin{pmatrix}x\\y\end{pmatrix}\) et \(\vec v\begin{pmatrix}x'\\y'\end{pmatrix}\) : \(\det(\vec{u},\vec{v})=xy'-x'y\).</li></ul></section><section data-ex="ex4"><h4>Exercice 4 — déterminant</h4><ul><li>Si \(\vec u\begin{pmatrix}x\\y\end{pmatrix}\) et \(\vec v\begin{pmatrix}x'\\y'\end{pmatrix}\) : \(\det(\vec{u},\vec{v})=xy'-x'y\).</li><li>\(\vec{u}\) et \(\vec{v}\) sont colinéaires \(\iff \det(\vec{u},\vec{v})=0\).</li><li>Écrire la formule avant de remplacer ; mettre les nombres négatifs entre parenthèses.</li></ul></section><section data-ex="ex5"><h4>Exercice 5 — trouver un paramètre</h4><ul><li>\(\vec{u}\) et \(\vec{v}\) colinéaires \(\iff \det(\vec{u},\vec{v})=xy'-x'y=0\).</li><li>Méthode : on calcule le déterminant en fonction de \(m\), puis on résout l'équation \(\det=0\).</li><li>Équation \(am^2+bm+c=0\) : \(\Delta=b^2-4ac\) ; si \(\Delta>0\), \(m=\dfrac{-b\pm\sqrt{\Delta}}{2a}\).</li></ul></section></aside>
+<div id="stage">
+ <div id="world">
+  <div class="page" id="p1" style="left:0">
+   <div class="hdr"><div class="top"><span>S6MA5</span><span>novembre 2026</span></div>
+    <h1>Chapitre 5 : Exercices sur les vecteurs et les droites</h1></div>
+   <div class="ex" id="ex3">
+<h2><b>Exercice 3</b> Lire des vecteurs sur un graphique</h2>
+<svg class="fig" width="380" height="350" viewBox="0 0 380 350" font-family="STIX Two Text,Georgia,serif" fill="#111"><defs>
+<marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#111"/></marker>
+<marker id="vh" markerWidth="5" markerHeight="5" refX="4.2" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#111"/></marker></defs><line x1="10" y1="10" x2="10" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="40" y1="10" x2="40" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="70" y1="10" x2="70" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="100" y1="10" x2="100" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="130" y1="10" x2="130" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="160" y1="10" x2="160" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="190" y1="10" x2="190" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="220" y1="10" x2="220" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="250" y1="10" x2="250" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="280" y1="10" x2="280" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="310" y1="10" x2="310" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="340" y1="10" x2="340" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="370" y1="10" x2="370" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="340" x2="370" y2="340" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="310" x2="370" y2="310" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="280" x2="370" y2="280" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="250" x2="370" y2="250" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="220" x2="370" y2="220" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="190" x2="370" y2="190" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="160" x2="370" y2="160" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="130" x2="370" y2="130" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="100" x2="370" y2="100" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="70" x2="370" y2="70" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="40" x2="370" y2="40" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="10" x2="370" y2="10" stroke="#d5d9e0" stroke-width="1"/><line x1="10" y1="250" x2="370" y2="250" stroke="#111" stroke-width="1.4" marker-end="url(#ah)"/><line x1="40" y1="340" x2="40" y2="10" stroke="#111" stroke-width="1.4" marker-end="url(#ah)"/><text x="70" y="264" font-size="11" text-anchor="middle">1</text><text x="100" y="264" font-size="11" text-anchor="middle">2</text><text x="130" y="264" font-size="11" text-anchor="middle">3</text><text x="160" y="264" font-size="11" text-anchor="middle">4</text><text x="190" y="264" font-size="11" text-anchor="middle">5</text><text x="220" y="264" font-size="11" text-anchor="middle">6</text><text x="250" y="264" font-size="11" text-anchor="middle">7</text><text x="280" y="264" font-size="11" text-anchor="middle">8</text><text x="310" y="264" font-size="11" text-anchor="middle">9</text><text x="340" y="264" font-size="11" text-anchor="middle">10</text><text x="35" y="314" font-size="11" text-anchor="end">-2</text><text x="35" y="284" font-size="11" text-anchor="end">-1</text><text x="35" y="224" font-size="11" text-anchor="end">1</text><text x="35" y="194" font-size="11" text-anchor="end">2</text><text x="35" y="164" font-size="11" text-anchor="end">3</text><text x="35" y="134" font-size="11" text-anchor="end">4</text><text x="35" y="104" font-size="11" text-anchor="end">5</text><text x="35" y="74" font-size="11" text-anchor="end">6</text><text x="35" y="44" font-size="11" text-anchor="end">7</text><line x1="40" y1="220" x2="100" y2="130" stroke="#111" stroke-width="2.6" marker-end="url(#vh)"/><g transform="translate(46.0,152.0)"><text x="9" y="16" font-size="17" font-style="italic" text-anchor="middle">u</text><line x1="2" y1="1" x2="16" y2="1" stroke="#111" stroke-width="1.2"/><path d="M13,-2 L16.5,1 L13,4" fill="none" stroke="#111" stroke-width="1.2"/></g><line x1="130" y1="250" x2="250" y2="70" stroke="#111" stroke-width="2.6" marker-end="url(#vh)"/><g transform="translate(163.0,140.0)"><text x="9" y="16" font-size="17" font-style="italic" text-anchor="middle">v</text><line x1="2" y1="1" x2="16" y2="1" stroke="#111" stroke-width="1.2"/><path d="M13,-2 L16.5,1 L13,4" fill="none" stroke="#111" stroke-width="1.2"/></g><line x1="70" y1="280" x2="160" y2="310" stroke="#111" stroke-width="2.6" marker-end="url(#vh)"/><g transform="translate(106.0,300.5)"><text x="9" y="16" font-size="17" font-style="italic" text-anchor="middle">w</text><line x1="2" y1="1" x2="16" y2="1" stroke="#111" stroke-width="1.2"/><path d="M13,-2 L16.5,1 L13,4" fill="none" stroke="#111" stroke-width="1.2"/></g><line x1="340" y1="70" x2="220" y2="250" stroke="#111" stroke-width="2.6" marker-end="url(#vh)"/><g transform="translate(289.0,140.0)"><text x="9" y="16" font-size="17" font-style="italic" text-anchor="middle">t</text><line x1="2" y1="1" x2="16" y2="1" stroke="#111" stroke-width="1.2"/><path d="M13,-2 L16.5,1 L13,4" fill="none" stroke="#111" stroke-width="1.2"/></g><line x1="70" y1="70" x2="160" y2="100" stroke="#111" stroke-width="2.6" marker-end="url(#vh)"/><g transform="translate(106.0,54.5)"><text x="9" y="16" font-size="17" font-style="italic" text-anchor="middle">s</text><line x1="2" y1="1" x2="16" y2="1" stroke="#111" stroke-width="1.2"/><path d="M13,-2 L16.5,1 L13,4" fill="none" stroke="#111" stroke-width="1.2"/></g></svg>
+<ol>
+<li><span class="q" id="e3q1">Lire les coordonnées des vecteurs \(\vec{u}\), \(\vec{v}\), \(\vec{w}\), \(\vec{t}\) et \(\vec{s}\).</span></li>
+<li><span class="q" id="e3q2">Parmi ces vecteurs, lesquels sont égaux ?</span></li>
+<li><span class="q" id="e3q3">Parmi ces vecteurs, lesquels sont colinéaires à \(\vec{u}\) ? Écrire chacun d'eux sous la forme \(k\vec{u}\).</span></li>
+</ol>
+<div class="corr"><div class="lab">Correction</div>
+<div class="qn">1.</div>
+<div class="ln"><span class="rv" id="a1">\(\vec{u}\begin{pmatrix}2\\3\end{pmatrix}\) &nbsp; \(\vec{v}\begin{pmatrix}4\\6\end{pmatrix}\)</span></div>
+<div class="ln"><span class="rv" id="a2">\(\vec{w}\begin{pmatrix}3\\-1\end{pmatrix}\) &nbsp; \(\vec{s}\begin{pmatrix}3\\-1\end{pmatrix}\)</span></div>
+<div class="ln"><span class="rv" id="a3">\(\vec{t}\begin{pmatrix}-4\\-6\end{pmatrix}\)</span></div>
+<div class="qn">2.</div>
+<div class="ln"><span class="rv" id="a4">\(\vec{w}\) et \(\vec{s}\) ont les mêmes coordonnées, donc \(\vec{w}=\vec{s}\).</span></div>
+<div class="qn">3.</div>
+<div class="ln"><span class="rv" id="a5">\(\begin{pmatrix}4\\6\end{pmatrix}=2\begin{pmatrix}2\\3\end{pmatrix}\) donc \(\vec{v}=2\vec{u}\)</span></div>
+<div class="ln"><span class="rv" id="a6">\(\begin{pmatrix}-4\\-6\end{pmatrix}=-2\begin{pmatrix}2\\3\end{pmatrix}\) donc \(\vec{t}=-2\vec{u}\)</span></div>
+<div class="ln"><span class="rv" id="a7">\(\det(\vec{u},\vec{w})=2\times(-1)-3\times 3=-11\neq 0\)</span></div>
+<div class="ln"><span class="rv" id="a8">donc \(\vec{w}\) (et \(\vec{s}=\vec{w}\)) ne sont pas colinéaires à \(\vec{u}\).</span></div>
+</div></div>
+  </div>
+  <div class="page" id="p2" style="left:874px">
+   <div class="ex" id="ex4">
+<h2><b>Exercice 4</b> Calculer des déterminants</h2>
+<div>Dans chaque cas, calculer \(\det(\vec{u},\vec{v})\) et dire si les vecteurs \(\vec{u}\) et \(\vec{v}\) sont colinéaires.</div>
+<ul class="grid3"><li><span class="q" id="e4q1">1. \(\vec{u}\begin{pmatrix}3\\-2\end{pmatrix}\), \(\vec{v}\begin{pmatrix}-6\\4\end{pmatrix}\)</span></li><li><span class="q" id="e4q2">2. \(\vec{u}\begin{pmatrix}5\\1\end{pmatrix}\), \(\vec{v}\begin{pmatrix}2\\3\end{pmatrix}\)</span></li><li><span class="q" id="e4q3">3. \(\vec{u}\begin{pmatrix}1{,}5\\-4\end{pmatrix}\), \(\vec{v}\begin{pmatrix}-3\\8\end{pmatrix}\)</span></li><li><span class="q" id="e4q4">4. \(\vec{u}\begin{pmatrix}0\\7\end{pmatrix}\), \(\vec{v}\begin{pmatrix}0\\-2\end{pmatrix}\)</span></li><li><span class="q" id="e4q5">5. \(\vec{u}\begin{pmatrix}\sqrt{2}\\1\end{pmatrix}\), \(\vec{v}\begin{pmatrix}2\\\sqrt{2}\end{pmatrix}\)</span></li><li><span class="q" id="e4q6">6. \(\vec{u}\begin{pmatrix}\frac{2}{3}\\\frac{1}{2}\end{pmatrix}\), \(\vec{v}\begin{pmatrix}4\\3\end{pmatrix}\)</span></li></ul>
+<div class="corr"><div class="lab">Correction</div>
+<div class="ln sm"><span class="rv" id="b1">1. \(3\times 4-(-6)\times(-2)=12-12=0\) : colinéaires</span></div><div class="ln sm"><span class="rv" id="b2">2. \(5\times 3-2\times 1=15-2=13\neq 0\) : non colinéaires</span></div><div class="ln sm"><span class="rv" id="b3">3. \(1{,}5\times 8-(-3)\times(-4)=12-12=0\) : colinéaires</span></div><div class="ln sm"><span class="rv" id="b4">4. \(0\times(-2)-0\times 7=0\) : colinéaires</span></div><div class="ln sm"><span class="rv" id="b5">5. \(\sqrt{2}\times\sqrt{2}-2\times 1=2-2=0\) : colinéaires</span></div><div class="ln sm"><span class="rv" id="b6">6. \(\frac{2}{3}\times 3-4\times\frac{1}{2}=2-2=0\) : colinéaires</span></div>
+</div></div>
+   <div class="ex" id="ex5">
+<h2><b>Exercice 5</b> Trouver un paramètre</h2>
+<div>Dans chaque cas, déterminer la ou les valeurs du réel \(m\) pour lesquelles les vecteurs \(\vec{u}\) et \(\vec{v}\) sont colinéaires.</div>
+<ul class="grid3">
+<li><span class="q" id="e5q1">1. \(\vec{u}\begin{pmatrix}m\\3\end{pmatrix}\), \(\vec{v}\begin{pmatrix}4\\6\end{pmatrix}\)</span></li>
+<li><span class="q" id="e5q2">2. \(\vec{u}\begin{pmatrix}2\\m\end{pmatrix}\), \(\vec{v}\begin{pmatrix}m\\8\end{pmatrix}\)</span></li>
+<li><span class="q" id="e5q3">3. \(\vec{u}\begin{pmatrix}m-1\\2\end{pmatrix}\), \(\vec{v}\begin{pmatrix}3\\m\end{pmatrix}\)</span></li>
+</ul>
+<div class="corr"><div class="lab">Correction</div>
+<div class="qn">1.</div>
+<div class="ln"><span class="rv" id="d1">\(\det(\vec{u},\vec{v})=6m-4\times 3=6m-12\)</span></div>
+<div class="ln"><span class="rv" id="d2">\(6m-12=0 \iff m=2\)</span></div>
+<div class="qn">2.</div>
+<div class="ln"><span class="rv" id="d3">\(\det(\vec{u},\vec{v})=2\times 8-m\times m=16-m^2\)</span></div>
+<div class="ln"><span class="rv" id="d4">\(16-m^2=0 \iff m^2=16 \iff m=4\) ou \(m=-4\)</span></div>
+<div class="qn">3.</div>
+<div class="ln"><span class="rv" id="d5">\(\det(\vec{u},\vec{v})=(m-1)\times m-3\times 2=m^2-m-6\)</span></div>
+<div class="ln"><span class="rv" id="d6">\(\Delta=(-1)^2-4\times1\times(-6)=25\)</span></div>
+<div class="ln"><span class="rv" id="d7">\(m=\frac{1+5}{2}=3\) ou \(m=\frac{1-5}{2}=-2\)</span></div>
+</div></div>
+  </div>
+ </div>
+</div>
+<div id="bar">
+ <div id="prog"></div>
+ <div id="lbl"></div>
+ <div id="cnt"></div>
+ <button id="bp" aria-label="Étape précédente">◀ Préc.</button>
+ <button id="bn" aria-label="Étape suivante">Suiv. ▶</button>
+ <button id="bo" class="opt">Vue d'ensemble</button>
+ <button id="bf" class="opt">Plein écran</button>
+</div>
+<script>
+{
+const steps=[{"focus": "all", "label": "Vue d'ensemble"}, {"focus": "p1", "label": "Recto"}, {"focus": "ex3", "label": "Exercice 3 — énoncé"}, {"focus": "ex3", "label": "Q1 : lire les coordonnées", "hl": "e3q1"}, {"focus": "ex3", "label": "Q1 : u et v", "reveal": "a1", "hl": "e3q1"}, {"focus": "ex3", "label": "Q1 : w et s", "reveal": "a2", "hl": "e3q1"}, {"focus": "ex3", "label": "Q1 : t", "reveal": "a3", "hl": "e3q1"}, {"focus": "ex3", "label": "Q2 : vecteurs égaux", "hl": "e3q2"}, {"focus": "ex3", "label": "Q2 : w = s", "reveal": "a4", "hl": "e3q2"}, {"focus": "ex3", "label": "Q3 : colinéaires à u", "hl": "e3q3"}, {"focus": "ex3", "label": "Q3 : v = 2u", "reveal": "a5", "hl": "e3q3"}, {"focus": "ex3", "label": "Q3 : t = −2u", "reveal": "a6", "hl": "e3q3"}, {"focus": "ex3", "label": "Q3 : déterminant de u et w", "reveal": "a7", "hl": "e3q3"}, {"focus": "ex3", "label": "Q3 : conclusion", "reveal": "a8", "hl": "e3q3"}, {"focus": "p2", "label": "Verso"}, {"focus": "ex4", "label": "Exercice 4 — énoncé"}, {"focus": "ex4", "label": "Exercice 4 — cas 1", "reveal": "b1", "hl": "e4q1"}, {"focus": "ex4", "label": "Exercice 4 — cas 2", "reveal": "b2", "hl": "e4q2"}, {"focus": "ex4", "label": "Exercice 4 — cas 3", "reveal": "b3", "hl": "e4q3"}, {"focus": "ex4", "label": "Exercice 4 — cas 4", "reveal": "b4", "hl": "e4q4"}, {"focus": "ex4", "label": "Exercice 4 — cas 5", "reveal": "b5", "hl": "e4q5"}, {"focus": "ex4", "label": "Exercice 4 — cas 6", "reveal": "b6", "hl": "e4q6"}, {"focus": "ex5", "label": "Exercice 5 — énoncé"}, {"focus": "ex5", "label": "Cas 1", "hl": "e5q1"}, {"focus": "ex5", "label": "Cas 1 : déterminant", "reveal": "d1", "hl": "e5q1"}, {"focus": "ex5", "label": "Cas 1 : valeur de m", "reveal": "d2", "hl": "e5q1"}, {"focus": "ex5", "label": "Cas 2", "hl": "e5q2"}, {"focus": "ex5", "label": "Cas 2 : déterminant", "reveal": "d3", "hl": "e5q2"}, {"focus": "ex5", "label": "Cas 2 : valeurs de m", "reveal": "d4", "hl": "e5q2"}, {"focus": "ex5", "label": "Cas 3", "hl": "e5q3"}, {"focus": "ex5", "label": "Cas 3 : déterminant", "reveal": "d5", "hl": "e5q3"}, {"focus": "ex5", "label": "Cas 3 : discriminant", "reveal": "d6", "hl": "e5q3"}, {"focus": "ex5", "label": "Cas 3 : valeurs de m", "reveal": "d7", "hl": "e5q3"}, {"focus": "all", "label": "Correction terminée"}];
+const N=steps.length, revealAt={};
+steps.forEach((s,i)=>{if(s.reveal&&revealAt[s.reveal]===undefined)revealAt[s.reveal]=i});
+const stage=document.getElementById('stage'), world=document.getElementById('world');
+let cur=0, scale=1, overview=false, peek=null;
+const isOv=()=>overview||/^(all|p\d+)$/.test(steps[cur].focus);
+function toggleOv(){if(peek){peek=null;overview=true}else overview=!overview;render()}
+
+function rectOf(id){
+ const wr=world.getBoundingClientRect();
+ let els=id==='all'?[...document.querySelectorAll('.page')]:[document.getElementById(id)];
+ let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+ els.forEach(e=>{const r=e.getBoundingClientRect();x1=Math.min(x1,(r.left-wr.left)/scale);y1=Math.min(y1,(r.top-wr.top)/scale);x2=Math.max(x2,(r.right-wr.left)/scale);y2=Math.max(y2,(r.bottom-wr.top)/scale)});
+ const m=14;return {x:x1-m,y:y1-m,w:x2-x1+2*m,h:y2-y1+2*m};
+}
+function frame(id,instant){
+ const r=rectOf(id), st=stage.getBoundingClientRect(), m=20;
+ const s=Math.min((st.width-2*m)/r.w,(st.height-2*m)/r.h,4);
+ const tx=st.width/2-(r.x+r.w/2)*s, ty=st.height/2-(r.y+r.h/2)*s;
+ if(instant)world.classList.add('nt');
+ world.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
+ scale=s;
+ if(instant){world.getBoundingClientRect();world.classList.remove('nt')}
+}
+function render(instant){
+ const s=steps[cur];
+ for(const id in revealAt)document.getElementById(id).classList.toggle('shown',revealAt[id]<=cur);
+ document.querySelectorAll('.q').forEach(q=>q.classList.toggle('hl',(!overview||peek)&&q.id===s.hl));
+ let f=peek||(overview?'all':s.focus);
+ const el=f!=='all'&&document.getElementById(f);
+ const ex=el&&el.closest('.ex');
+ if(ex)f=ex.id;
+ window.__curEx=ex?ex.id:null;if(window.__ds)window.__ds();
+ document.querySelectorAll('.ex').forEach(e=>e.classList.toggle('focus',(peek||!overview)&&e.id===f));
+ document.body.classList.toggle('ov',!peek&&isOv());
+ frame(f,instant);
+ document.getElementById('lbl').textContent=peek?'Zoom : '+document.querySelector('#'+peek+' h2 b').textContent+' — étape inchangée':(overview?"Vue d'ensemble":s.label);
+ document.getElementById('cnt').textContent=(cur+1)+' / '+N;
+ document.getElementById('prog').style.width=(100*cur/(N-1))+'%';
+ history.replaceState(null,'','#e'+(cur+1));
+}
+function go(i){cur=Math.max(0,Math.min(N-1,i));overview=false;peek=null;render()}
+function fromHash(){const m=/^#e(\d+)$/.exec(location.hash);if(m){cur=Math.max(0,Math.min(N-1,+m[1]-1))}}
+document.getElementById('bn').onclick=e=>{e.stopPropagation();go(cur+1)};
+document.getElementById('bp').onclick=e=>{e.stopPropagation();go(cur-1)};
+document.getElementById('bo').onclick=e=>{e.stopPropagation();toggleOv()};
+document.getElementById('bf').onclick=e=>{e.stopPropagation();fs()};
+function fs(){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(err){}}
+stage.addEventListener('click',e=>{
+ if(peek){peek=null;render();return}
+ if(isOv()){const ex=e.target.closest('.ex');if(ex){peek=ex.id;render();return}}
+ e.shiftKey?go(cur-1):go(cur+1)});
+document.addEventListener('keydown',e=>{
+ const k=e.key;
+ if(['ArrowRight',' ','Enter','PageDown'].includes(k)){e.preventDefault();go(cur+1)}
+ else if(['ArrowLeft','Backspace','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+ else if(k==='Home'){go(0)}else if(k==='End'){go(N-1)}
+ else if(k==='o'||k==='O'){toggleOv()}
+ else if(k==='Escape'&&peek){peek=null;render()}
+ else if(k==='f'||k==='F'){fs()}
+});
+window.addEventListener('hashchange',()=>{fromHash();overview=false;peek=null;render()});
+window.__rf=()=>render(true);
+fromHash();
+render(true);
+const ro=new ResizeObserver(()=>render(true));ro.observe(stage);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render(true));
+}
+</script>
+<script>
+{
+const BELLS=['08:10','08:55','09:00','09:45','09:50','10:35','10:55','11:40','11:45','12:30','12:35','13:20','13:25','14:10','14:15','15:00','15:05','15:50'];
+const clk=document.getElementById('clock'),T=document.getElementById('clkT'),B=document.getElementById('clkB');
+const p2=n=>String(n).padStart(2,'0');
+function tick(){
+ const d=new Date(),m=d.getHours()*60+d.getMinutes(),wd=d.getDay();
+ T.textContent=p2(d.getHours())+':'+p2(d.getMinutes());
+ let nx=null;
+ if(wd!==0&&wd!==6)nx=BELLS.find(b=>{const[h,mm]=b.split(':').map(Number);return h*60+mm>m});
+ B.textContent=nx?'Sonnerie à '+nx.replace(':','h'):'Fin des cours';
+}
+function upd(){clk.classList.toggle('on',!!document.fullscreenElement);tick()}
+document.addEventListener('fullscreenchange',upd);
+setInterval(tick,15000);upd();
+}
+</script>
+<script>
+{
+const panel=document.getElementById('rpanel'),tab=document.getElementById('rtab');
+const secs=[...panel.querySelectorAll('section')];
+function sync(){const cur=window.__curEx;const has=secs.some(s=>s.dataset.ex===cur);secs.forEach(s=>s.classList.toggle('on',!has||s.dataset.ex===cur))}
+window.__ds=sync;
+function setOpen(o){panel.classList.toggle('open',o);tab.setAttribute('aria-expanded',o);sync()}
+tab.onclick=e=>{e.stopPropagation();setOpen(!panel.classList.contains('open'))};
+document.getElementById('rclose').onclick=e=>{e.stopPropagation();setOpen(false)};
+panel.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('keydown',e=>{
+ if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey){setOpen(!panel.classList.contains('open'))}
+ else if(e.key==='Escape'&&panel.classList.contains('open')){e.stopImmediatePropagation();setOpen(false)}
+},true);
+sync();
+}
+</script>
+</body>
+</html>

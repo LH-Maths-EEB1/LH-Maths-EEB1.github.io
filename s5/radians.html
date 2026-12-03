@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Correction Radians S5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: le tableau de la classe, calme, centré sur la feuille
+   IDEA: les pages du manuel et la feuille réponse posées sur un bureau, corrigées au stylo rouge
+   PICTURE: les feuilles elles-mêmes, la caméra zoome sur chaque réponse
+   COLOUR and TYPE: bureau #20252d, papier blanc, rouge correcteur #c8102e (Caveat), orange du manuel
+   LAYOUT: cours p.89 | feuille réponses | manuel p.90, barre de commandes en bas */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#20252d;overflow:hidden;font-family:'Source Sans 3',Helvetica,Arial,sans-serif}
+#stage{position:fixed;left:0;right:0;top:0;bottom:64px;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.noanim{transition:none}
+.page{position:absolute;background:#fff;color:#1b1b1b;box-shadow:0 12px 44px rgba(0,0,0,.5)}
+.ex{outline:3px solid transparent;outline-offset:4px;border-radius:4px;transition:outline-color .3s}
+.ex.focus{outline-color:#3b82f6}
+.q{transition:background .3s;border-radius:3px}
+.q.hl{background:#fde68a}
+.rv{font-family:Caveat,cursive;font-weight:700;color:#c8102e;padding-right:.15em;clip-path:inset(-12px 100% -12px 0);transition:clip-path .7s ease}
+.rv.shown{clip-path:inset(-12px -.4em -12px -.3em)}
+.rvs{opacity:0;transition:opacity .6s}
+.rvs.shown{opacity:1}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.05;margin:0 .08em}
+.fr>span{display:block;padding:0 .12em}
+.fr>span+span{border-top:1.2px solid currentColor}
+.vec{display:inline-block;position:relative;padding-top:.34em;line-height:1}
+.vec::before{content:'';position:absolute;left:.04em;right:.08em;top:.14em;border-top:1px solid currentColor}
+.vec::after{content:'';position:absolute;right:.06em;top:.03em;width:.2em;height:.2em;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)}
+
+/* cours */
+#cours{padding:34px 46px;font-size:14.5px;line-height:1.4}
+.ch{display:flex;align-items:center;gap:22px;border-bottom:2px solid #e8a36b;padding-bottom:10px}
+.ch .num{width:74px;height:74px;border-radius:50%;background:#f6c89c;color:#d9531e;font:700 52px/74px 'Source Sans 3';text-align:center}
+.ch h1{flex:1;margin:0;font-size:38px;text-align:center}
+.badge{background:#f6dfc6;color:#c8551b;font-weight:700;padding:3px 10px;align-self:flex-end}
+.sec{margin:16px 0 14px;background:linear-gradient(#f3e3cf,#f3e3cf) no-repeat 34px 0/100% 100%;border-bottom:2px solid #2d6b45;font-weight:700;font-size:17px;display:flex}
+.sec b{background:#1f5c38;color:#fff;padding:3px 10px;margin-right:auto}
+.sec span{margin-right:auto;padding:3px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+.box{border:1.5px solid #5b7fa6;border-radius:4px;padding:6px 10px 7px;margin-top:10px}
+.box.g{border-color:#4f8a5f}
+.bt{display:inline-block;background:#3d6fa3;color:#fff;font-size:13px;padding:1px 7px;border-radius:3px 3px 0 0;margin:-6px 6px 4px -10px}
+.box.g .bt{background:#3f8a55}
+.bh{font-weight:700;color:#2f5f8f}
+.box.g .bh{color:#2f7444}
+.box p{margin:2px 0}
+.note{font-size:23px;line-height:1.15;margin:6px 0 2px 6px;display:block;width:max-content;max-width:100%}
+.exl{margin:8px 0 0}
+/* feuille */
+.t{position:absolute;transform:translateY(-50%);white-space:nowrap;font-size:11px;line-height:1}
+.t.c{transform:translate(-50%,-50%)}
+.t.big{font-size:13px}
+.chip{background:#fbefe3;color:#c8551b;font-weight:700;padding:2px 4px;border-radius:2px}
+.bl{display:inline-block;position:relative;border-bottom:1.3px dotted #9a9a9a;height:1em;vertical-align:baseline}
+.bl .a{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);font-size:15px;line-height:1;white-space:nowrap}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-size:15px;line-height:1;white-space:nowrap}
+#tab91{position:absolute;border-collapse:collapse;table-layout:fixed;font-size:12px}
+#tab91 td{border:1px solid #222;height:24.5px;text-align:center;padding:0}
+#tab91 td.h{background:#fbefe3;font-weight:700;width:62px}
+#tab91 .rv{font-size:16px}
+#tab91 .rv .fr,.bl .a .fr,#feuille .lbl .fr{font-size:.72em}
+/* manuel */
+#manuel{padding:30px 40px;font-size:14.5px;line-height:1.45}
+.mh{font-size:24px;font-weight:700;color:#d9531e;background:#f6dfc6;display:inline-block;padding:2px 12px;margin-bottom:12px}
+.exb{margin-top:12px;padding:4px}
+.et{background:#f3e3cf;padding:3px 8px;font-size:16px}
+.et b{color:#d9531e}
+.g92{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:10px;align-items:start}
+.fig{position:relative}
+.fig svg{position:absolute;left:0;top:0}
+.g93{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start;margin-top:6px}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin-top:8px}
+.items .q{padding:4px 6px;min-height:40px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cor{font-size:21px;line-height:1.2}
+/* barre */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#14181e;color:#e8ecf2;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:15px;border-top:1px solid #2a313c}
+#prog{position:absolute;left:0;top:-1px;height:3px;background:#3b82f6;width:0;transition:width .3s}
+#lab{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#cnt{color:#9aa6b6;font-variant-numeric:tabular-nums;white-space:nowrap}
+button{background:#2a313c;color:#e8ecf2;border:1px solid #3a4352;border-radius:8px;height:44px;padding:0 14px;font:inherit;cursor:pointer;white-space:nowrap}
+button:hover{background:#343c49}
+button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+@media(max-width:700px){#bOv,#bFs{display:none}#bar{gap:6px;padding:0 8px}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="world">
+
+<!-- ===================== COURS p. 89 ===================== -->
+<div class="page" id="cours" style="left:0;top:0;width:794px;min-height:1123px">
+  <div class="ch"><div class="num">9</div><h1>Trigonométrie</h1><span class="badge">4p et 6p</span></div>
+  <div class="sec"><b>1</b><span>Angles orientés</span></div>
+
+  <div class="row">
+    <div>
+      <div class="box ex" id="d1"><span class="bt">Définition 1</span><span class="bh">Angles orientés de vecteurs</span>
+        <p>Soient A, B, C trois points distincts. La notation ({AB} ; {AC}) représente l'<i>angle orienté</i> de sommet A entre les vecteurs {AB} et {AC} dans cet ordre. Un angle orienté est déterminé par sa mesure et par son signe, positif ou négatif. Le sens positif est le sens contraire des aiguilles d'une montre.</p></div>
+      <span class="note rv" id="c1" data-r="c1">Sens + = sens inverse des aiguilles d'une montre ↺</span>
+    </div>
+    <svg id="fig1" width="250" height="175" viewBox="0 0 250 175">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#222"/></marker>
+      <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3d6fa3"/></marker></defs>
+      <line x1="28" y1="155" x2="225" y2="102" stroke="#222" stroke-width="1.6" marker-end="url(#ar)"/>
+      <line x1="28" y1="155" x2="28" y2="16" stroke="#222" stroke-width="1.6" marker-end="url(#ar)"/>
+      <path d="M115 131.6A90 90 0 0 0 30 65" fill="none" stroke="#3d6fa3" stroke-width="1.6" marker-end="url(#arb)"/>
+      <text x="16" y="172" font-size="13">A</text><text x="232" y="106" font-size="13">B</text><text x="20" y="12" font-size="13">C</text>
+      <text x="118" y="92" font-size="13" fill="#3d6fa3">(AB ; AC)</text>
+      <path d="M190 52L166 34" stroke="#222" stroke-width="1.6" marker-end="url(#ar)"/><text x="192" y="40" font-size="18">+</text>
+    </svg>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="box ex" id="d2"><span class="bt">Définition 2</span><span class="bh">Le cercle trigonométrique</span>
+        <p>Dans le plan muni d'un repère orthonormé (O ; <i>i⃗</i>, <i>j⃗</i>), on appelle <i>cercle trigonométrique</i> le cercle de rayon 1 et de centre O. On notera souvent I et J les points tels que {OI} = <i>i⃗</i> et {OJ} = <i>j⃗</i>.</p></div>
+      <span class="note rv" id="c2" data-r="c2">Rayon 1 ⇒ périmètre du cercle : 2π × 1 = 2π</span>
+      <div class="box ex" id="d3"><span class="bt">Définition 3</span><span class="bh">Mesure en radians</span>
+        <p>Soit <i>M</i> un point du cercle trigonométrique. Une <i>mesure en radians</i> d'un angle orienté ({OI} ; {OM}) est la longueur <i>x</i> parcourue le long du cercle pour aller du point I au point <i>M</i>, avec un signe positif ou négatif en fonction du sens de rotation. Elle est souvent exprimée comme une fraction de π.</p></div>
+      <span class="note rv" id="c3" data-r="c3">x = longueur de l'arc de I à M (avec un signe)</span>
+      <span class="note rv" id="c4" data-r="c4">1 tour = 2π rad = 360° &nbsp;donc&nbsp; π rad = 180°</span>
+      <p class="exl ex" id="ex3"><b>Exemple :</b> ({OI} ; {OJ}) = [π/2], &nbsp;({OI} ; {OK}) = π.</p>
+      <span class="note rv" id="c5" data-r="c5">J : ¼ de tour → [π/2] (90°) &nbsp; K : ½ tour → π (180°)</span>
+    </div>
+    <svg id="fig2" width="250" height="270" viewBox="0 0 250 270">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9531e"/></marker>
+      <marker id="arl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f6fb0"/></marker></defs>
+      <line x1="18" y1="140" x2="235" y2="140" stroke="#222"/><line x1="125" y1="30" x2="125" y2="252" stroke="#222"/>
+      <circle cx="125" cy="140" r="95" fill="none" stroke="#111" stroke-width="1.8"/>
+      <line x1="125" y1="140" x2="218" y2="140" stroke="#d9531e" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="125" y1="140" x2="125" y2="47" stroke="#d9531e" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="125" y1="140" x2="171" y2="59" stroke="#2f6fb0" stroke-width="2" marker-end="url(#arl)"/>
+      <path d="M230 140A105 105 0 0 0 177.5 49" fill="none" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="215" y="85" font-size="14" font-style="italic" fill="#2f6fb0">x</text>
+      <text x="164" y="44" font-size="14" font-style="italic" fill="#2f6fb0">M</text>
+      <text x="226" y="134" font-size="13">I</text><text x="112" y="36" font-size="13">J</text><text x="8" y="134" font-size="13">K</text><text x="130" y="264" font-size="13">L</text>
+      <text x="130" y="158" font-size="13">O</text>
+      <path d="M215 22L196 10" stroke="#222" stroke-width="1.6" marker-end="url(#ar)"/><text x="218" y="18" font-size="18">+</text>
+      <path d="M196 222L178 236" stroke="#c8102e" stroke-width="1.6" marker-end="url(#ar)"/><text x="204" y="238" font-size="20">−</text>
+    </svg>
+  </div>
+
+  <div class="box g ex" id="p1"><span class="bt">Proposition 1</span><span class="bh">Mesures d'un angle</span>
+    <p>Un angle orienté possède une infinité de mesures en radians. En effet, pour aller du point I au point M, on peut avancer dans le sens positif ou négatif, et on peut aussi effectuer plusieurs tours complets autour du cercle. Un tour correspond au nombre réel 2π.</p></div>
+  <span class="note rv" id="c6" data-r="c6">On ajoute ou on enlève des tours : x + 2kπ, avec k entier</span>
+  <div class="ex" id="nota">
+    <p class="exl"><i>Notation :</i> Si <i>a</i> et <i>b</i> sont deux mesures d'un même angle orienté, on note <i>a</i> = <i>b</i> [2π]. On lit « <i>a</i> est égal à <i>b</i> modulo 2π ». Cela signifie que la différence entre les nombres <i>a</i> et <i>b</i> est un multiple entier de 2π.</p>
+    <p class="exl"><b>Exemple :</b> ({OI} ; {OL}) = [3π/2] = −[π/2] [2π], &nbsp;({OI} ; {OI}) = 0 = 2π = 4π [2π].</p>
+  </div>
+  <span class="note rv" id="c7" data-r="c7">[3π/2] − 2π = −[π/2] : un tour de moins, on arrive au même point L</span>
+  <div class="ex" id="d4w">
+    <div class="box"><span class="bt">Définition 4</span><span class="bh">Mesure principale d'un angle orienté</span>
+      <p>On appelle <i>mesure principale</i> d'un angle orienté son unique mesure appartenant à ]−π ; π].</p></div>
+    <p class="exl"><b>Exemple :</b> La mesure principale de l'angle ({OI} ; {OL}) est −[π/2]. La mesure principale de l'angle ({OI} ; {OI}) est 0.</p>
+  </div>
+  <span class="note rv" id="c8" data-r="c8">]−π ; π] : au plus un demi-tour depuis I, dans un sens ou dans l'autre</span>
+</div>
+
+<!-- ===================== FEUILLE RÉPONSES (générée) ===================== -->
+<div class="page" id="feuille" style="left:874px;top:286px;width:794px;height:550px"></div>
+
+<!-- ===================== MANUEL p. 90 ===================== -->
+<div class="page" id="manuel" style="left:1748px;top:0;width:794px;min-height:1123px">
+  <div class="mh">Exercices</div>
+  <div class="exb ex" id="e92">
+    <div class="et"><b>9.2</b> <i>Visualiser des mesures d'angles en radians</i></div>
+    <div class="g92">
+      <div><p><b>a.</b> Reproduire cette figure dans le cahier, en utilisant le quadrillage avec précision.</p>
+      <p><b>b.</b> Le long du cercle, placer les mesures d'angles en degrés et en radians de l'exercice précédent.</p></div>
+      <div class="fig" id="fig92" style="width:420px;height:400px"></div>
+    </div>
+  </div>
+  <div class="exb ex" id="e93">
+    <div class="et"><b>9.3</b> <i>Reconnaître des angles de mesures données</i></div>
+    <div class="g93">
+      <div class="fig" id="fig93" style="width:280px;height:280px"></div>
+      <div>
+        <p>On considère le cercle trigonométrique ci-contre, qui a été découpé en 12 secteurs angulaires de même mesure.</p>
+        <p class="q" id="q31"><b>1.</b> Justifier que chaque secteur mesure [π/6] radian.</p>
+        <span class="cor rv" id="r31" data-r="r31">1 tour = 2π, partagé en 12 : [2π/12] = [π/6]</span>
+        <p><b>2.</b> Pour les égalités suivantes, indiquer celles qui sont vraies et corriger les autres.</p>
+      </div>
+    </div>
+    <div class="items" id="items93"></div>
+  </div>
+</div>
+
+</div></div>
+
+<div id="bar"><div id="prog"></div>
+  <button id="bPrev" aria-label="Étape précédente">◀ Préc.</button>
+  <button id="bNext" aria-label="Étape suivante">Suiv. ▶</button>
+  <span id="lab"></span><span id="cnt"></span>
+  <button id="bOv">Vue d'ensemble</button>
+  <button id="bFs">Plein écran</button>
+</div>
+
+<script>
+{
+/* ---------- feuille réponses ---------- */
+const cm=37.8, X=x=>15+x*cm, Y=y=>10+(14.1-y)*cm, rad=a=>a*Math.PI/180, f1=v=>v.toFixed(1);
+let H='', G='';
+const T=(x,y,h,c='')=>{H+=`<div class="t ${c}" style="left:${f1(X(x))}px;top:${f1(Y(y))}px">${h}</div>`};
+const B=(w,a,k)=>`<span class="bl" style="width:${Math.round(w*cm)}px">${a?`<span class="rv a" data-r="${k}">${a}</span>`:''}</span>`;
+const Z=(id,x1,y1,x2,y2,c='ex')=>{H+=`<div id="${id}" class="${c}" style="position:absolute;left:${f1(X(x1))}px;top:${f1(Y(y1))}px;width:${f1((x2-x1)*cm)}px;height:${f1((y1-y2)*cm)}px"></div>`};
+const chip=(x,y,t)=>T(x,y,`<span class="chip">${t}</span>`);
+const line=(x1,y1,x2,y2,st='stroke="#ccc"')=>{G+=`<line x1="${f1(X(x1))}" y1="${f1(Y(y1))}" x2="${f1(X(x2))}" y2="${f1(Y(y2))}" ${st}/>`};
+function circ(cx,cy,r){const x=X(cx),y=Y(cy),R=r*cm;
+  G+=`<line x1="${f1(x-R-9)}" y1="${f1(y)}" x2="${f1(x+R+9)}" y2="${f1(y)}" stroke="#999"/><line x1="${f1(x)}" y1="${f1(y-R-9)}" x2="${f1(x)}" y2="${f1(y+R+9)}" stroke="#999"/>`;
+  [30,60,120,150,210,240,300,330].forEach(a=>G+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x+R*Math.cos(rad(a)))}" y2="${f1(y-R*Math.sin(rad(a)))}" stroke="#bbb" stroke-width=".8" stroke-dasharray="3 2"/>`);
+  [45,135,225,315].forEach(a=>G+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x+R*Math.cos(rad(a)))}" y2="${f1(y-R*Math.sin(rad(a)))}" stroke="#bbb" stroke-width=".8" stroke-dasharray="1 2"/>`);
+  for(let a=0;a<360;a+=15)G+=`<line x1="${f1(x+(R-2.6)*Math.cos(rad(a)))}" y1="${f1(y-(R-2.6)*Math.sin(rad(a)))}" x2="${f1(x+(R+2.6)*Math.cos(rad(a)))}" y2="${f1(y-(R+2.6)*Math.sin(rad(a)))}" stroke="#666"/>`;
+  G+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R)}" fill="none" stroke="#111" stroke-width="1.4"/><circle cx="${f1(x)}" cy="${f1(y)}" r="1.6" fill="#111"/>`;}
+function pt(cx,cy,r,a,k,lab,ray=true,lr=16,la=a){const x=X(cx),y=Y(cy),R=r*cm,px=x+R*Math.cos(rad(a)),py=y-R*Math.sin(rad(a)),L=R+lr;
+  G+=`<g class="rvs" data-r="${k}">${ray?`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(px)}" y2="${f1(py)}" stroke="#c8102e" stroke-width="1.3"/>`:''}<circle cx="${f1(px)}" cy="${f1(py)}" r="3" fill="#c8102e"/></g>`;
+  if(lab)H+=`<div class="lbl rv" data-r="${k}" style="left:${f1(x+L*Math.cos(rad(la)))}px;top:${f1(y-L*Math.sin(rad(la)))}px">${lab}</div>`;}
+const lblP=(cx,cy,dx,dy,t)=>{H+=`<div class="t c" style="left:${f1(X(cx)+dx)}px;top:${f1(Y(cy)+dy)}px">${t}</div>`};
+
+Z('z91',0.1,13.32,19.95,11.32); Z('z96',0.05,11.3,6.7,5.15); Z('z98',6.8,11.3,13.4,4.85); Z('z910',13.5,11.3,20.15,4.9); Z('z911',6.8,4.68,20.15,0.55);
+Z('f96',1.35,10.8,5.25,7.1,'fz'); Z('f98',8.2,10.8,12.0,7.1,'fz'); Z('f910',13.5,10.6,16.6,7.5,'fz');
+
+T(0.1,13.85,'<b style="font-size:12.5px">Chapitre 9 — Trigonométrie &nbsp;·&nbsp; Feuille réponses</b>');
+T(14.55,13.85,'Nom : '+B(4.5,'',''));
+line(0.1,13.55,20.1,13.55,'stroke="#c8551b" stroke-width="1.5"');
+line(6.75,11.2,6.75,5.0); line(13.45,11.2,13.45,5.0); line(0.1,4.75,20.1,4.75); line(6.75,4.6,6.75,0.4);
+
+/* 9.1 */
+chip(0.1,13.1,'9.1 Degrés et radians');
+const C91=[['0°','0'],['180°','π'],['90°','[π/2]'],['270°','[3π/2]'],['45°','[π/4]'],['135°','[3π/4]'],['225°','[5π/4]'],['30°','[π/6]'],['60°','[π/3]'],['120°','[2π/3]'],['150°','[5π/6]']];
+H+=`<table id="tab91" style="left:${f1(X(0.2))}px;top:${f1(Y(12.75))}px;width:${f1(19.65*cm)}px"><tr><td class="h" data-c="0">Degrés</td><td data-c="1">360°</td>${C91.map((c,i)=>`<td data-c="${i+2}"><span class="rv" data-r="t${i+2}">${c[0]}</span></td>`).join('')}</tr><tr><td class="h" data-c="0">Radians</td><td data-c="1">2π</td>${C91.map((c,i)=>`<td data-c="${i+2}"><span class="rv" data-r="t${i+2}">${c[1]}</span></td>`).join('')}</tr></table>`;
+
+/* 9.6 */
+chip(0.1,11.0,'9.6 Dans un cercle');
+circ(3.3,8.95,1.55);
+lblP(3.3,8.95,-7,8,'A'); lblP(3.3,8.95,1.55*cm+9,9,'B'); lblP(3.3,8.95,50,52,'<i>𝒞</i>');
+G+=`<circle cx="${f1(X(3.3)+1.55*cm)}" cy="${f1(Y(8.95))}" r="2.4" fill="#111"/>`;
+pt(3.3,8.95,1.55,60,'p6c','C'); pt(3.3,8.95,1.55,135,'p6d','D'); pt(3.3,8.95,1.55,210,'p6e','E',true,13); pt(3.3,8.95,1.55,225,'p6f','F',true,13);
+T(0.1,6.95,'b.');
+T(0.45,6.95,'({AC} ; {AE}) = '+B(1.1,'[5π/6]','b1'));
+T(3.45,6.95,'({AE} ; {AB}) = '+B(1.1,'[5π/6]','b2'));
+T(0.45,6.25,'({AF} ; {AE}) = '+B(1.1,'−[π/12]','b3'));
+T(3.45,6.25,'({AD} ; {AF}) = '+B(1.1,'[π/2]','b4'));
+T(0.45,5.55,'({AF} ; {AB}) = '+B(1.1,'[3π/4]','b5'));
+
+/* 9.8 */
+chip(6.85,11.0,"9.8 Mesures d'un même angle");
+circ(10.1,8.95,1.55);
+lblP(10.1,8.95,-7,8,'O'); lblP(10.1,8.95,1.55*cm+9,8,'I'); lblP(10.1,8.95,-7,-1.55*cm-6,'J');
+const G98=[[90,'[π/2]',['[π/2]','[5π/2]','−[11π/2]']],[270,'−[π/2]',['−[π/2]','[3π/2]','']],[45,'[π/4]',['[π/4]','[9π/4]','−[15π/4]']],[315,'−[π/4]',['−[π/4]','[7π/4]','[15π/4]']],[120,'[2π/3]',['[2π/3]','−[4π/3]','']],[180,'π',['π','−3π','']]];
+const LP={90:[-15,90],270:[-15,270],120:[13,128]};
+G98.forEach((g,i)=>{const k='g'+(i+1),lp=LP[g[0]]||[17,g[0]];pt(10.1,8.95,1.55,g[0],k,g[1],false,lp[0],lp[1]);
+  T(i%2?10.15:6.85,[6.95,6.25,5.55][i>>1],B(.85,g[2][0],k)+' = '+B(.85,g[2][1],k)+' = '+B(.85,g[2][2],k));});
+pt(10.1,8.95,1.55,240,'g7','[10π/3] seul',false,-28,232);
+T(10.1,5.1,'<span style="color:#888;font-size:9.5px">(égalités modulo 2π)</span>','c');
+
+/* 9.10 */
+chip(13.55,11.0,'9.10 Mesure principale');
+circ(15.0,9.05,1.3);
+lblP(15.0,9.05,-7,8,'O'); lblP(15.0,9.05,1.3*cm+8,8,'I');
+pt(15.0,9.05,1.3,150,'a10','A');
+T(16.6,10.25,'b. '+B(2.6,'[5π/6] (ou −[7π/6])','b10'));
+T(16.6,9.6,'c. '+B(2.6,'+ : [29π/6] ; [41π/6]','c10p'));
+T(16.9,8.95,B(2.3,'− : −[7π/6] ; −[19π/6]','c10n'));
+T(16.6,8.3,'d. '+B(2.6,'une infinité','d10'));
+T(13.55,7.55,'e. '+B(2.3,'[5π/6]','e10'));
+T(16.6,7.55,'f. <i style="font-size:9px">mesures principales</i>');
+const F10=[['[25π/6]','[π/6]'],['[23π/3]','−[π/3]'],['−[23π/4]','[π/4]'],['−[23π/2]','[π/2]'],['[15π/4]','−[π/4]'],['−[29π/6]','−[5π/6]'],['[33π/8]','[π/8]'],['[17π/6]','[5π/6]'],['[73π/6]','[π/6]'],['−[31π/2]','[π/2]'],['[65π/12]','−[7π/12]'],['−[89π/10]','−[9π/10]']];
+F10.forEach((v,k)=>T(13.55+2.17*(k%3),6.85-0.58*Math.floor(k/3),v[0]+' → '+B(.75,v[1],'f'+(k+1))));
+
+/* 9.7 (non corrigé ici) */
+chip(0.1,4.4,'9.7 Dans une figure classique');
+[['a','AB','AJ',0.1,3.6],['b','DC','DA',3.4,3.6],['c','KB','KC',0.1,2.5],['d','BC','BJ',3.4,2.5],['e','AJ','AD',0.1,1.4],['f','JD','JA',3.4,1.4]].forEach(r=>T(r[3],r[4],`${r[0]}. ({${r[1]}} ; {${r[2]}}) = `+B(1.0,'','')));
+
+/* 9.11 */
+chip(6.85,4.4,'9.11 Opérations sur des mesures en radians');
+T(16.9,4.4,'<span style="color:#888;font-size:9.5px">calcul &nbsp;→&nbsp; mesure principale</span>');
+const O11=[['[π/4] + [π/4]','[π/2]','[π/2]'],['[π/2] + [3π/4]','[5π/4]','−[3π/4]'],['[5π/6] + [7π/6]','2π','0'],['[2π/3] + [5π/4]','[23π/12]','−[π/12]'],['[π/2] − [π/4]','[π/4]','[π/4]'],['[π/6] − [3π/2]','−[4π/3]','[2π/3]'],['[3π/4] − [π/6]','[7π/12]','[7π/12]'],['[π/2] + [π/3] + [π/6]','π','π'],['[π/4] − [π/3] + [5π/6]','[3π/4]','[3π/4]']];
+O11.forEach((o,k)=>T(6.85+4.42*(k%3),3.5-1.1*Math.floor(k/3),o[0]+' = '+B(1.2,o[1],'o'+(k+1))+' → '+B(.8,o[2],'o'+(k+1)),'big'));
+
+document.getElementById('feuille').innerHTML=`<svg width="794" height="550" style="position:absolute;left:0;top:0">${G}</svg>`+H;
+
+/* ---------- manuel : figures ---------- */
+{ // 9.2
+  const cx=210,cy=200,R=120; let s=`<svg width="420" height="400">`;
+  for(let x=10;x<=410;x+=20)s+=`<line x1="${x}" y1="0" x2="${x}" y2="400" stroke="#d9d9d9" stroke-width=".7"/>`;
+  for(let y=0;y<=400;y+=20)s+=`<line x1="0" y1="${y}" x2="420" y2="${y}" stroke="#d9d9d9" stroke-width=".7"/>`;
+  s+=`<line x1="40" y1="${cy}" x2="380" y2="${cy}" stroke="#555"/><line x1="${cx}" y1="30" x2="${cx}" y2="370" stroke="#555"/>`;
+  [30,45,60,120,135,150].forEach(a=>{const dx=R*Math.cos(rad(a)),dy=R*Math.sin(rad(a));s+=`<line x1="${f1(cx-dx)}" y1="${f1(cy+dy)}" x2="${f1(cx+dx)}" y2="${f1(cy-dy)}" stroke="#666" stroke-dasharray="5 4"/>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#111" stroke-width="1.6"/><text x="${cx+R+4}" y="${cy-5}" font-size="13">I</text><text x="${cx-14}" y="${cy-R-4}" font-size="13">J</text><text x="${cx+5}" y="${cy+15}" font-size="13" fill="#d9531e" font-weight="700" id="o92">O</text>`;
+  let h='';
+  const P=[[0,'0° = 360°','0 = 2π','r2a'],[90,'90°','[π/2]','r2a'],[180,'180°','π','r2a'],[270,'270°','[3π/2]','r2a'],[30,'30°','[π/6]','r2b'],[150,'150°','[5π/6]','r2b'],[45,'45°','[π/4]','r2c'],[135,'135°','[3π/4]','r2c'],[225,'225°','[5π/4]','r2c'],[60,'60°','[π/3]','r2d'],[120,'120°','[2π/3]','r2d']];
+  P.forEach(p=>{const px=cx+R*Math.cos(rad(p[0])),py=cy-R*Math.sin(rad(p[0])),L=p[0]===0?R+46:R+36;
+    s+=`<g class="rvs" data-r="${p[3]}"><circle cx="${f1(px)}" cy="${f1(py)}" r="4" fill="#c8102e"/></g>`;
+    h+=`<div class="lbl rv" data-r="${p[3]}" style="left:${f1(cx+L*Math.cos(rad(p[0])))}px;top:${f1(cy-L*Math.sin(rad(p[0])))}px;font-size:18px;text-align:center;line-height:1.05">${p[1]}<br>${p[2]}</div>`});
+  document.getElementById('fig92').innerHTML=s+'</svg>'+h;
+}
+{ // 9.3
+  const cx=140,cy=140,R=105,L='IABJCDEFGHKL'; let s=`<svg width="280" height="280">`;
+  for(let i=0;i<6;i++){const a=rad(i*30);s+=`<line x1="${f1(cx-R*Math.cos(a))}" y1="${f1(cy+R*Math.sin(a))}" x2="${f1(cx+R*Math.cos(a))}" y2="${f1(cy-R*Math.sin(a))}" stroke="#111" stroke-width="1.1"/>`}
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#111" stroke-width="1.6"/>`;
+  for(let i=0;i<12;i++){const a=rad(i*30);s+=`<text x="${f1(cx+(R+15)*Math.cos(a))}" y="${f1(cy-(R+15)*Math.sin(a)+5)}" font-size="14" text-anchor="middle">${L[i]}</text>`}
+  s+=`<text x="${cx+6}" y="${cy+16}" font-size="15" fill="#d9531e" font-weight="700">O</text></svg>`;
+  document.getElementById('fig93').innerHTML=s;
+  const I=[['a','OA','OB','[π/3]','Faux → [π/6]'],['b','OI','OJ','[π/2]','Vrai ✓'],['c','OH','OC','[4π/3]','Faux → −[5π/6] (ou [7π/6])'],['d','OI','OF','[7π/6]','Vrai ✓'],['e','OE','OK','[2π/3]','Vrai ✓'],['f','OB','OL','[π/2]','Faux → −[π/2] (ou [3π/2])'],['g','OB','OF','[5π/6]','Vrai ✓'],['h','OG','OD','[3π/4]','Faux → −[π/2]']];
+  const ord=[0,4,1,5,2,6,3,7];
+  document.getElementById('items93').innerHTML=ord.map(i=>{const q=I[i];return `<div class="q" id="q3${q[0]}"><span><b>${q[0]}.</b> ({${q[1]}} ; {${q[2]}}) = ${q[3]}</span><span class="cor rv" data-r="r3${q[0]}">${q[4]}</span></div>`}).join('');
+}
+
+/* ---------- notation : fractions [a/b] et vecteurs {AB} ---------- */
+const md=s=>s.replace(/\[([^\[\]\/<>]+)\/([^\[\]<>]+)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>').replace(/\{([A-Z]{2})\}/g,'<span class="vec">$1</span>');
+document.querySelectorAll('.page').forEach(p=>{p.querySelectorAll('svg').length;p.innerHTML=md(p.innerHTML)});
+
+/* ---------- déroulé ---------- */
+const S=[]; let blk=null, bf=null;
+const st=(focus,label,o={})=>S.push(Object.assign({focus:bf||focus,label,ex:blk},o));
+const rv=k=>`[data-r="${k}"]`;
+blk=null;bf=null; st('all',"Vue d'ensemble — Cours p. 89, feuille réponses, manuel p. 90");
+st('#cours','Cours p. 89 — Angles orientés');
+blk='d1';bf=['#d1','#c1']; st('#d1','Définition 1 — Angles orientés de vecteurs'); st(['#d1','#c1'],'Le sens positif',{reveal:'c1'});
+blk='d2';bf=['#d2','#c2','#fig2']; st(['#d2','#fig2'],'Définition 2 — Le cercle trigonométrique'); st(['#d2','#c2'],'Rayon 1',{reveal:'c2'});
+blk='d3';bf=['#d3','#c3','#c4','#fig2']; st(['#d3','#fig2'],'Définition 3 — Mesure en radians'); st(['#d3','#c3'],'Une longueur sur le cercle',{reveal:'c3'}); st(['#c3','#c4'],'Degrés ↔ radians',{reveal:'c4'});
+blk='ex3';bf=['#ex3','#c5','#fig2']; st(['#ex3','#fig2'],'Exemple'); st(['#ex3','#c5'],'Exemple : J et K',{reveal:'c5'});
+blk='p1';bf=['#p1','#c6']; st('#p1','Proposition 1 — Une infinité de mesures'); st(['#p1','#c6'],'Ajouter des tours',{reveal:'c6'});
+blk='nota';bf=['#nota','#c7']; st('#nota','Notation modulo 2π'); st(['#nota','#c7'],'Même point L',{reveal:'c7'});
+blk='d4w';bf=['#d4w','#c8']; st('#d4w','Définition 4 — Mesure principale'); st(['#d4w','#c8'],'Dans ]−π ; π]',{reveal:'c8'});
+
+blk=null;bf=null; st('#feuille','Feuille réponses');
+blk='z91';bf='#z91'; st('#z91','9.1 — Degrés → radians : 360° = 2π, donc 180° = π');
+for(let k=2;k<=12;k++){const d=C91[k-2][0];st([`[data-c="${k-1}"]`,`[data-c="${k}"]`,`[data-c="${Math.min(k+1,12)}"]`],`9.1 — ${d}`,{reveal:'t'+k});}
+
+blk=null;bf=null; st('#manuel','Manuel p. 90 — Exercices 9.2 et 9.3');
+blk='e92';bf='#e92'; st('#e92','9.2 — Placer les mesures sur le cercle');
+st(['#fig92',rv('r2a')],'9.2 — Les axes : 0, π/2, π, 3π/2',{reveal:'r2a'});
+st([rv('r2b'),'#o92'],'9.2 — 30° et 150°',{reveal:'r2b'});
+st([rv('r2c'),'#o92'],'9.2 — 45°, 135° et 225°',{reveal:'r2c'});
+st([rv('r2d'),'#o92'],'9.2 — 60° et 120°',{reveal:'r2d'});
+st('#fig92','9.2 — Figure complète');
+blk='e93';bf='#e93'; st('#e93','9.3 — Les 12 secteurs');
+st(['#q31','#r31','#fig93'],'9.3 — 1. Mesure d\'un secteur',{hl:'q31'}); st(['#q31','#r31','#fig93'],'9.3 — 1. Mesure d\'un secteur',{hl:'q31',reveal:'r31'});
+'abcdefgh'.split('').forEach(c=>st(['#fig93','#q3'+c],'9.3 — 2.'+c+')',{hl:'q3'+c,reveal:'r3'+c}));
+
+blk=null;bf=null; st('#feuille','Feuille réponses');
+blk='z96';bf='#z96'; st('#z96','9.6 — Construire C, D, E, F (B à la place de I)');
+[['p6c','C : π/3 (60°)'],['p6d','D : 3π/4 (135°)'],['p6e','E : 7π/6 (210°)'],['p6f','F : −3π/4 (−135°)']].forEach(p=>st(['#f96',rv(p[0])],'9.6 — '+p[1],{reveal:p[0]}));
+const b96=['(AC ; AE) = 7π/6 − π/3','(AE ; AB) = 0 − 7π/6 = −7π/6','(AF ; AE) = 7π/6 + 3π/4 = 23π/12','(AD ; AF) = −3π/4 − 3π/4 = −3π/2','(AF ; AB) = 0 − (−3π/4)'];
+b96.forEach((l,i)=>st([rv('b'+Math.max(1,i)),rv('b'+(i+1)),rv('b'+Math.min(5,i+2))],'9.6 b — '+l,{reveal:'b'+(i+1)}));
+blk='z98';bf='#z98'; st('#z98','9.8 — Regrouper les mesures d\'un même angle (modulo 2π)');
+['π/2','−π/2','π/4','−π/4','2π/3','π'].forEach((l,i)=>st(['#f98',rv('g'+(i+1))],'9.8 — Même point que '+l,{reveal:'g'+(i+1)}));
+st(['#f98',rv('g7')],'9.8 — 10π/3 = 4π/3 + 2π : aucune autre mesure de la liste',{reveal:'g7'});
+blk='z910';bf='#z910'; st('#z910','9.10 — Mesure principale');
+st(['#f910'],'9.10 a — 17π/6 = 2π + 5π/6',{reveal:'a10'});
+st(['#f910',rv('b10')],'9.10 b — Autre mesure',{reveal:'b10'});
+st([rv('c10p'),rv('c10n')],'9.10 c — On ajoute ou retire 2π',{reveal:'c10p'});
+st([rv('c10p'),rv('c10n')],'9.10 c — Mesures négatives',{reveal:'c10n'});
+st([rv('c10n'),rv('d10')],'9.10 d — Combien de mesures ?',{reveal:'d10'});
+st([rv('e10'),'#f910'],'9.10 e — Dans ]−π ; π]',{reveal:'e10'});
+F10.forEach((v,k)=>{const i=k+1;st([rv('f'+Math.max(1,i-1)),rv('f'+i),rv('f'+Math.min(12,i+1))],'9.10 f — mesure principale n° '+i,{reveal:'f'+i})});
+blk='z911';bf='#z911'; st('#z911','9.11 — Calculer puis donner la mesure principale');
+O11.forEach((o,k)=>{const i=k+1;st([rv('o'+i),rv('o'+Math.min(9,i+(i%3?1:-1)))],'9.11 — opération '+i,{reveal:'o'+i})});
+blk=null;bf=null; st('all','Correction terminée');
+
+/* ---------- moteur ---------- */
+const world=document.getElementById('world'),stage=document.getElementById('stage');
+const WW=2542,WH=1123; world.style.width=WW+'px'; world.style.height=WH+'px';
+const lab=document.getElementById('lab'),cnt=document.getElementById('cnt'),prog=document.getElementById('prog');
+const revealAt={}; S.forEach((s,i)=>[].concat(s.reveal||[]).forEach(k=>{if(!(k in revealAt))revealAt[k]=i}));
+let cur=0, over=false;
+function rectOf(f){
+  if(f==='all')return{x:-20,y:-20,w:WW+40,h:WH+40};
+  const wr=world.getBoundingClientRect(),sc=wr.width/WW;let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+  [].concat(f).forEach(sel=>document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(!r.width&&!r.height)return;
+    x1=Math.min(x1,(r.left-wr.left)/sc);y1=Math.min(y1,(r.top-wr.top)/sc);x2=Math.max(x2,(r.right-wr.left)/sc);y2=Math.max(y2,(r.bottom-wr.top)/sc)}));
+  if(x1>x2)return rectOf('all');
+  return{x:x1-14,y:y1-14,w:x2-x1+28,h:y2-y1+28};
+}
+function frame(f,anim){
+  const r=rectOf(f),stR=stage.getBoundingClientRect(),m=20;
+  const s=Math.min((stR.width-2*m)/r.w,(stR.height-2*m)/r.h,4);
+  const tx=stR.width/2-(r.x+r.w/2)*s,ty=stR.height/2-(r.y+r.h/2)*s;
+  if(!anim){world.classList.add('noanim');void world.offsetWidth}
+  world.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+  if(!anim)requestAnimationFrame(()=>requestAnimationFrame(()=>world.classList.remove('noanim')));
+}
+function apply(anim=true){
+  const s=S[cur];
+  document.querySelectorAll('[data-r]').forEach(e=>{const k=e.dataset.r;e.classList.toggle('shown',k in revealAt&&revealAt[k]<=cur)});
+  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
+  if(s.ex)document.getElementById(s.ex)?.classList.add('focus');
+  document.querySelectorAll('.q.hl').forEach(e=>e.classList.remove('hl'));
+  if(s.hl)document.getElementById(s.hl)?.classList.add('hl');
+  over=false; frame(s.focus,anim);
+  lab.textContent=s.label; cnt.textContent=(cur+1)+' / '+S.length; prog.style.width=(100*cur/(S.length-1))+'%';
+  try{history.replaceState(null,'','#e'+(cur+1))}catch(e){}
+}
+const go=n=>{n=Math.max(0,Math.min(S.length-1,n));if(n!==cur||over){cur=n;apply()}};
+const ov=()=>{if(over){apply()}else{over=true;frame('all',true);lab.textContent="Vue d'ensemble"}};
+const fs=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bPrev').onclick=()=>go(cur-1);
+document.getElementById('bOv').onclick=ov;
+document.getElementById('bFs').onclick=fs;
+stage.addEventListener('click',e=>go(cur+(e.shiftKey?-1:1)));
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='Enter'||k==='PageDown'){e.preventDefault();go(cur+1)}
+  else if(k==='ArrowLeft'||k==='Backspace'||k==='PageUp'){e.preventDefault();go(cur-1)}
+  else if(k==='Home'){e.preventDefault();go(0)}
+  else if(k==='End'){e.preventDefault();go(S.length-1)}
+  else if(k==='o'||k==='O')ov();
+  else if(k==='f'||k==='F')fs();
+});
+const fromHash=()=>{const m=/^#e(\d+)$/.exec(location.hash);if(m){cur=Math.max(0,Math.min(S.length-1,+m[1]-1))}};
+window.addEventListener('hashchange',()=>{const c=cur;fromHash();if(c!==cur)apply()});
+fromHash(); apply(false);
+document.fonts.ready.then(()=>apply(false));
+const ro=new ResizeObserver(()=>frame(over?'all':S[cur].focus,false)); ro.observe(stage);
+}
+</script>
+</body>
+</html>

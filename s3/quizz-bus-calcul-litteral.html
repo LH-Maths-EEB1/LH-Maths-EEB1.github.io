@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révise Ton Quizz Dans l'Bus</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},startup:{typeset:true}};
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+/* VOICE: ludique, rapide, pour le bus
+   IDEA: une appli de poche, comme un ticket de bus coloré
+   PICTURE: la grande carte question bleue et ses 4 tuiles
+   COLOUR and TYPE: bleu #2563eb dominant, orange, vert, rouge ; Fredoka + Nunito
+   LAYOUT: colonne unique 560 px, onglets en bas */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7ff,#0d1424);--card:light-dark(#ffffff,#16203a);--ink:light-dark(#14203a,#e8eefc);--mute:light-dark(#55617a,#a9b4cc);--line:light-dark(#dbe3f4,#26324f);
+--blue:#2563eb;--orange:#ea580c;--green:#16a34a;--red:#dc2626;--purple:#7c3aed;
+--pblue:light-dark(#e8efff,#1a2a52);--porange:light-dark(#fff1e6,#3a2212);--pgreen:light-dark(#e7f8ee,#123323);--ppurple:light-dark(#f1eaff,#2a1d4d);--pred:light-dark(#fde8e8,#3d1818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito',sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 110px}
+header{padding:18px 0 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h1{font-family:'Fredoka',sans-serif;font-weight:700;font-size:26px;line-height:1.05;margin:0;color:var(--blue)}
+.sub{font-size:14px;color:var(--mute);font-weight:700;margin-top:4px}
+.streak{flex:none;background:var(--orange);color:#fff;font-family:'Fredoka';font-weight:600;border-radius:999px;padding:6px 12px;font-size:15px;white-space:nowrap}
+.banner{background:var(--green);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;font-size:14.5px;margin:6px 0 14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{flex:1;max-width:270px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 16px 'Fredoka',sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.panel[hidden]{display:none}
+.timer{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 3px 0 var(--line);margin-bottom:12px}
+.timer .t{font-family:'Fredoka';font-weight:700;font-size:34px;font-variant-numeric:tabular-nums;flex:1}
+.btn{min-height:44px;border-radius:12px;border:none;padding:0 14px;font-weight:800;font-size:15px;cursor:pointer;background:var(--blue);color:#fff}
+.btn.sec{background:var(--pblue);color:var(--blue)}
+.score{font-family:'Fredoka';font-weight:600;font-size:16px;color:var(--mute);text-align:right;margin:-4px 0 10px}
+.score b{color:var(--ink);font-size:20px}
+.ex{border-radius:18px;padding:12px 14px 6px;margin-bottom:14px;border:2px solid}
+.ex.blue{background:var(--pblue);border-color:var(--blue)}.ex.orange{background:var(--porange);border-color:var(--orange)}.ex.green{background:var(--pgreen);border-color:var(--green)}.ex.purple{background:var(--ppurple);border-color:var(--purple)}
+.exh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.exh .tag{font-family:'Fredoka';font-weight:600;color:#fff;border-radius:999px;padding:2px 12px}
+.blue .tag{background:var(--blue)}.orange .tag{background:var(--orange)}.green .tag{background:var(--green)}.purple .tag{background:var(--purple)}
+.exh .pts{margin-left:auto;font-weight:800;color:var(--mute);font-size:14px}
+.qq{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.qq .st{font-size:18px;overflow-x:auto}
+.qq ol{margin:8px 0 4px;padding-left:22px}.qq ol li{margin:4px 0;overflow-x:auto}
+.qq .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ok{background:var(--green)!important;color:#fff!important}.ko{background:var(--red)!important;color:#fff!important}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chips button{flex:none;min-height:44px;border-radius:999px;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:800;padding:0 14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.prog span{height:10px;border-radius:5px;background:var(--line)}
+.prog span.cur{background:var(--blue)}.prog span.g{background:var(--green)}.prog span.r{background:var(--red)}
+.qcard{background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;border-radius:22px;padding:22px 18px;box-shadow:0 6px 0 #1e3a8a;font-size:19px;font-weight:700;min-height:120px;display:flex;flex-direction:column;justify-content:center;animation:pop .35s ease}
+.qcard .th{font-size:13px;opacity:.85;font-family:'Fredoka';font-weight:500;margin-bottom:6px}
+.qcard mjx-container{color:#fff}
+.tiles{display:grid;gap:10px;margin:14px 0}
+.tile{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;text-align:left;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;font-size:17px;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:opacity .2s,transform .1s}
+.tile:active{transform:translateY(2px)}
+.tile .L{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pblue);color:var(--blue);font:700 16px 'Fredoka';display:flex;align-items:center;justify-content:center}
+.tile.good{border-color:var(--green);background:var(--pgreen)}.tile.good .L{background:var(--green);color:#fff}
+.tile.bad{border-color:var(--red);background:var(--pred);animation:shake .4s}.tile.bad .L{background:var(--red);color:#fff}
+.tile.dim{opacity:.45}
+.expl{border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:15.5px;animation:pop .3s ease}
+.expl.yes{background:var(--pgreen);border:2px solid var(--green)}.expl.no{background:var(--pred);border:2px solid var(--red)}
+.expl b{font-family:'Fredoka';font-size:18px}
+.big{font-family:'Fredoka';font-weight:700;font-size:64px;text-align:center;color:var(--blue);line-height:1;margin:10px 0 4px}
+.msg{text-align:center;font-weight:800;font-size:18px;margin-bottom:12px}
+.recap{background:var(--card);border-radius:16px;padding:8px 12px;margin-bottom:12px}
+.recap div{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;overflow-x:auto}
+.recap div:last-child{border:0}
+.defi{background:var(--porange);border:2px solid var(--orange);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.defi h3{font-family:'Fredoka';margin:0 0 8px;color:var(--orange);font-size:18px}
+.defi input{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;padding:0 12px;margin-bottom:8px}
+.defi .row{display:flex;gap:8px;flex-wrap:wrap}
+.defi a.btn{display:inline-flex;align-items:center;text-decoration:none;background:#25d366}
+.defbanner{background:var(--orange);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;margin-bottom:12px}
+.best{text-align:center;color:var(--mute);font-weight:700;font-size:14px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>Révise Ton Quizz Dans l’Bus</h1><div class="sub">S3 · Chapitre 5 · Calcul littéral</div></div><div class="streak" id="streak">Série : 0</div></header>
+<div class="banner">Entre deux séances de scrolling, pensez au Révise Ton Quizz Dans l’Bus !</div>
+
+<section class="panel" id="pQuiz">
+ <div class="timer"><span class="t" id="tm">30:00</span><button class="btn" id="tGo">Démarrer</button><button class="btn sec" id="tRe" aria-label="Remettre à zéro">↺</button></div>
+ <div class="score">Auto-évaluation : <b id="sc">0</b> / <span id="sct">16</span></div>
+ <div id="quiz"></div>
+</section>
+
+<section class="panel" id="pQcm" hidden>
+ <div id="defb"></div>
+ <div class="chips" id="chips"></div>
+ <div id="qcm"></div>
+</section>
+</div>
+<nav class="tabs"><button id="tb1" aria-selected="true">📝 Quiz blanc</button><button id="tb2" aria-selected="false">🎯 QCM de révision</button></nav>
+<canvas id="confetti"></canvas>
+<script>
+{
+const BASE_URL='https://lh-maths-eeb1.github.io/s3/quizz-bus-calcul-litteral.html';
+const BANK=[{"t": "Réduire", "q": "Réduis \\(4x+3x\\)", "c": [["7x", 1, "On additionne les coefficients : \\(4+3=7\\), la lettre ne change pas."], ["7x^2", 0, "\\(x+x\\) ne donne pas \\(x^2\\) : dans une somme, la puissance ne change pas."], ["12x", 0, "Tu as multiplié \\(4\\times 3\\) au lieu d'additionner."], ["7", 0, "La lettre \\(x\\) ne disparaît pas."]]}, {"t": "Réduire", "q": "Réduis \\(3x\\times 4x\\)", "c": [["12x^2", 1, "\\(3\\times 4=12\\) et \\(x\\times x=x^2\\)."], ["12x", 0, "\\(x\\times x=x^2\\), pas \\(x\\)."], ["7x^2", 0, "Dans un produit, on multiplie les coefficients : \\(3\\times 4=12\\)."], ["7x", 0, "C'est un produit, pas une somme."]]}, {"t": "Réduire", "q": "Réduis \\(5a-8a\\)", "c": [["-3a", 1, "\\(5-8=-3\\)."], ["3a", 0, "Attention au signe : \\(5-8=-3\\)."], ["-13a", 0, "\\(5-8\\) ne vaut pas \\(-13\\)."], ["-3a^2", 0, "Dans une somme, la puissance ne change pas."]]}, {"t": "Réduire", "q": "Réduis, si possible, \\(2x^2+3x\\)", "c": [["\\text{non réductible}", 1, "\\(x^2\\) et \\(x\\) ne sont pas de la même famille : on ne peut pas les additionner."], ["5x^2", 0, "On ne peut pas additionner des \\(x^2\\) et des \\(x\\)."], ["5x^3", 0, "Les puissances ne s'additionnent pas dans une somme."], ["5x", 0, "\\(x^2\\) et \\(x\\) sont des termes différents."]]}, {"t": "Réduire", "q": "Réduis \\(-2y\\times(-5y)\\)", "c": [["10y^2", 1, "\\((-2)\\times(-5)=10\\) (moins par moins = plus) et \\(y\\times y=y^2\\)."], ["-10y^2", 0, "\\(-\\times-=+\\) : le produit est positif."], ["10y", 0, "\\(y\\times y=y^2\\)."], ["-7y^2", 0, "On multiplie les coefficients, on ne les additionne pas."]]}, {"t": "Réduire", "q": "Réduis \\(6x-2+3-4x\\)", "c": [["2x+1", 1, "\\(6x-4x=2x\\) et \\(-2+3=1\\)."], ["2x-5", 0, "\\(-2+3=+1\\), pas \\(-5\\)."], ["10x+1", 0, "\\(6x-4x=2x\\) : attention au signe de \\(-4x\\)."], ["3x", 0, "On ne mélange pas les termes en \\(x\\) et les nombres."]]}, {"t": "Développer", "q": "Développe \\(3(x+5)\\)", "c": [["3x+15", 1, "On distribue : \\(3\\times x+3\\times 5\\)."], ["3x+5", 0, "Le \\(3\\) multiplie aussi le \\(5\\)."], ["3x+8", 0, "On multiplie, on n'additionne pas : \\(3\\times 5=15\\)."], ["x+15", 0, "Le \\(3\\) multiplie aussi le \\(x\\)."]]}, {"t": "Développer", "q": "Développe \\(-2(4x-3)\\)", "c": [["-8x+6", 1, "\\(-2\\times 4x=-8x\\) et \\(-2\\times(-3)=+6\\)."], ["-8x-6", 0, "\\(-2\\times(-3)=+6\\) : moins par moins = plus."], ["8x-6", 0, "\\(-2\\times 4x=-8x\\) : le signe du facteur compte."], ["-8x-3", 0, "Le \\(-2\\) multiplie aussi le \\(-3\\)."]]}, {"t": "Développer", "q": "Développe \\(x(x-7)\\)", "c": [["x^2-7x", 1, "\\(x\\times x=x^2\\) et \\(x\\times(-7)=-7x\\)."], ["2x-7", 0, "\\(x\\times x=x^2\\), pas \\(2x\\)."], ["x^2-7", 0, "Le \\(x\\) multiplie aussi le \\(-7\\) : \\(-7x\\)."], ["x-7x", 0, "\\(x\\times x=x^2\\)."]]}, {"t": "Développer", "q": "Développe \\(-(3x-4)\\)", "c": [["-3x+4", 1, "Le signe \\(-\\) devant la parenthèse change tous les signes."], ["-3x-4", 0, "Le \\(-\\) change TOUS les signes, aussi celui de \\(-4\\)."], ["3x-4", 0, "Tu as oublié le \\(-\\) devant la parenthèse."], ["3x+4", 0, "\\(-(3x)=-3x\\)."]]}, {"t": "Développer", "q": "Développe et réduis \\(2(x+1)+3(x-2)\\)", "c": [["5x-4", 1, "\\(2x+2+3x-6=5x-4\\)."], ["5x+8", 0, "\\(3\\times(-2)=-6\\), pas \\(+6\\)."], ["5x", 0, "Le \\(3\\) multiplie aussi le \\(-2\\) : \\(2-6=-4\\)."], ["6x-4", 0, "\\(2x+3x=5x\\)."]]}, {"t": "Développer", "q": "Développe et réduis \\(4(x-3)-2(x-5)\\)", "c": [["2x-2", 1, "\\(4x-12-2x+10=2x-2\\)."], ["2x-22", 0, "\\(-2\\times(-5)=+10\\), pas \\(-10\\)."], ["2x+2", 0, "\\(-12+10=-2\\)."], ["6x-2", 0, "\\(4x-2x=2x\\)."]]}, {"t": "Factoriser", "q": "Factorise \\(6x+12\\)", "c": [["6(x+2)", 1, "\\(12=6\\times 2\\), donc \\(6x+12=6\\times x+6\\times 2\\)."], ["6(x+12)", 0, "En développant on obtient \\(6x+72\\) : il faut \\(12=6\\times 2\\)."], ["6x(1+2)", 0, "\\(12\\) ne contient pas de \\(x\\)."], ["2(3x+12)", 0, "En développant on obtient \\(6x+24\\)."]]}, {"t": "Factoriser", "q": "Factorise \\(x^2+4x\\)", "c": [["x(x+4)", 1, "\\(x^2=x\\times x\\) et \\(4x=x\\times 4\\)."], ["x(x+4x)", 0, "\\(4x=x\\times 4\\) : il reste \\(4\\), pas \\(4x\\)."], ["4x(x+1)", 0, "En développant on obtient \\(4x^2+4x\\)."], ["x^2(1+4x)", 0, "En développant on obtient \\(x^2+4x^3\\)."]]}, {"t": "Factoriser", "q": "Factorise \\(10a-15\\)", "c": [["5(2a-3)", 1, "\\(10a=5\\times 2a\\) et \\(15=5\\times 3\\)."], ["5(2a-15)", 0, "Il faut diviser aussi \\(15\\) par \\(5\\)."], ["5(2a+3)", 0, "Le signe \\(-\\) reste dans la parenthèse."], ["10(a-15)", 0, "\\(10\\) ne divise pas \\(15\\)."]]}, {"t": "Factoriser", "q": "Factorise \\(9y^2+6y\\)", "c": [["3y(3y+2)", 1, "Facteur commun \\(3y\\) : \\(9y^2=3y\\times 3y\\) et \\(6y=3y\\times 2\\)."], ["3(3y^2+2)", 0, "\\(6y\\div 3=2y\\), pas \\(2\\) ; et \\(y\\) est aussi commun."], ["3y(3y+6)", 0, "\\(6y\\div 3y=2\\)."], ["y(9y+6y)", 0, "\\(6y\\div y=6\\), pas \\(6y\\)."]]}, {"t": "Factoriser", "q": "Factorise \\(-4x-8\\)", "c": [["-4(x+2)", 1, "\\(-4\\times x=-4x\\) et \\(-4\\times 2=-8\\)."], ["-4(x-2)", 0, "\\(-4\\times(-2)=+8\\), pas \\(-8\\)."], ["4(-x+2)", 0, "En développant on obtient \\(-4x+8\\)."], ["-4(x-8)", 0, "Il faut diviser \\(-8\\) par \\(-4\\) : \\(2\\)."]]}, {"t": "Factoriser", "q": "Quel est le plus grand facteur commun de \\(14x^3-21x^2\\) ?", "c": [["7x^2", 1, "\\(7\\) divise \\(14\\) et \\(21\\), et \\(x^2\\) est dans les deux termes."], ["7x^3", 0, "\\(x^3\\) n'est pas dans \\(21x^2\\)."], ["7", 0, "On peut aussi mettre \\(x^2\\) en facteur."], ["21x^2", 0, "\\(21\\) ne divise pas \\(14\\)."]]}, {"t": "Double distributivité", "q": "Développe \\((x+2)(x+3)\\)", "c": [["x^2+5x+6", 1, "\\(x^2+3x+2x+6=x^2+5x+6\\)."], ["x^2+6", 0, "Tu as oublié les termes croisés \\(3x\\) et \\(2x\\)."], ["x^2+5x+5", 0, "\\(2\\times 3=6\\)."], ["2x+5", 0, "\\(x\\times x=x^2\\), pas \\(2x\\)."]]}, {"t": "Double distributivité", "q": "Développe \\((x-4)(x+1)\\)", "c": [["x^2-3x-4", 1, "\\(x^2+x-4x-4=x^2-3x-4\\)."], ["x^2+3x-4", 0, "\\(x-4x=-3x\\)."], ["x^2-3x+4", 0, "\\(-4\\times 1=-4\\)."], ["x^2-4", 0, "Tu as oublié les termes croisés."]]}, {"t": "Double distributivité", "q": "Développe \\((2x+1)(3x-2)\\)", "c": [["6x^2-x-2", 1, "\\(6x^2-4x+3x-2=6x^2-x-2\\)."], ["6x^2+x-2", 0, "\\(-4x+3x=-x\\)."], ["6x^2-2", 0, "Tu as oublié les termes croisés \\(-4x\\) et \\(3x\\)."], ["5x^2-x-2", 0, "\\(2x\\times 3x=6x^2\\)."]]}, {"t": "Double distributivité", "q": "Complète : \\((a+b)(c+d)=\\ldots\\)", "c": [["ac+ad+bc+bd", 1, "Chaque terme de la 1re parenthèse multiplie chaque terme de la 2e."], ["ac+bd", 0, "Il manque les termes croisés \\(ad\\) et \\(bc\\)."], ["ab+cd", 0, "On multiplie un terme de chaque parenthèse."], ["a+b+c+d", 0, "C'est un produit : on multiplie."]]}, {"t": "Double distributivité", "q": "Développe \\((3-x)(2-x)\\)", "c": [["6-5x+x^2", 1, "\\(6-3x-2x+x^2\\) car \\((-x)\\times(-x)=+x^2\\)."], ["6-5x-x^2", 0, "\\((-x)\\times(-x)=+x^2\\)."], ["6+5x+x^2", 0, "\\(3\\times(-x)=-3x\\)."], ["6-x+x^2", 0, "\\(-3x-2x=-5x\\)."]]}, {"t": "Double distributivité", "q": "Développe et réduis \\((x+3)(x-4)-x^2\\)", "c": [["-x-12", 1, "\\(x^2-4x+3x-12-x^2=-x-12\\)."], ["x^2-x-12", 0, "Tu as oublié le \\(-x^2\\) à la fin."], ["-x+12", 0, "\\(3\\times(-4)=-12\\)."], ["-7x-12", 0, "\\(-4x+3x=-x\\)."]]}];
+const QUIZ=[{"n": 1, "t": "Réduis les expressions.", "pts": 4, "col": "blue", "qs": [["A=3x+5x-2x", ["On repère les termes en \\(x\\) : \\(3x\\), \\(5x\\) et \\(-2x\\).", "On additionne les coefficients : \\(3+5-2=6\\).", "\\(A=6x\\)"]], ["B=4a\\times(-3a)", ["On multiplie les nombres : \\(4\\times(-3)=-12\\).", "On multiplie les lettres : \\(a\\times a=a^2\\).", "\\(B=-12a^2\\)"]], ["C=5y^2-2y+3y^2-7y", ["Les \\(y^2\\) : \\(5y^2+3y^2=8y^2\\).", "Les \\(y\\) : \\(-2y-7y=-9y\\).", "\\(C=8y^2-9y\\)"]], ["D=2x-3+4-6x", ["Les \\(x\\) : \\(2x-6x=-4x\\).", "Les nombres : \\(-3+4=1\\).", "\\(D=-4x+1\\)"]]]}, {"n": 2, "t": "Développe et réduis.", "pts": 6, "col": "orange", "qs": [["E=4(2x-3)", ["On distribue le \\(4\\) : \\(4\\times 2x+4\\times(-3)\\).", "\\(E=8x-12\\)"]], ["F=-5a(a+2)", ["On distribue \\(-5a\\) : \\(-5a\\times a+(-5a)\\times 2\\).", "\\(F=-5a^2-10a\\)"]], ["G=3(x-4)-2(x-5)", ["\\(3(x-4)=3x-12\\)", "\\(-2(x-5)=-2x+10\\) (car \\(-2\\times(-5)=+10\\)).", "\\(G=3x-12-2x+10\\)", "\\(G=x-2\\)"]], ["H=2x(3x-1)-(x^2-4x)", ["\\(2x(3x-1)=6x^2-2x\\)", "\\(-(x^2-4x)=-x^2+4x\\) : le \\(-\\) change tous les signes.", "\\(H=6x^2-2x-x^2+4x\\)", "\\(H=5x^2+2x\\)"]]]}, {"n": 3, "t": "Factorise.", "pts": 5, "col": "green", "qs": [["I=5x+20", ["Facteur commun : \\(5\\) (car \\(20=5\\times 4\\)).", "\\(I=5\\times x+5\\times 4\\)", "\\(I=5(x+4)\\)"]], ["J=12a-18", ["Facteur commun : \\(6\\) (\\(12=6\\times 2\\) et \\(18=6\\times 3\\)).", "\\(J=6\\times 2a-6\\times 3\\)", "\\(J=6(2a-3)\\)"]], ["K=x^2-7x", ["Facteur commun : \\(x\\).", "\\(K=x\\times x-x\\times 7\\)", "\\(K=x(x-7)\\)"]], ["L=9y^2+6y", ["Facteur commun : \\(3y\\).", "\\(L=3y\\times 3y+3y\\times 2\\)", "\\(L=3y(3y+2)\\)"]], ["M=-4x-10", ["On met \\(-2\\) en facteur.", "\\(M=-2\\times 2x+(-2)\\times 5\\)", "\\(M=-2(2x+5)\\)"]]]}, {"n": 4, "t": "Double distributivité : développe et réduis.", "pts": 5, "col": "purple", "qs": [["N=(x+3)(x+2)", ["\\(N=x\\times x+x\\times 2+3\\times x+3\\times 2\\)", "\\(N=x^2+2x+3x+6\\)", "\\(N=x^2+5x+6\\)"]], ["P=(2a-1)(a+4)", ["\\(P=2a\\times a+2a\\times 4-1\\times a-1\\times 4\\)", "\\(P=2a^2+8a-a-4\\)", "\\(P=2a^2+7a-4\\)"]], ["Q=(2x-3)(x+4)-(x-1)(2x+5)", ["\\((2x-3)(x+4)=2x^2+8x-3x-12=2x^2+5x-12\\)", "\\((x-1)(2x+5)=2x^2+5x-2x-5=2x^2+3x-5\\)", "\\(Q=2x^2+5x-12-(2x^2+3x-5)\\)", "\\(Q=2x^2+5x-12-2x^2-3x+5\\)", "\\(Q=2x-7\\) (bonus +1)"]]]}];
+const THEMES=['Tout','Réduire','Développer','Factoriser','Double distributivité'];
+const $=id=>document.getElementById(id);
+const tex=s=>'\\('+s+'\\)';
+function typeset(el){ try{ if(window.MathJax&&MathJax.typesetPromise) return MathJax.typesetPromise([el]).catch(()=>{}); }catch(e){} }
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){ return null; } }
+/* ---- tabs ---- */
+function tab(n){ $('tb1').setAttribute('aria-selected',n===1); $('tb2').setAttribute('aria-selected',n===2); $('pQuiz').hidden=n!==1; $('pQcm').hidden=n!==2; window.scrollTo(0,0); }
+$('tb1').onclick=()=>tab(1); $('tb2').onclick=()=>tab(2);
+/* ---- timer ---- */
+let left=30*60, tId=null;
+function showT(){ $('tm').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'); }
+$('tGo').onclick=()=>{ if(tId){ clearInterval(tId); tId=null; $('tGo').textContent='Reprendre'; } else { tId=setInterval(()=>{ if(left>0){left--;showT();} if(left===0){clearInterval(tId);tId=null;$('tGo').textContent='Terminé !';} },1000); $('tGo').textContent='Pause'; } };
+$('tRe').onclick=()=>{ clearInterval(tId); tId=null; left=30*60; showT(); $('tGo').textContent='Démarrer'; };
+/* ---- quiz blanc ---- */
+const evals={}; let total=0;
+QUIZ.forEach(ex=>{
+  const box=document.createElement('div'); box.className='ex '+ex.col;
+  box.innerHTML='<div class="exh"><span class="tag">Exercice '+ex.n+'</span><b>'+ex.t+'</b><span class="pts">/ '+ex.pts+'</span></div>';
+  ex.qs.forEach((q,i)=>{
+    const id='q'+ex.n+'_'+i; total++;
+    const d=document.createElement('div'); d.className='qq';
+    d.innerHTML='<div class="st">'+tex(q[0])+'</div><div class="acts"><button class="btn sec" data-a="see">Voir le corrigé</button></div><ol hidden>'+q[1].map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="acts" data-e hidden><button class="btn sec" data-a="ok">✓ J’avais juste</button><button class="btn sec" data-a="ko">✗ À revoir</button></div>';
+    d.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset.a;
+      if(a==='see'){ const ol=d.querySelector('ol'); const open=ol.hidden; ol.hidden=!open; d.querySelector('[data-e]').hidden=!open; b.textContent=open?'Masquer le corrigé':'Voir le corrigé'; }
+      if(a==='ok'||a==='ko'){ evals[id]=a==='ok'; d.querySelectorAll('[data-e] button').forEach(x=>x.classList.remove('ok','ko')); b.classList.add(a); $('sc').textContent=Object.values(evals).filter(Boolean).length; }
+    });
+    box.appendChild(d);
+  });
+  $('quiz').appendChild(box);
+});
+$('sct').textContent=total;
+/* ---- QCM ---- */
+const PERMS=[]; (function p(a,r){ if(!a.length){PERMS.push(r);return;} a.forEach((x,i)=>p(a.filter((_,j)=>j!==i),r.concat(x))); })([0,1,2,3],[]);
+let theme='Tout', serie=[], qi=0, res=[], streak=0, defi=null, locked=false;
+const chips=$('chips');
+THEMES.forEach(t=>{ const b=document.createElement('button'); b.textContent=t; b.setAttribute('aria-pressed',t===theme); b.onclick=()=>{ theme=t; defi=null; $('defb').innerHTML=''; chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); newSerie(); }; chips.appendChild(b); });
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function newSerie(fixed){
+  if(fixed){ serie=fixed; }
+  else { const pool=BANK.map((q,i)=>i).filter(i=>theme==='Tout'||BANK[i].t===theme); serie=shuffle(pool).slice(0,5).map(i=>({i,p:Math.floor(Math.random()*24)})); }
+  qi=0; res=[]; showQ();
+}
+function progHTML(){ return '<div class="prog">'+[0,1,2,3,4].map(k=>'<span class="'+(k<res.length?(res[k]?'g':'r'):(k===qi?'cur':''))+'"></span>').join('')+'</div>'; }
+function showQ(){
+  locked=false;
+  const s=serie[qi], q=BANK[s.i], perm=PERMS[s.p];
+  const el=$('qcm');
+  el.innerHTML=progHTML()+'<div class="qcard"><div class="th">'+q.t+' · question '+(qi+1)+' / 5</div><div>'+q.q+'</div></div><div class="tiles">'+perm.map((ci,k)=>'<button class="tile" data-c="'+ci+'"><span class="L">'+'ABCD'[k]+'</span><span>'+tex(q.c[ci][0])+'</span></button>').join('')+'</div><div id="ex"></div>';
+  el.querySelectorAll('.tile').forEach(b=>b.onclick=()=>answer(+b.dataset.c));
+  typeset(el);
+}
+function answer(ci){
+  if(locked) return; locked=true;
+  const q=BANK[serie[qi].i], good=q.c.findIndex(c=>c[1]===1), ok=ci===good;
+  res.push(ok); streak=ok?streak+1:0; $('streak').textContent='Série : '+streak;
+  $('qcm').querySelectorAll('.tile').forEach(b=>{ const c=+b.dataset.c; if(c===good) b.classList.add('good'); else if(c===ci) b.classList.add('bad'); else b.classList.add('dim'); });
+  const ex=$('ex');
+  ex.innerHTML=(ok?'<div class="expl yes"><b>Bravo !</b> '+q.c[good][2]+'</div>':'<div class="expl no"><b>Pas tout à fait…</b> '+q.c[ci][2]+'<br><br>✔ La bonne réponse : '+tex(q.c[good][0])+'. '+q.c[good][2]+'</div>')+'<button class="btn" id="nx" style="width:100%">'+(qi<4?'Question suivante':'Voir mon score')+'</button>';
+  $('qcm').querySelector('.prog').outerHTML=progHTML();
+  $('nx').onclick=()=>{ qi++; if(qi<5) showQ(); else endSerie(); window.scrollTo(0,0); };
+  typeset(ex);
+}
+function code(){ return serie.map(s=>s.i.toString(36)+s.p.toString(36)).join(''); }
+function endSerie(){
+  const n=res.filter(Boolean).length;
+  let best=+(store('rtqdb-best')||0); if(n>best){ best=n; store('rtqdb-best',String(n)); }
+  const msg=n===5?'Parfait ! Tu es prêt·e pour le quiz.':n===4?'Très bien, encore un petit effort !':n>=2?'Pas mal, refais une série pour progresser.':'Relis le cours et retente ta chance !';
+  let html='<div class="big">'+n+'/5</div><div class="msg">'+msg+'</div>';
+  if(defi){ html+='<div class="defbanner" id="dres"></div>'; }
+  html+='<div class="recap">'+serie.map((s,k)=>'<div><span>'+(res[k]?'✅':'❌')+'</span><span>'+BANK[s.i].q+'</span></div>').join('')+'</div>';
+  html+='<div class="defi"><h3>Partage ton score et challenge un autre S3 !</h3><input id="pn" maxlength="20" placeholder="Ton prénom (facultatif)" autocomplete="off"><div class="row"><button class="btn" id="cp">Copier le défi</button><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a></div><div id="cpo" style="margin-top:8px;font-size:13px;word-break:break-all"></div></div>';
+  html+='<button class="btn" id="again" style="width:100%">Nouvelle série de 5</button><p class="best">Meilleur score : '+best+'/5</p>';
+  const el=$('qcm'); el.innerHTML=html;
+  if(defi){ const d=$('dres'); const who=defi.name||'Ton adversaire'; d.textContent=n>defi.score?('Défi gagné ! Tu bats '+who+' ('+n+' contre '+defi.score+').'):n===defi.score?('Égalité avec '+who+' : '+n+' partout !'):('Défi perdu… '+who+' a fait '+defi.score+'/5. Revanche ?'); }
+  const link=()=>{ const nm=clean($('pn').value); return BASE_URL+'#defi-'+code()+'-'+n+(nm?'-'+nm:''); };
+  const txt=()=>'J’ai fait '+n+'/5 au QCM de calcul littéral. Fais mieux sur la même série : '+link();
+  const upd=()=>{ $('wa').href='https://wa.me/?text='+encodeURIComponent(txt()); }; upd(); $('pn').oninput=upd;
+  $('cp').onclick=()=>{ const t=txt(); try{ navigator.clipboard.writeText(t).then(()=>{ $('cpo').textContent='Défi copié ! Colle-le à un·e camarade.'; },()=>{ $('cpo').textContent=t; }); }catch(e){ $('cpo').textContent=t; } };
+  $('again').onclick=()=>{ defi=null; $('defb').innerHTML=''; newSerie(); window.scrollTo(0,0); };
+  typeset(el);
+  if(n>=4) confetti();
+}
+function clean(s){ return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]/g,'').slice(0,12); }
+function readDefi(){
+  const m=/^#defi-([0-9a-z]{10})-([0-5])(?:-([A-Za-z0-9]{1,12}))?$/.exec(location.hash); if(!m) return false;
+  const c=m[1], fixed=[];
+  for(let k=0;k<5;k++){ const i=parseInt(c[2*k],36), p=parseInt(c[2*k+1],36); if(!(i>=0&&i<BANK.length&&p>=0&&p<24)) return false; fixed.push({i,p}); }
+  defi={score:+m[2],name:m[3]||''};
+  tab(2);
+  const b=document.createElement('div'); b.className='defbanner'; b.textContent='Défi ! '+(defi.name||'Quelqu’un')+' a fait '+defi.score+'/5 sur cette série. À toi de faire mieux !';
+  $('defb').innerHTML=''; $('defb').appendChild(b);
+  newSerie(fixed); return true;
+}
+/* ---- confetti ---- */
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv=$('confetti'), cx=cv.getContext('2d'); cv.width=innerWidth; cv.height=innerHeight;
+  const cols=['#2563eb','#ea580c','#16a34a','#dc2626','#facc15'];
+  const ps=Array.from({length:120},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6}));
+  let f=0; (function tick(){ cx.clearRect(0,0,cv.width,cv.height); ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.a+=.1; cx.fillStyle=p.c; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.fillRect(-4,-2,8,4+p.r); cx.restore(); }); if(++f<160) requestAnimationFrame(tick); else cx.clearRect(0,0,cv.width,cv.height); })();
+}
+if(!readDefi()) newSerie();
+window.addEventListener('hashchange',readDefi);
+const best=store('rtqdb-best');
+}
+</script>
+</body>
+</html>

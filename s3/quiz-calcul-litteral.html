@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — Calcul littéral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf8; --ink:#1f2433; --muted:#6b6f7c;
+    --line:#e3dccd; --accent:#2f5bd3; --ok:#1f8a4c; --okbg:#e3f4ea;
+    --ko:#c8372d; --kobg:#fbe6e3; --gold:#e3a21a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:22px 22px;min-height:100vh}
+  .wrap{max-width:620px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  h1{font-family:Fraunces,serif;font-weight:800;font-size:1.35rem;margin:0;letter-spacing:-.01em}
+  .stats{display:flex;gap:8px;font-weight:700;font-size:.95rem}
+  .pill{background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .bar{height:10px;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;margin-bottom:16px}
+  .bar>div{height:100%;width:0;background:var(--accent);transition:width .4s ease}
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:20px 18px;box-shadow:5px 5px 0 var(--ink);
+    animation:pop .35s ease}
+  @keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  .tag{display:inline-block;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+    padding:3px 9px;border-radius:6px;background:#ece6ff;color:#4a35a8;margin-bottom:10px}
+  .num{float:right;color:var(--muted);font-size:.85rem;font-weight:700}
+  .q{font-size:1.15rem;line-height:1.45;margin:4px 0 16px}
+  .m{font-family:"STIX Two Text",serif;font-size:1.12em;white-space:nowrap}
+  .m i{font-style:italic}
+  .choices{display:grid;gap:10px}
+  .choice{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:#fff;border:2px solid var(--line);
+    border-radius:12px;padding:13px 14px;font:inherit;font-size:1.05rem;color:var(--ink);cursor:pointer;transition:.15s}
+  .choice:hover:not(:disabled){border-color:var(--accent);transform:translateX(2px)}
+  .choice .k{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;
+    font-weight:700;font-size:.85rem;color:var(--muted)}
+  .choice.ok{border-color:var(--ok);background:var(--okbg)}
+  .choice.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+  .choice.ko{border-color:var(--ko);background:var(--kobg)}
+  .choice.ko .k{background:var(--ko);border-color:var(--ko);color:#fff}
+  .choice:disabled{cursor:default}
+  .choice.dim{opacity:.5}
+  .inrow{display:flex;gap:10px}
+  .inrow input{flex:1;font:inherit;font-size:1.2rem;padding:12px 14px;border:2px solid var(--line);border-radius:12px;min-width:0}
+  .inrow input:focus{outline:none;border-color:var(--accent)}
+  .btn{font:inherit;font-weight:700;font-size:1rem;border:2px solid var(--ink);border-radius:12px;padding:12px 18px;cursor:pointer;
+    background:var(--accent);color:#fff;box-shadow:3px 3px 0 var(--ink);transition:.1s}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.ghost{background:#fff;color:var(--ink)}
+  .fb{margin-top:16px;border-radius:12px;padding:14px;line-height:1.5;animation:pop .3s ease}
+  .fb.ok{background:var(--okbg);border:2px solid var(--ok)}
+  .fb.ko{background:var(--kobg);border:2px solid var(--ko)}
+  .fb b.t{display:block;font-size:1.05rem;margin-bottom:4px}
+  .fb .steps{margin:6px 0 0;padding:0;list-style:none}
+  .fb .steps li{padding:2px 0}
+  .next{margin-top:14px;display:flex;justify-content:flex-end}
+  .hint{margin-top:10px;font-size:.92rem;color:var(--muted)}
+  .center{text-align:center}
+  .big{font-family:Fraunces,serif;font-size:3.2rem;font-weight:800;margin:8px 0}
+  .secs{display:grid;gap:8px;margin:16px 0;text-align:left}
+  .sec{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .intro p{line-height:1.55}
+  .intro ul{line-height:1.7;padding-left:20px}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .streak{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Calcul littéral ✏️</h1>
+    <div class="stats"><span class="pill" id="score">0 pt</span><span class="pill streak" id="streak">🔥 0</span></div>
+  </header>
+  <div class="bar"><div id="prog"></div></div>
+  <div id="app"></div>
+</div>
+
+<script>
+/* Notation : dans les textes, `...` = maths. Les choix sont des maths, sauf s'ils commencent par "~". */
+const Q = [
+ // 1. RÉDUIRE
+ {s:"Réduire", q:"Réduis `3x + 7x`.", c:["10x","21x","10x^2","10"], e:["On ajoute les coefficients : `3 + 7 = 10`.","`3x + 7x = 10x`"]},
+ {s:"Réduire", q:"Calcule `7 × 2x`.", c:["14x","9x","14x^2","72x"], e:["On multiplie les nombres : `7 × 2 = 14`.","`7 × 2x = 14x`"]},
+ {s:"Réduire", q:"Calcule `5x × 3x`.", c:["15x^2","15x","8x^2","8x"], e:["Nombres : `5 × 3 = 15`. Lettres : `x × x = x^2`.","`5x × 3x = 15x^2`"]},
+ {s:"Réduire", q:"Vrai ou faux : `x × x = 2x`.", c:["~Faux","~Vrai"], e:["`x × x = x^2` (x au carré).","C'est `x + x` qui vaut `2x`."]},
+ {s:"Réduire", q:"Que vaut `4 + 5y` ?", c:["~Ça ne se réduit pas","9y","20y","9"], e:["`4` est un nombre seul, `5y` est un terme en y : ils ne sont pas de la même « famille ».","On laisse `4 + 5y`."]},
+ {s:"Réduire", q:"Calcule `4 × 5y`.", c:["20y","9y","4 + 5y","20 + y"], e:["Pour un produit, pas de problème : `4 × 5 = 20`.","`4 × 5y = 20y`"]},
+ {s:"Réduire", q:"Réduis `3x + 2y + 7 + 5x − 4y + 13`.", c:["8x − 2y + 20","8x + 6y + 20","8x − 2y + 7","6xy + 20"], e:["On regroupe par familles :","x : `3x + 5x = 8x`","y : `2y − 4y = −2y`","nombres : `7 + 13 = 20`"]},
+
+ // 2. DISTRIBUER
+ {s:"Distribuer", q:"Développe `3(x + y)`.", c:["3x + 3y","3x + y","3xy","x + 3y"], e:["Le 3 multiplie <b>chaque</b> terme de la parenthèse.","`3 × x + 3 × y = 3x + 3y`"]},
+ {s:"Distribuer", q:"Développe `5(−3 + x)`.", c:["−15 + 5x","−3 + 5x","15 + 5x","−15 − 5x"], e:["`5 × (−3) + 5 × x`","`= −15 + 5x`"]},
+ {s:"Distribuer", q:"Développe `2x(1 − x)`.", c:["2x − 2x^2","2x + 2x^2","2x − x^2","2 − 2x^2"], e:["`2x × 1 − 2x × x`","`= 2x − 2x^2`"]},
+ {s:"Distribuer", q:"Développe `−(3 + 2a)`.", c:["−3 − 2a","−3 + 2a","3 − 2a","−5a"], e:["Un « − » devant une parenthèse change <b>tous</b> les signes à l'intérieur.","`−(3 + 2a) = −3 − 2a`"]},
+ {s:"Distribuer", q:"Vrai ou faux : `(−3) × (−4) = −12`.", c:["~Faux","~Vrai"], e:["Règle des signes : moins × moins = <b>plus</b>.","`(−3) × (−4) = 12`"]},
+ {s:"Distribuer", q:"Développe `−4(2x − 5)`.", c:["−8x + 20","−8x − 20","8x − 20","−8x + 5"], e:["`−4 × 2x = −8x`","`−4 × (−5) = +20` (moins × moins = plus)","Donc `−8x + 20`."]},
+
+ // 3. COMPLIQUER
+ {s:"On complique", q:"Première étape pour `5x − 7(x + 2y)` : quelle ligne est juste ?", c:["5x − 7x − 14y","5x − 7x + 14y","5x − 7x + 2y","5x + 7x + 14y"], e:["On distribue le <b>−7</b> (avec son signe !) :","`−7 × x = −7x` et `−7 × 2y = −14y`"]},
+ {s:"On complique", q:"Développe et réduis `A = 5x − 7(x + 2y) + 3y(1 − 3y)`.", c:["−2x − 11y − 9y^2","−2x + 17y − 9y^2","12x − 11y − 9y^2","−2x − 11y − 3y^2"], e:["`= 5x − 7x − 14y + 3y − 9y^2`","x : `5x − 7x = −2x`","y : `−14y + 3y = −11y`","`A = −2x − 11y − 9y^2`"]},
+ {s:"On complique", q:"Développe et réduis `2(x + 1) − 3(x − 1)`.", c:["−x + 5","−x − 1","5x − 1","x + 5"], e:["`= 2x + 2 − 3x + 3`","(attention : `−3 × (−1) = +3`)","`= −x + 5`"]},
+ {s:"On complique", q:"Développe et réduis `7(x − 2) + 10x − 5`.", c:["17x − 19","17x − 9","17x − 7","3x − 19"], e:["`= 7x − 14 + 10x − 5`","`= 17x − 19`"]},
+
+ // 4. DOUBLE DISTRIBUTIVITÉ
+ {s:"Double distributivité", q:"Combien de produits faut-il calculer pour développer `(a + b)(c + d)` ?", c:["~4","~2","~3","~1"], e:["Chaque terme de la 1<sup>re</sup> parenthèse multiplie chaque terme de la 2<sup>e</sup> :","`a×c, a×d, b×c, b×d` → 4 produits (comme les 4 cases du tableau)."]},
+ {s:"Double distributivité", q:"Avec le tableau, `(3 + 5)(2 + 8)` est égal à…", c:["3×2 + 3×8 + 5×2 + 5×8","3×2 + 5×8","3×5 + 2×8","3×8 + 5×2"], e:["On remplit les 4 cases du tableau.","`6 + 24 + 10 + 40 = 80` et on vérifie : `8 × 10 = 80` ✔"]},
+ {s:"Double distributivité", q:"Développe et réduis `(x + 3)(x + 7)`.", c:["x^2 + 10x + 21","x^2 + 21","x^2 + 10x + 10","2x + 10x + 21"], e:["`= x^2 + 7x + 3x + 21`","`= x^2 + 10x + 21`"]},
+ {s:"Double distributivité", q:"Développe et réduis `(x − 3)(4 − x)`.", c:["−x^2 + 7x − 12","x^2 + 7x − 12","−x^2 + x − 12","−x^2 + 7x + 12"], e:["`x×4 = 4x` ; `x×(−x) = −x^2`","`(−3)×4 = −12` ; `(−3)×(−x) = +3x`","`= −x^2 + 7x − 12`"]},
+ {s:"Double distributivité", q:"Développe et réduis `(2x − 5)(3x − 1)`.", c:["6x^2 − 17x + 5","6x^2 − 13x + 5","6x^2 − 17x − 5","5x^2 − 17x + 5"], e:["`= 6x^2 − 2x − 15x + 5`","(`−5 × (−1) = +5`)","`= 6x^2 − 17x + 5`"]},
+ {s:"Double distributivité", t:"in", q:"Dans le développement de `(x + 4)(x − 6)`, quel est le <b>nombre seul</b> (terme constant) ?", a:-24, e:["`4 × (−6) = −24`","En entier : `x^2 − 6x + 4x − 24 = x^2 − 2x − 24`"]},
+ {s:"Double distributivité", t:"in", q:"Dans le développement réduit de `(x + 4)(x − 6)`, quel est le <b>coefficient de x</b> ?", a:-2, e:["Termes en x : `−6x + 4x = −2x`","Donc le coefficient est `−2`."]},
+ {s:"Double distributivité", q:"Développe et réduis `−3(x − 2)(2x + 1)`.", c:["−6x^2 + 9x + 6","−6x^2 − 9x + 6","6x^2 − 9x − 6","−6x^2 + 9x − 6"], e:["D'abord la double : `(x − 2)(2x + 1) = 2x^2 + x − 4x − 2 = 2x^2 − 3x − 2`","Puis `−3 ×` chaque terme :","`= −6x^2 + 9x + 6`"]},
+
+ // 5. ENTRAÎNEMENT
+ {s:"Entraînement", q:"⚠️ SIGNE ! Développe `−(x + 1)(5x − 2)`.", c:["−5x^2 − 3x + 2","5x^2 + 3x − 2","−5x^2 + 3x + 2","−5x^2 − 3x − 2"], e:["On garde le « − » de côté et on fait la double :","`(x + 1)(5x − 2) = 5x^2 − 2x + 5x − 2 = 5x^2 + 3x − 2`","Puis on change tous les signes : `−5x^2 − 3x + 2`"]},
+ {s:"Entraînement", q:"Développe et réduis `(x − 7)(2x − 1)`.", c:["2x^2 − 15x + 7","2x^2 − 13x + 7","2x^2 − 15x − 7","2x^2 + 15x + 7"], e:["`= 2x^2 − x − 14x + 7`","`= 2x^2 − 15x + 7`"]},
+ {s:"Entraînement", t:"in", q:"Dans `(2x − 5)(3x − 1)` développé et réduit, quel est le coefficient de `x` ?", a:-17, e:["`2x × (−1) = −2x` et `−5 × 3x = −15x`","`−2x − 15x = −17x`"]},
+ {s:"Entraînement", q:"Développe et réduis `E = (x − y)(x + y) − y^2 + x^2`.", c:["2x^2 − 2y^2","2x^2","2x^2 − 2xy − 2y^2","0"], e:["`(x − y)(x + y) = x^2 + xy − xy − y^2 = x^2 − y^2`","Puis `x^2 − y^2 − y^2 + x^2 = 2x^2 − 2y^2`"]},
+ {s:"Entraînement", q:"Laquelle de ces égalités est <b>fausse</b> ?", c:["(x + 2)(x + 5) = x^2 + 10","3(x − 4) = 3x − 12","x(x + 1) = x^2 + x","−(a − b) = −a + b"], e:["`(x + 2)(x + 5) = x^2 + 5x + 2x + 10 = x^2 + 7x + 10`","On n'oublie pas les produits « croisés » !"]},
+];
+
+/* ---------- rendu maths ---------- */
+function mathify(s){
+  return s.replace(/([a-z])/g,'<i>$1</i>').replace(/\^(\d)/g,'<sup>$1</sup>');
+}
+function render(txt){ return txt.replace(/`([^`]+)`/g,(_,m)=>'<span class="m">'+mathify(m)+'</span>'); }
+function renderChoice(c){ return c.startsWith('~') ? c.slice(1) : '<span class="m">'+mathify(c)+'</span>'; }
+
+/* ---------- état ---------- */
+let order=[], idx=0, score=0, streak=0, best=0, wrong=[], perSec={}, answered=false;
+const app=document.getElementById('app');
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function updateStats(){
+  $('score').textContent=score+' pt'+(score>1?'s':'');
+  $('streak').textContent='🔥 '+streak;
+  $('prog').style.width=(order.length?idx/order.length*100:0)+'%';
+}
+
+function intro(){
+  app.innerHTML=`<div class="card intro">
+    <span class="tag">Révision</span>
+    <p class="q" style="margin-top:0"><b>${Q.length} questions</b> pour préparer l'évaluation, une à la fois.</p>
+    <ul>
+      <li>Réduire une expression</li>
+      <li>Simple distributivité</li>
+      <li>Double distributivité</li>
+      <li>Le piège des <b>signes</b> ⚠️</li>
+    </ul>
+    <p class="hint">Fais les calculs au brouillon avant de cliquer ! Chaque réponse est corrigée avec les étapes.</p>
+    <div class="row">
+      <button class="btn" onclick="start(false)">Commencer dans l'ordre</button>
+      <button class="btn ghost" onclick="start(true)">Mélanger 🎲</button>
+    </div></div>`;
+}
+
+function start(mix, list){
+  order = list ? list : (mix ? shuffle(Q.map((_,i)=>i)) : Q.map((_,i)=>i));
+  idx=0; score=0; streak=0; best=0; wrong=[]; perSec={};
+  updateStats(); show();
+}
+
+function show(){
+  answered=false; updateStats();
+  if(idx>=order.length) return end();
+  const qi=order[idx], q=Q[qi];
+  let body='';
+  if(q.t==='in'){
+    body=`<div class="inrow"><input id="inp" inputmode="text" autocomplete="off" placeholder="Ta réponse (ex : −3)">
+      <button class="btn" id="val">Valider</button></div>
+      <p class="hint">Tu peux taper le signe moins avec « - ».</p>`;
+  } else {
+    const opts=shuffle(q.c.map((c,i)=>({c,ok:i===0})));
+    body='<div class="choices">'+opts.map((o,i)=>
+      `<button class="choice" data-ok="${o.ok}"><span class="k">${'ABCD'[i]}</span><span>${renderChoice(o.c)}</span></button>`).join('')+'</div>';
+  }
+  app.innerHTML=`<div class="card" id="card">
+    <span class="num">${idx+1} / ${order.length}</span>
+    <span class="tag">${q.s}</span>
+    <div class="q">${render(q.q)}</div>
+    ${body}
+    <div id="fbz"></div></div>`;
+  if(q.t==='in'){
+    const inp=$('inp'); inp.focus();
+    const go=()=>{ if(answered) return; const v=inp.value.trim().replace(/[−–—]/g,'-').replace(/\s/g,'').replace(',','.');
+      if(v===''){inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);return}
+      inp.disabled=true; $('val').disabled=true; answer(Number(v)===q.a, q); };
+    $('val').onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go()};
+  } else {
+    app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      if(answered) return;
+      const ok=b.dataset.ok==='true';
+      app.querySelectorAll('.choice').forEach(x=>{x.disabled=true;
+        if(x.dataset.ok==='true') x.classList.add('ok'); else if(x!==b) x.classList.add('dim');});
+      if(!ok){b.classList.add('ko');$('card').classList.add('shake');}
+      answer(ok,q);
+    });
+  }
+}
+
+const bravo=["Bien joué !","Exact !","Parfait !","Bravo !","Yes ! 💪","Impeccable !"];
+const oups=["Pas tout à fait…","Oups !","Raté, regarde bien :","Presque !"];
+function answer(ok,q){
+  answered=true;
+  perSec[q.s]=perSec[q.s]||{ok:0,n:0}; perSec[q.s].n++;
+  if(ok){score++;streak++;best=Math.max(best,streak);perSec[q.s].ok++;} else {streak=0;wrong.push(order[idx]);}
+  const title = ok ? bravo[Math.floor(Math.random()*bravo.length)] + (streak>=3?` ${streak} d'affilée 🔥`:'')
+                   : oups[Math.floor(Math.random()*oups.length)] + (q.t==='in'?` La réponse était <span class="m">${String(q.a).replace('-','−')}</span>.`:'');
+  $('fbz').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="t">${title}</b>
+    <ul class="steps">${q.e.map(l=>'<li>'+render(l)+'</li>').join('')}</ul></div>
+    <div class="next"><button class="btn" id="nx">${idx+1<order.length?'Question suivante →':'Voir mon score'}</button></div>`;
+  updateStats();
+  const nx=$('nx'); nx.focus({preventScroll:true}); nx.scrollIntoView({behavior:'smooth',block:'nearest'});
+  nx.onclick=()=>{idx++;show();window.scrollTo({top:0,behavior:'smooth'})};
+}
+
+function end(){
+  $('prog').style.width='100%';
+  const n=order.length, pct=Math.round(score/n*100);
+  const msg = pct>=90?"Tu es prêt·e pour l'évaluation ! 🏆": pct>=70?"Très bien, encore un petit effort sur les erreurs.": pct>=50?"C'est en bonne voie : refais les questions ratées.":"Relis le cours (surtout les signes) et recommence.";
+  const secs=Object.entries(perSec).map(([s,v])=>`<div class="sec"><span>${s}</span><b>${v.ok} / ${v.n}</b></div>`).join('');
+  app.innerHTML=`<div class="card center">
+    <span class="tag">Résultat</span>
+    <div class="big">${score} / ${n}</div>
+    <p>${msg}</p>
+    <p class="hint">Meilleure série : 🔥 ${best}</p>
+    <div class="secs">${secs}</div>
+    <div class="row">
+      ${wrong.length?`<button class="btn" onclick='start(false, ${JSON.stringify(shuffle(wrong))})'>Refaire mes ${wrong.length} erreur${wrong.length>1?'s':''}</button>`:''}
+      <button class="btn ghost" onclick="start(true)">Tout recommencer 🎲</button>
+    </div></div>`;
+}
+
+intro();
+</script>
+</body>
+</html>

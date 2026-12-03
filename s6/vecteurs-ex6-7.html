@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Vecteurs S6 – ex. 6 et 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: classe, calme, lisible au fond de la salle
+   IDEA: la feuille d'exercices posée sur le bureau, corrigée au stylo rouge
+   PICTURE: la page A4 elle-même, cadrée par une caméra
+   COLOUR and TYPE: bureau sombre, papier blanc, encre rouge Caveat ; énoncé en serif type LaTeX
+   LAYOUT: scène plein écran + barre de commandes en bas */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#20252d;color:#e8ecf2;font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0 0 64px 0;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.nt{transition:none}
+.page{position:absolute;top:0;width:794px;min-height:1123px;background:#fff;color:#111;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:60px 70px;font:17px/1.5 "STIX Two Text",Georgia,serif}
+.hdr{border:1.5px solid #2a3f8f;background:#eef0fb;border-radius:8px;padding:10px 18px 14px;text-align:center;margin-bottom:34px}
+.hdr .top{display:flex;justify-content:space-between;font-size:13px}
+.hdr h1{margin:6px 0 0;font-size:25px;font-weight:700;line-height:1.2}
+.ex{padding:10px 12px;border-radius:6px;outline:3px solid transparent;outline-offset:4px;transition:outline-color .4s}
+.ex.focus{outline-color:#3b82f6}
+.ex h2{font-size:17px;margin:0 0 6px;font-weight:700}
+.ex h2 b{color:#2a3f8f}
+.ex ol{margin:6px 0 0;padding-left:26px}
+.ex li{margin:4px 0}
+.q{border-radius:4px;padding:1px 4px;margin-left:-4px;transition:background .35s}
+.q.hl{background:#fde68a}
+.corr{margin-top:14px;border:1px solid #c9ced8;border-radius:6px;min-height:120px;padding:8px 16px 14px;position:relative}
+.corr .lab{font:600 12px Inter,sans-serif;color:#7a8394;margin-bottom:2px}
+.ln{min-height:46px;border-bottom:1px dotted #c3c8d2;display:flex;align-items:flex-end;padding-bottom:3px}
+.qn{font:600 13px Inter,sans-serif;color:#9aa1ad;margin:10px 0 0}
+.rv{font:700 27px/1.15 Caveat,cursive;color:#c8102e;padding-right:.15em;display:inline-flex;align-items:center;gap:.25em;flex-wrap:wrap;clip-path:inset(-12px 100% -12px 0);transition:clip-path .7s ease-out}
+.rv.shown{clip-path:inset(-12px -.4em -12px -.3em)}
+.v{display:inline-block;position:relative;padding-top:.28em}
+.v::before{content:"";position:absolute;left:.05em;right:.05em;top:.12em;border-top:.075em solid currentColor}
+.v::after{content:"";position:absolute;right:.02em;top:.02em;width:.2em;height:.2em;border:solid currentColor;border-width:.075em .075em 0 0;transform:rotate(45deg)}
+.page .v{padding-top:.22em}
+.c{display:inline-flex;align-items:center}
+.c::before,.c::after{content:"";width:.28em;align-self:stretch;border:.07em solid currentColor;border-radius:50%}
+.c::before{border-right:0;border-top-left-radius:.6em .9em;border-bottom-left-radius:.6em .9em}
+.c::after{border-left:0;border-top-right-radius:.6em .9em;border-bottom-right-radius:.6em .9em}
+.c>span{display:flex;flex-direction:column;align-items:center;line-height:1;padding:.05em .15em;gap:.05em}
+.sq{text-decoration:overline}
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#151920;border-top:1px solid #2c333e;display:flex;align-items:center;gap:14px;padding:0 16px}
+#lbl{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cnt{color:#9aa3b2;font-variant-numeric:tabular-nums;white-space:nowrap}
+#prog{position:absolute;left:0;top:-3px;height:3px;background:#3b82f6;transition:width .4s}
+button{background:#262d38;color:#e8ecf2;border:1px solid #3a4250;border-radius:8px;height:44px;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+button:hover{background:#2f3846}
+button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+body.ov .ex{cursor:zoom-in}
+body.ov .ex:hover{outline-color:rgba(59,130,246,.45)}
+@media(max-width:640px){#bar button.opt{display:none}}
+.ex+.ex{margin-top:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;margin:8px 0 0;padding:0;list-style:none}
+.grid3 li{margin:2px 0}
+.fig{display:block;margin:10px auto 4px}
+.ln.sm{min-height:40px}
+#clock{position:fixed;top:10px;right:12px;display:none;background:rgba(20,24,31,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:4px 10px;color:#fff;pointer-events:none;z-index:10;text-align:right;font-family:Inter,system-ui,sans-serif}
+#clock.on{display:block}
+#clock .t{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+#clock .b{font-size:12px;opacity:.8}
+#rtab{position:fixed;left:12px;top:10px;z-index:12;display:inline-flex;align-items:center;gap:7px;background:rgba(20,24,31,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);color:#e3e8f0;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 12px 5px 10px;font:500 12px/1 Inter,sans-serif;letter-spacing:.01em;cursor:pointer;opacity:.7;transition:opacity .2s,background .2s}
+#rtab:hover,#rtab:focus-visible{opacity:1;background:rgba(20,24,31,.7)}
+#rtab:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+#rtab svg{width:14px;height:14px;flex:none}
+#rtab[aria-expanded=true]{opacity:0;pointer-events:none}
+#rpanel{position:fixed;left:0;top:0;bottom:64px;width:min(360px,85vw);z-index:13;background:#fbfaf7;color:#111;box-shadow:8px 0 30px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .35s ease;overflow-y:auto;padding:16px 18px 20px;font:15px/1.45 "STIX Two Text",Georgia,serif}
+#rpanel.open{transform:none}
+#rpanel h3{font:600 13px Inter,sans-serif;color:#2a3f8f;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+#rclose{background:none;border:0;color:#555;font-size:20px;height:32px;width:32px;cursor:pointer;padding:0}
+#rpanel section{display:none}
+#rpanel section.on{display:block}
+#rpanel h4{font:600 14px Inter,sans-serif;margin:12px 0 6px;color:#222}
+#rpanel ul{margin:0;padding-left:18px}
+#rpanel li{margin:6px 0}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},
+ startup:{pageReady:()=>MathJax.startup.defaultPageReady().then(()=>{if(window.__rf)window.__rf()})}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
+</head>
+<body>
+<div id="clock" aria-hidden="true"><div class="t" id="clkT"></div><div class="b" id="clkB"></div></div>
+<button id="rtab" aria-expanded="false" aria-controls="rpanel" title="Rappel de cours (touche R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Rappel de cours</span></button>
+<aside id="rpanel" aria-label="Rappel de cours"><h3>Rappel de cours <button id="rclose" aria-label="Fermer">×</button></h3><section data-ex="ex6"><h4>Exercice 6 — points alignés</h4><ul><li>\(A\), \(B\), \(C\) sont alignés \(\iff \overrightarrow{AB}\) et \(\overrightarrow{AC}\) sont colinéaires.</li><li>\(\iff \det(\overrightarrow{AB},\overrightarrow{AC})=0\).</li><li>Les deux vecteurs doivent avoir un point commun (ici \(A\)).</li></ul></section><section data-ex="ex7"><h4>Exercice 7 — parallélisme, quadrilatères</h4><ul><li>\((AB)\parallel(CD) \iff \overrightarrow{AB}\) et \(\overrightarrow{CD}\) sont colinéaires \(\iff \det(\overrightarrow{AB},\overrightarrow{CD})=0\).</li><li>Un trapèze est un quadrilatère qui a deux côtés opposés parallèles.</li><li>\(ABCD\) est un parallélogramme \(\iff \overrightarrow{AB}=\overrightarrow{DC}\).</li></ul></section></aside>
+<div id="stage"><div id="world">
+ <div class="page" id="p2" style="left:0">
+  <div class="ex" id="ex6">
+<h2><b>Exercice 6</b> Points alignés</h2>
+<ol>
+<li><span class="q" id="e6q1">Les points \(A(-2\,;1)\), \(B(1\,;3)\) et \(C(7\,;7)\) sont-ils alignés ?</span></li>
+<li><span class="q" id="e6q2">Les points \(D(0\,;-1)\), \(E(2\,;3)\) et \(F(5\,;8)\) sont-ils alignés ?</span></li>
+<li><span class="q" id="e6q3">Déterminer le réel \(y\) pour que le point \(G(4\,;y)\) soit aligné avec \(A\) et \(B\).</span></li>
+</ol>
+<div class="corr"><div class="lab">Correction</div>
+<div class="qn">1.</div>
+<div class="ln"><span class="rv" id="f1">\(\overrightarrow{AB}\begin{pmatrix}1-(-2)\\3-1\end{pmatrix}\) donc \(\overrightarrow{AB}\begin{pmatrix}3\\2\end{pmatrix}\) &nbsp; \(\overrightarrow{AC}\begin{pmatrix}7-(-2)\\7-1\end{pmatrix}\) donc \(\overrightarrow{AC}\begin{pmatrix}9\\6\end{pmatrix}\)</span></div>
+<div class="ln"><span class="rv" id="f2">\(\det(\overrightarrow{AB},\overrightarrow{AC})=3\times 6-9\times 2=18-18=0\)</span></div>
+<div class="ln"><span class="rv" id="f3">\(\overrightarrow{AB}\) et \(\overrightarrow{AC}\) sont colinéaires, donc \(A\), \(B\) et \(C\) sont alignés.</span></div>
+<div class="qn">2.</div>
+<div class="ln"><span class="rv" id="f4">\(\overrightarrow{DE}\begin{pmatrix}2\\4\end{pmatrix}\) &nbsp; \(\overrightarrow{DF}\begin{pmatrix}5\\9\end{pmatrix}\)</span></div>
+<div class="ln"><span class="rv" id="f5">\(\det(\overrightarrow{DE},\overrightarrow{DF})=2\times 9-5\times 4=18-20=-2\neq 0\)</span></div>
+<div class="ln"><span class="rv" id="f6">donc \(D\), \(E\) et \(F\) ne sont pas alignés.</span></div>
+<div class="qn">3.</div>
+<div class="ln"><span class="rv" id="f7">\(\overrightarrow{AB}\begin{pmatrix}3\\2\end{pmatrix}\) &nbsp; \(\overrightarrow{AG}\begin{pmatrix}4-(-2)\\y-1\end{pmatrix}\) donc \(\overrightarrow{AG}\begin{pmatrix}6\\y-1\end{pmatrix}\)</span></div>
+<div class="ln"><span class="rv" id="f8">\(\det(\overrightarrow{AB},\overrightarrow{AG})=3(y-1)-6\times 2=3y-15\)</span></div>
+<div class="ln"><span class="rv" id="f9">\(A\), \(B\), \(G\) alignés \(\iff 3y-15=0 \iff y=5\)</span></div>
+</div></div>
+  <div class="ex" id="ex7">
+<h2><b>Exercice 7</b> Droites parallèles et nature d'un quadrilatère</h2>
+<ol>
+<li><span class="q" id="e7q1">On considère les points \(A(1\,;1)\), \(B(4\,;3)\), \(C(-2\,;0)\) et \(D(4\,;4)\). Les droites \((AB)\) et \((CD)\) sont-elles parallèles ?</span></li>
+<li>On considère les points \(K(0\,;0)\), \(L(6\,;3)\), \(M(4\,;5)\) et \(N(0\,;3)\).
+<ol type="a">
+<li><span class="q" id="e7q2">Montrer que le quadrilatère \(KLMN\) est un trapèze.</span></li>
+<li><span class="q" id="e7q3">Ce trapèze est-il un parallélogramme ? Justifier.</span></li>
+</ol></li>
+</ol>
+<div class="corr"><div class="lab">Correction</div>
+<div class="qn">1.</div>
+<div class="ln"><span class="rv" id="g1">\(\overrightarrow{AB}\begin{pmatrix}4-1\\3-1\end{pmatrix}\) donc \(\overrightarrow{AB}\begin{pmatrix}3\\2\end{pmatrix}\) &nbsp; \(\overrightarrow{CD}\begin{pmatrix}4-(-2)\\4-0\end{pmatrix}\) donc \(\overrightarrow{CD}\begin{pmatrix}6\\4\end{pmatrix}\)</span></div>
+<div class="ln"><span class="rv" id="g2">\(\det(\overrightarrow{AB},\overrightarrow{CD})=3\times 4-6\times 2=12-12=0\)</span></div>
+<div class="ln"><span class="rv" id="g3">\(\overrightarrow{AB}\) et \(\overrightarrow{CD}\) sont colinéaires, donc \((AB)\parallel(CD)\).</span></div>
+<div class="qn">2. a)</div>
+<div class="ln"><span class="rv" id="g4">\(\overrightarrow{KL}\begin{pmatrix}6\\3\end{pmatrix}\) &nbsp; \(\overrightarrow{NM}\begin{pmatrix}4\\2\end{pmatrix}\)</span></div>
+<div class="ln"><span class="rv" id="g5">\(\det(\overrightarrow{KL},\overrightarrow{NM})=6\times 2-4\times 3=0\) donc \((KL)\parallel(NM)\)</span></div>
+<div class="ln"><span class="rv" id="g6">\(KLMN\) a deux côtés opposés parallèles : c'est un trapèze.</span></div>
+<div class="qn">2. b)</div>
+<div class="ln"><span class="rv" id="g7">\(\overrightarrow{KL}\begin{pmatrix}6\\3\end{pmatrix}\neq\overrightarrow{NM}\begin{pmatrix}4\\2\end{pmatrix}\)</span></div>
+<div class="ln"><span class="rv" id="g8">donc \(KLMN\) n'est pas un parallélogramme.</span></div>
+</div></div>
+ </div>
+</div></div>
+<div id="bar">
+ <div id="prog"></div><div id="lbl"></div><div id="cnt"></div>
+ <button id="bp" aria-label="Étape précédente">◀ Préc.</button>
+ <button id="bn" aria-label="Étape suivante">Suiv. ▶</button>
+ <button id="bo" class="opt">Vue d'ensemble</button>
+ <button id="bf" class="opt">Plein écran</button>
+</div>
+<script>
+{
+const steps=[{"focus": "all", "label": "Vue d'ensemble"}, {"focus": "ex6", "label": "Exercice 6 — énoncé"}, {"focus": "ex6", "label": "Q1 : A, B, C alignés ?", "hl": "e6q1"}, {"focus": "ex6", "label": "Q1 : vecteurs AB et AC", "reveal": "f1", "hl": "e6q1"}, {"focus": "ex6", "label": "Q1 : déterminant", "reveal": "f2", "hl": "e6q1"}, {"focus": "ex6", "label": "Q1 : conclusion", "reveal": "f3", "hl": "e6q1"}, {"focus": "ex6", "label": "Q2 : D, E, F alignés ?", "hl": "e6q2"}, {"focus": "ex6", "label": "Q2 : vecteurs DE et DF", "reveal": "f4", "hl": "e6q2"}, {"focus": "ex6", "label": "Q2 : déterminant", "reveal": "f5", "hl": "e6q2"}, {"focus": "ex6", "label": "Q2 : conclusion", "reveal": "f6", "hl": "e6q2"}, {"focus": "ex6", "label": "Q3 : trouver y", "hl": "e6q3"}, {"focus": "ex6", "label": "Q3 : vecteurs AB et AG", "reveal": "f7", "hl": "e6q3"}, {"focus": "ex6", "label": "Q3 : déterminant", "reveal": "f8", "hl": "e6q3"}, {"focus": "ex6", "label": "Q3 : valeur de y", "reveal": "f9", "hl": "e6q3"}, {"focus": "ex7", "label": "Exercice 7 — énoncé"}, {"focus": "ex7", "label": "Q1 : (AB) et (CD)", "hl": "e7q1"}, {"focus": "ex7", "label": "Q1 : vecteurs AB et CD", "reveal": "g1", "hl": "e7q1"}, {"focus": "ex7", "label": "Q1 : déterminant", "reveal": "g2", "hl": "e7q1"}, {"focus": "ex7", "label": "Q1 : conclusion", "reveal": "g3", "hl": "e7q1"}, {"focus": "ex7", "label": "Q2 a) : trapèze", "hl": "e7q2"}, {"focus": "ex7", "label": "Q2 a) : vecteurs KL et NM", "reveal": "g4", "hl": "e7q2"}, {"focus": "ex7", "label": "Q2 a) : déterminant", "reveal": "g5", "hl": "e7q2"}, {"focus": "ex7", "label": "Q2 a) : conclusion", "reveal": "g6", "hl": "e7q2"}, {"focus": "ex7", "label": "Q2 b) : parallélogramme ?", "hl": "e7q3"}, {"focus": "ex7", "label": "Q2 b) : KL ≠ NM", "reveal": "g7", "hl": "e7q3"}, {"focus": "ex7", "label": "Q2 b) : conclusion", "reveal": "g8", "hl": "e7q3"}, {"focus": "all", "label": "Correction terminée"}];
+const N=steps.length, revealAt={};
+steps.forEach((s,i)=>{if(s.reveal&&revealAt[s.reveal]===undefined)revealAt[s.reveal]=i});
+const stage=document.getElementById('stage'), world=document.getElementById('world');
+let cur=0, scale=1, overview=false, peek=null;
+const isOv=()=>overview||/^(all|p\d+)$/.test(steps[cur].focus);
+function toggleOv(){if(peek){peek=null;overview=true}else overview=!overview;render()}
+
+function rectOf(id){
+ const wr=world.getBoundingClientRect();
+ let els=id==='all'?[...document.querySelectorAll('.page')]:[document.getElementById(id)];
+ let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+ els.forEach(e=>{const r=e.getBoundingClientRect();x1=Math.min(x1,(r.left-wr.left)/scale);y1=Math.min(y1,(r.top-wr.top)/scale);x2=Math.max(x2,(r.right-wr.left)/scale);y2=Math.max(y2,(r.bottom-wr.top)/scale)});
+ const m=14;return {x:x1-m,y:y1-m,w:x2-x1+2*m,h:y2-y1+2*m};
+}
+function frame(id,instant){
+ const r=rectOf(id), st=stage.getBoundingClientRect(), m=20;
+ const s=Math.min((st.width-2*m)/r.w,(st.height-2*m)/r.h,4);
+ const tx=st.width/2-(r.x+r.w/2)*s, ty=st.height/2-(r.y+r.h/2)*s;
+ if(instant)world.classList.add('nt');
+ world.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
+ scale=s;
+ if(instant){world.getBoundingClientRect();world.classList.remove('nt')}
+}
+function render(instant){
+ const s=steps[cur];
+ for(const id in revealAt)document.getElementById(id).classList.toggle('shown',revealAt[id]<=cur);
+ document.querySelectorAll('.q').forEach(q=>q.classList.toggle('hl',(!overview||peek)&&q.id===s.hl));
+ let f=peek||(overview?'all':s.focus);
+ const el=f!=='all'&&document.getElementById(f);
+ const ex=el&&el.closest('.ex');
+ if(ex)f=ex.id;
+ window.__curEx=ex?ex.id:null;if(window.__ds)window.__ds();
+ document.querySelectorAll('.ex').forEach(e=>e.classList.toggle('focus',(peek||!overview)&&e.id===f));
+ document.body.classList.toggle('ov',!peek&&isOv());
+ frame(f,instant);
+ document.getElementById('lbl').textContent=peek?'Zoom : '+document.querySelector('#'+peek+' h2 b').textContent+' — étape inchangée':(overview?"Vue d'ensemble":s.label);
+ document.getElementById('cnt').textContent=(cur+1)+' / '+N;
+ document.getElementById('prog').style.width=(100*cur/(N-1))+'%';
+ history.replaceState(null,'','#e'+(cur+1));
+}
+function go(i){cur=Math.max(0,Math.min(N-1,i));overview=false;peek=null;render()}
+function fromHash(){const m=/^#e(\d+)$/.exec(location.hash);if(m){cur=Math.max(0,Math.min(N-1,+m[1]-1))}}
+document.getElementById('bn').onclick=e=>{e.stopPropagation();go(cur+1)};
+document.getElementById('bp').onclick=e=>{e.stopPropagation();go(cur-1)};
+document.getElementById('bo').onclick=e=>{e.stopPropagation();toggleOv()};
+document.getElementById('bf').onclick=e=>{e.stopPropagation();fs()};
+function fs(){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(err){}}
+stage.addEventListener('click',e=>{
+ if(peek){peek=null;render();return}
+ if(isOv()){const ex=e.target.closest('.ex');if(ex){peek=ex.id;render();return}}
+ e.shiftKey?go(cur-1):go(cur+1)});
+document.addEventListener('keydown',e=>{
+ const k=e.key;
+ if(['ArrowRight',' ','Enter','PageDown'].includes(k)){e.preventDefault();go(cur+1)}
+ else if(['ArrowLeft','Backspace','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+ else if(k==='Home'){go(0)}else if(k==='End'){go(N-1)}
+ else if(k==='o'||k==='O'){toggleOv()}
+ else if(k==='Escape'&&peek){peek=null;render()}
+ else if(k==='f'||k==='F'){fs()}
+});
+window.addEventListener('hashchange',()=>{fromHash();overview=false;peek=null;render()});
+window.__rf=()=>render(true);
+fromHash();
+render(true);
+const ro=new ResizeObserver(()=>render(true));ro.observe(stage);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render(true));
+}
+</script>
+<script>
+{
+const BELLS=['08:10','08:55','09:00','09:45','09:50','10:35','10:55','11:40','11:45','12:30','12:35','13:20','13:25','14:10','14:15','15:00','15:05','15:50'];
+const clk=document.getElementById('clock'),T=document.getElementById('clkT'),B=document.getElementById('clkB');
+const p2=n=>String(n).padStart(2,'0');
+function tick(){
+ const d=new Date(),m=d.getHours()*60+d.getMinutes(),wd=d.getDay();
+ T.textContent=p2(d.getHours())+':'+p2(d.getMinutes());
+ let nx=null;
+ if(wd!==0&&wd!==6)nx=BELLS.find(b=>{const[h,mm]=b.split(':').map(Number);return h*60+mm>m});
+ B.textContent=nx?'Sonnerie à '+nx.replace(':','h'):'Fin des cours';
+}
+function upd(){clk.classList.toggle('on',!!document.fullscreenElement);tick()}
+document.addEventListener('fullscreenchange',upd);
+setInterval(tick,15000);upd();
+}
+</script>
+<script>
+{
+const panel=document.getElementById('rpanel'),tab=document.getElementById('rtab');
+const secs=[...panel.querySelectorAll('section')];
+function sync(){const cur=window.__curEx;const has=secs.some(s=>s.dataset.ex===cur);secs.forEach(s=>s.classList.toggle('on',!has||s.dataset.ex===cur))}
+window.__ds=sync;
+function setOpen(o){panel.classList.toggle('open',o);tab.setAttribute('aria-expanded',o);sync()}
+tab.onclick=e=>{e.stopPropagation();setOpen(!panel.classList.contains('open'))};
+document.getElementById('rclose').onclick=e=>{e.stopPropagation();setOpen(false)};
+panel.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('keydown',e=>{
+ if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey){setOpen(!panel.classList.contains('open'))}
+ else if(e.key==='Escape'&&panel.classList.contains('open')){e.stopImmediatePropagation();setOpen(false)}
+},true);
+sync();
+}
+</script>
+</body>
+</html>

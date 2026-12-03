@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Distributivité S3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: salle de classe, le manuel projeté tel quel
+   IDEA: les pages du manuel posées sur un bureau, corrigées au stylo rouge
+   PICTURE: les 4 pages (p.54, 57, 61, 62) reconstruites fidèlement
+   COLOUR and TYPE: couleurs du manuel ; Caveat rouge pour la correction
+   LAYOUT: bureau sombre, pages côte à côte, caméra qui zoome étape par étape */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#20252d;overflow:hidden;font-family:'Source Sans 3',Arial,sans-serif}
+#stage{position:absolute;inset:0 0 64px 0;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;width:2542px;height:1180px;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.noanim{transition:none}
+.page{position:absolute;top:0;width:794px;height:1180px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.55);color:#1d1d1d;font-size:16px;line-height:1.4}
+.card{position:absolute;background:#fff}
+.foot{position:absolute;left:0;right:0;bottom:22px;height:44px;background:#d9344a;color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;padding:0 90px}
+.pnum{position:absolute;bottom:0;width:52px;height:74px;background:#4f8a8b;color:#fff;text-align:center;font-weight:700;font-size:30px;line-height:1;padding-top:8px}
+.pnum small{display:block;font-size:10px;font-weight:600;margin-bottom:4px}
+.m{font-family:'STIX Two Text','Times New Roman',serif;font-size:17px;white-space:nowrap}
+.m i{font-style:italic}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.05;margin:0 2px}
+.f>b{font-weight:inherit;padding:0 2px}
+.f>b:first-child{border-bottom:1.3px solid currentColor}
+sup{font-size:.65em;line-height:0}
+.hw{font-family:'Caveat',cursive;font-weight:700;color:#c8102e;font-size:25px;line-height:1;white-space:nowrap}
+.hw i{font-style:normal}
+.rv{display:inline-block;padding-right:.15em;clip-path:inset(-12px 100% -12px 0);transition:clip-path .7s ease-out}
+.rv.shown{clip-path:inset(-12px -.4em -12px -.3em)}
+.ex{outline:3px solid transparent;outline-offset:6px;border-radius:4px;transition:outline-color .3s}
+.ex.focus{outline-color:#2f7fe0}
+.q{border-radius:3px;transition:background .3s}
+.q.hl{background:#fde68a}
+.dl{border-bottom:1.5px dotted #8a8a8a;min-height:28px;display:flex;align-items:flex-end;padding:0 4px 1px}
+.ln{display:flex;align-items:flex-end;gap:4px;margin:3px 0}
+.ln .dl{flex:1}
+.ln>.q,.ln>.m,.ln>span:first-child:not(.dl){flex:none;white-space:nowrap}
+.bl{display:inline-block;border-bottom:1.5px dotted #8a8a8a;min-width:110px;text-align:center;vertical-align:bottom;min-height:26px}
+/* activité */
+.p54{background:#f8df8b}
+.p54::before{content:"";position:absolute;left:0;top:0;bottom:0;width:70px;background:#f2c868}
+.p54 .tab{z-index:2;position:absolute;left:0;top:44px;width:450px;height:66px;background:#efbf4f;color:#fff;font-weight:700;font-size:44px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.p54 .card{left:20px;right:42px;top:80px;bottom:100px;padding:26px 26px 10px}
+h1{font-size:31px;margin:6px 0 14px;font-weight:700;letter-spacing:-.3px}
+.prog p{margin:0 0 4px}
+.prog .it{font-style:italic}
+.num{display:inline-block;background:#b5532a;color:#fff;font-weight:700;padding:0 6px;margin-right:6px}
+.qq{margin:12px 0 8px}
+table.t{border-collapse:collapse;width:100%;font-size:15.5px}
+table.t td,table.t th{border:1.5px solid #222;text-align:center;font-weight:400;height:37px;padding:2px 4px}
+table.t td .hw{font-size:26px}
+/* cours */
+.p57{background:#d6f2e3}
+.p57::after{content:"";position:absolute;right:0;top:0;bottom:0;width:30px;background:#4fa77a}
+.p57 .tab{position:absolute;right:0;top:12px;width:440px;height:62px;background:#4fa77a;color:#fff;font-weight:700;font-size:42px;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.p57 .card{left:24px;right:16px;top:44px;bottom:96px;border:2px solid #4fa77a;padding:40px 18px 10px}
+.box{position:relative;border:2px solid #4fa77a;background:#e4f6ec;padding:16px 14px 10px;margin:18px 0 12px}
+.box>.lab{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#4fa77a;color:#fff;font-weight:600;font-size:18px;padding:0 8px}
+.gtag{display:inline-block;background:#4fa77a;color:#fff;font-size:19px;padding:0 6px;margin:6px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+ul.b{margin:6px 0;padding-left:18px}
+ul.b li{margin:8px 0}
+/* exercices */
+.p61,.p62{background:#cfe9f7}
+.p61::after{content:"";position:absolute;right:0;top:0;bottom:0;width:48px;background:#4a8fbf}
+.p62::before{content:"";position:absolute;left:0;top:0;bottom:0;width:48px;background:#4a8fbf}
+.xtab{position:absolute;top:30px;width:400px;height:58px;background:#4a8fbf;color:#fff;font-weight:700;font-size:44px;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.p61 .xtab{right:48px}.p62 .xtab{left:0}
+.p61 .card{left:40px;right:48px;top:62px;bottom:90px;border:2px solid #4a8fbf;padding:42px 18px 10px}
+.p62 .card{left:22px;right:18px;top:62px;bottom:74px;border:2px solid #4a8fbf;padding:36px 16px 10px}
+.p61 .foot{justify-content:flex-end;padding-right:80px}
+.p61 .pnum{right:12px}
+.p62 .pnum,.p54 .pnum{left:0}
+.p57 .pnum{right:0}.p57 .foot{justify-content:flex-end;padding-right:70px}
+h2{text-align:center;font-size:24px;margin:0 0 6px}
+table.comp{border-collapse:collapse;margin:0 auto 14px;font-size:15px}
+table.comp td{border:1.5px solid #222;padding:1px 6px;width:270px}
+.bar{background:#4a8fbf;color:#fff;font-weight:700;text-align:center;font-size:19px;padding:1px;margin:8px 0;text-shadow:0 0 2px #000,0 0 2px #000}
+.tg{display:inline-block;background:#4a8fbf;color:#fff;font-weight:600;font-size:21px;padding:0 8px;margin:10px 0 4px}
+.st{color:#f5c518;-webkit-text-stroke:1px #a47b00;font-size:24px;margin-left:8px;vertical-align:-2px}
+.ins{margin:2px 0 6px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 12px}
+.g3 .dl{margin:2px 0 10px}
+.x2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.lst div{margin:3px 0}
+#ex3 .hw,#ex6 .hw{font-size:22px}
+.p62 .tg{margin:6px 0 2px}.p62 .dl{min-height:22px}.p62 .ins{margin:0 0 3px}.p62 .ln{margin:0}
+/* barre de commandes */
+#bar{position:absolute;left:0;right:0;bottom:0;height:64px;background:#14181e;color:#e8ecf1;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:16px}
+#lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#cnt{font-variant-numeric:tabular-nums;color:#9aa6b4;white-space:nowrap}
+#prog{position:absolute;left:0;top:0;height:3px;background:#c8102e;transition:width .4s}
+#bar button{background:#2a313b;color:#e8ecf1;border:1px solid #3b4450;border-radius:8px;height:44px;padding:0 14px;font:inherit;cursor:pointer}
+#bar button:hover{background:#353e4a}
+#bar button:focus-visible{outline:2px solid #6aa7ff;outline-offset:2px}
+@media(max-width:700px){#bar .opt{display:none}}
+.a2{min-height:20px;margin:0 0 1px 16px;font-style:normal}.a2 .hw{font-size:21px}
+.s19{font-size:19px!important}
+.ln2{display:flex;align-items:flex-end;gap:10px;min-height:30px;margin:2px 0}.ln2 .hw{font-size:23px}
+.fl{min-height:27px;display:block;margin:1px 0}.fl .bl{min-width:54px}.fl .hw{font-size:22px}
+.dt{color:#555;margin:2px 0;font-size:13.5px!important;letter-spacing:-.3px}
+.lst .q,.m.q{border-radius:3px}
+.p61 .pnum{right:12px}
+#p63 .card{padding-top:33px;bottom:78px}
+#p63 .m{font-size:16px}
+#p63 .tg{margin:5px 0 1px}#p63 .ins{margin:0 0 2px}
+#p63 .ln2{min-height:23px;margin:1px 0}#p63 .ln2 .hw{font-size:22px}
+#p63 .fl{min-height:22px;line-height:22px;margin:0}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="world">
+
+
+<!-- ===================== PAGE 57 : COURS ===================== -->
+<section class="page p57" id="p57" style="left:0">
+  <div class="tab">Cours</div>
+  <div class="card">
+    <h1 style="font-size:34px">I. Distributivité</h1>
+    <div class="box ex" id="def1"><span class="lab">Définition</span>
+      Une <b>expression littérale</b> est une expression dans laquelle figure(nt) une (ou plusieurs) lettre(s).
+    </div>
+    <div class="ex" id="voc">
+      <div class="cols">
+        <div>
+          <span class="gtag">Exemples et vocabulaire</span>
+          <div>Soient :</div>
+          <div class="m">A = 2 × (3 − 4<i>x</i>), &nbsp;B = 3<i>x</i> − 4 + 7 + 6<i>x</i><sup>2</sup> − 5<i>y</i> + 2<i>xy</i></div>
+          <div class="m" style="margin:12px 0">et C = <span class="f"><b>−3 × (2 − 4<i>x</i>)</b><b>−2<i>y</i> − 5</b></span></div>
+          <ul class="b">
+            <li>A, B et C sont des expressions littérales.</li>
+            <li class="q" id="v1q">A est un <span class="bl" style="min-width:150px"><span class="hw" data-old="v1">produit</span></span> de deux <span class="bl" style="min-width:130px"><span class="hw" data-old="v1">facteurs</span></span> qui sont <span class="bl" style="min-width:60px"><span class="hw" data-old="v1">2</span></span> et <span class="bl" style="min-width:110px"><span class="hw" data-old="v1">(3 − 4x)</span></span></li>
+          </ul>
+        </div>
+        <div>
+          <ul class="b" style="margin-top:10px">
+            <li class="q" id="v2q">B est une <span class="bl" style="min-width:190px"><span class="hw" data-old="v2">somme</span></span> de six <span class="bl" style="min-width:190px"><span class="hw" data-old="v2">termes</span></span></li>
+            <li><span class="m">6<i>x</i><sup>2</sup></span> est le terme en <span class="m"><i>x</i><sup>2</sup></span>,</li>
+            <li><span class="m">3<i>x</i></span> et <span class="m">−5<i>x</i></span> <b>sont les termes en <i>x</i></b>,</li>
+            <li class="q" id="v3q"><span class="m">−4</span> et <span class="m">7</span> sont les termes <span class="bl" style="min-width:150px"><span class="hw" data-old="v3">constants</span></span></li>
+            <li class="q" id="v4q">C est un <span class="bl" style="min-width:200px"><span class="hw" data-old="v3">quotient</span></span></li>
+            <li>A et B sont des polynômes. C est un quotient de deux polynômes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="box ex" id="prop" style="margin-top:26px"><span class="lab">Propriété</span>
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:center">
+        <div>
+          <div><i>k</i>, <i>a</i> et <i>b</i> désignent des nombres. Alors :</div>
+          <div class="dl" style="min-height:40px"><span class="hw rv" data-r="p1">k × (a + b) = k × a + k × b</span></div>
+          <div class="dl" style="min-height:40px"><span class="hw rv" data-r="p1">k × (a − b) = k × a − k × b</span></div>
+          <div class="dl" style="min-height:40px"><span class="hw rv" data-r="p3">Aire totale : k(a + b) = ka + kb</span></div>
+        </div>
+        <svg viewBox="0 0 320 190" width="300" aria-label="Rectangle de largeur k et de longueur a + b">
+          <text x="300" y="12" font-size="11" text-anchor="end" fill="#333">Created with GeoGebra®</text>
+          <text x="105" y="40" font-size="20" font-style="italic" font-family="STIX Two Text,serif">a</text>
+          <text x="262" y="40" font-size="20" font-style="italic" font-family="STIX Two Text,serif">b</text>
+          <text x="10" y="118" font-size="20" font-style="italic" font-family="STIX Two Text,serif">k</text>
+          <rect x="30" y="50" width="200" height="130" fill="#e3defa" stroke="#6b5bd0" stroke-width="2"/>
+          <rect x="230" y="50" width="70" height="130" fill="#eee6f2" stroke="#6b5bd0" stroke-width="2"/>
+          <g fill="none" stroke="#2a9a4a" stroke-width="2">
+            <path d="M30 70h20v-20M210 50v20h20M230 70h20v-20M280 50v20h20M30 160h20v20M210 180v-20h20M280 180v-20h20"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="box" style="margin-top:22px"><span class="lab">Définition</span>
+      <div><b>Développer</b> une expression littérale, c'est transformer un produit en une somme ou une différence.</div>
+      <div style="margin-top:6px"><b>Factoriser</b> une expression littérale, c'est transformer une somme ou une différence en un produit.</div>
+    </div>
+    <span class="gtag">Exemples</span>
+    <div class="cols" style="height:112px">
+      <div class="ex" id="xa1"><span class="num" style="background:#4fa77a">1.</span>Développe <span class="m">D = −3 × (2 − 4<i>x</i>)</span>
+        <div class="dl" style="min-height:34px"><span class="hw rv" data-r="x1a">D = −3 × 2 + (−3) × (−4x)</span></div>
+        <div class="dl" style="min-height:34px"><span class="hw rv" data-r="x1b">D = −6 + 12x</span></div></div>
+      <div class="ex" id="xa2"><span class="num" style="background:#4fa77a">2.</span>Factorise <span class="m">E = 18<i>t</i> − 24<i>t</i><sup>2</sup></span>
+        <div class="dl" style="min-height:34px"><span class="hw rv" data-r="x2a">E = 6t × 3 − 6t × 4t</span></div>
+        <div class="dl" style="min-height:34px"><span class="hw rv" data-r="x2b">E = 6t(3 − 4t)</span></div></div>
+    </div>
+    <div class="ex" id="rem"><span class="gtag">Remarque</span>
+    <div>Il existe d'autres factorisations possibles du calcul E, comme par exemple :</div>
+    <div class="dl"><span class="hw rv" data-r="rm">E = 3t(6 − 8t)   ou   E = 2t(9 − 12t)   ou   E = 6(3t − 4t²)</span></div></div>
+  </div>
+  <div class="foot">Chapitre 5 : Calcul littéral</div>
+  <div class="pnum"><small>PAGE</small>57</div>
+</section>
+
+
+<!-- ===================== PAGE 62 : EXERCICES 5 à 11 ===================== -->
+<section class="page p62" id="p62" style="left:874px">
+  <div class="xtab">Exercices</div>
+  <div class="card">
+    <div class="x2">
+      <div>
+        <div class="ex" id="ex5">
+          <span class="tg">Exercice 5</span><span class="st">★</span>
+          <div class="ins">Réduis, si possible, les expressions suivantes :</div>
+          <div class="m">D = 5<i>x</i> × (−4) − 2 × 6</div>
+          <div class="dl"><span class="hw" data-old="e5a">= −20x − 12</span></div>
+          <div class="dl"></div>
+          <div class="m" style="margin-top:4px">E = 3 × 2<i>x</i> − 5<i>x</i> × 4 + 2<i>x</i> × 6<i>x</i></div>
+          <div class="dl"><span class="hw" data-old="e5b">= 6x − 20x + 12x²</span></div>
+          <div class="dl"><span class="hw" data-old="e5b">= 12x² − 14x</span></div>
+          <div class="m" style="margin-top:4px">F = −8<i>x</i><sup>2</sup> × 4<i>x</i> + 2 × 8<i>x</i> − 4<i>x</i> × 2<i>x</i></div>
+          <div class="dl"><span class="hw" data-old="e5d">= −32x³ + 16x − 8x²</span></div>
+          <div class="dl"><span class="hw" data-old="e5d">= −32x³ − 8x² + 16x</span></div>
+        </div>
+        <div class="ex" id="ex6" style="margin-top:4px">
+          <span class="tg">Exercice 6</span><span class="st">★★</span>
+          <div class="ins">Réduis, si possible, les expressions suivantes :</div>
+          <div class="m">G = 5<i>x</i> − 2<i>x</i> + 5<i>x</i><sup>2</sup> − 13 + 16<i>x</i> − 3<i>x</i><sup>2</sup></div>
+          <div class="dl"><span class="hw" data-old="e6a">= 2x² + 19x − 13</span></div>
+          <div class="m" style="margin-top:4px">H = <span class="f"><b>5</b><b>4</b></span><i>x</i> − 2 + <span class="f"><b>2</b><b>3</b></span><i>x</i> + 5</div>
+          <div class="dl" style="min-height:32px"><span class="hw" data-old="e6b">= (<span class="f"><b>15</b><b>12</b></span> + <span class="f"><b>8</b><b>12</b></span>)x + 3 = <span class="f"><b>23</b><b>12</b></span>x + 3</span></div>
+          <div class="m" style="margin-top:4px">I = <span class="f"><b>5</b><b>4</b></span><i>x</i> − 2<i>x</i> + 5<i>x</i><sup>2</sup> − 13 + <span class="f"><b>3</b><b>8</b></span><i>x</i> − <span class="f"><b>3</b><b>7</b></span></div>
+          <div class="dl" style="min-height:32px"><span class="hw" data-old="e6c" style="font-size:23px">= 5x² + (<span class="f"><b>10</b><b>8</b></span> − <span class="f"><b>16</b><b>8</b></span> + <span class="f"><b>3</b><b>8</b></span>)x − <span class="f"><b>91</b><b>7</b></span> − <span class="f"><b>3</b><b>7</b></span></span></div>
+          <div class="dl" style="min-height:32px"><span class="hw" data-old="e6c">= 5x² − <span class="f"><b>3</b><b>8</b></span>x − <span class="f"><b>94</b><b>7</b></span></span></div>
+        </div>
+        <div class="bar" style="margin-top:6px">Distributivité</div>
+        <div class="ex" id="ex7">
+          <span class="tg">Exercice 7</span><span class="st">★</span>
+          <div class="ins">Développe et réduis les expressions suivantes :</div>
+          <div class="m q" id="q7a">A = 5<i>x</i>(2<i>x</i> + 5)</div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="7a">5x × 2x + 5x × 5</span></span></div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="7a">10x² + 25x</span></span></div>
+          <div class="m q" id="q7b">B = −13(12<i>x</i> − 5)</div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="7b">−13 × 12x + (−13) × (−5)</span></span></div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="7b">−156x + 65</span></span></div>
+          <div class="m q" id="q7c">C = 7(12 − 9<i>x</i>)</div><div class="dl" style="min-height:17px"><span class="hw rv s19" data-r="7c">= 7 × 12 − 7 × 9x</span></div><div class="dl" style="min-height:17px"><span class="hw rv s19" data-r="7c">= 84 − 63x</span></div>
+          <div class="m q" id="q7d">D = (2<i>y</i> − 5) × (−3<i>y</i>)</div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="7d">2y × (−3y) − 5 × (−3y)</span></span></div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="7d">−6y² + 15y</span></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="ex" id="ex8">
+        <span class="tg">Exercice 8</span><span class="st">★★</span>
+        <div class="ins">Développe et réduis les expressions suivantes :</div>
+        <div class="m q" id="q8a">E = (<span class="f"><b>−2</b><b>3</b></span><i>y</i> − <span class="f"><b>5</b><b>6</b></span>) × (−3<i>y</i>)</div>
+        <div class="dl a2"><span class="hw rv" data-r="8a">= <span class="f"><b>−2</b><b>3</b></span>y × (−3y) − <span class="f"><b>5</b><b>6</b></span> × (−3y) = 2y² + <span class="f"><b>5</b><b>2</b></span>y</span></div>
+        <div class="m q" id="q8b">F = 7<i>x</i>(−3<i>x</i> + 12 − 9<i>x</i><sup>2</sup>)</div>
+        <div class="dl a2"><span class="hw rv" data-r="8b">= −21x² + 84x − 63x³ = −63x³ − 21x² + 84x</span></div>
+        </div>
+        <div class="ex" id="ex9">
+        <span class="tg">Exercice 9</span><span class="st">★</span>
+        <div class="ins">Développe et réduis les expressions suivantes :</div>
+        <div class="lst m">
+          <div class="q" id="q9a">A = (5 + 2<i>x</i>) − (6<i>x</i> + 4)</div><div class="dl a2"><span class="hw rv" data-r="9a">= 5 + 2x − 6x − 4 = −4x + 1</span></div>
+          <div class="q" id="q9b">B = −(−5<i>x</i> + 3) + (4<i>x</i> − 5)</div><div class="dl a2"><span class="hw rv" data-r="9a">= 5x − 3 + 4x − 5 = 9x − 8</span></div>
+          <div class="q" id="q9c">C = (−3<i>x</i> − 4) − (−8<i>x</i> + 3)</div><div class="dl a2"><span class="hw rv" data-r="9c">= −3x − 4 + 8x − 3 = 5x − 7</span></div>
+          <div class="q" id="q9d">D = −5(<i>x</i><sup>2</sup> + 3) − (8<i>x</i><sup>2</sup> − 2 + 3<i>x</i>)</div><div class="dl a2"><span class="hw rv" data-r="9c">= −5x² − 15 − 8x² + 2 − 3x = −13x² − 3x − 13</span></div>
+          <div class="q" id="q9e">E = (6<i>x</i><sup>2</sup> − 3<i>x</i> + 5) + (−4<i>x</i><sup>2</sup> − 3<i>x</i> − 4)</div><div class="dl a2"><span class="hw rv" data-r="9e">= 6x² − 3x + 5 − 4x² − 3x − 4 = 2x² − 6x + 1</span></div>
+        </div>
+        </div>
+        <div class="ex" id="ex10">
+        <span class="tg">Exercice 10</span><span class="st">★★</span>
+        <div class="ins">Développe et réduis les expressions suivantes :</div>
+        <div class="m q" id="q10a">A = 7(<i>a</i> + 4) − 3<i>a</i></div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="10a">7a + 28 − 3a</span></span></div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="10a">4a + 28</span></span></div>
+        <div class="m q" id="q10b">B = −8<i>a</i> + 2(3<i>a</i> − 5)</div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="10b">−8a + 6a − 10</span></span></div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="10b">−2a − 10</span></span></div>
+        <div class="m q" id="q10c">C = 3(4 + 5<i>a</i>) − 2(−4 + 3<i>a</i>)</div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="10c">12 + 15a + 8 − 6a</span></span></div><div class="ln">=<span class="dl" style="min-height:17px"><span class="hw rv s19" data-r="10c">9a + 20</span></span></div>
+        </div>
+        <div class="ex" id="ex11">
+        <span class="tg" style="margin-top:4px">Exercice 11</span><span class="st">★★</span>
+        <div class="ins">Développe et réduis les expressions suivantes :</div>
+        <div class="lst m">
+          <div class="q" id="q11a">D = −6(−2<i>a</i> + 4) + 3(5<i>a</i> − 1)</div><div class="dl a2"><span class="hw rv" data-r="11a">= 12a − 24 + 15a − 3 = 27a − 27</span></div>
+          <div class="q" id="q11b">E = 2<i>b</i> − 3<i>b</i>(−4 − 8<i>b</i>)</div><div class="dl a2"><span class="hw rv" data-r="11a">= 2b + 12b + 24b² = 24b² + 14b</span></div>
+          <div class="q" id="q11c">F = 6<i>b</i>(−2<i>b</i> + 4) + 2<i>b</i><sup>2</sup></div><div class="dl a2"><span class="hw rv" data-r="11c">= −12b² + 24b + 2b² = −10b² + 24b</span></div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Chapitre 5 : Calcul littéral</div>
+  <div class="pnum"><small>PAGE</small>62</div>
+</section>
+
+
+<!-- ===================== PAGE 63 ===================== -->
+<section class="page p61" id="p63" style="left:1748px">
+  <div class="xtab">Exercices</div>
+  <div class="card">
+    <div class="x2">
+      <div>
+        <div class="ex" id="ex12">
+          <span class="tg">Exercice 12</span><span class="st">★★</span>
+          <div class="ins">Développe et réduis les expressions suivantes :</div>
+          <div class="ln2 q" id="q12g"><span class="m">G = 5<i>b</i>(−2<i>b</i> − 4) − <i>b</i>(3<i>b</i> − 7)</span><span class="hw rv" data-r="12a">= −13b² − 13b</span></div>
+          <div class="ln2 q" id="q12h"><span class="m">H = −4<i>b</i>(3<i>b</i> − 5) + 7<i>b</i>(3<i>b</i> − 5)</span><span class="hw rv" data-r="12a">= 9b² − 15b</span></div>
+          <div class="ln2 q" id="q12i"><span class="m">I = 2(3<i>c</i> − 5) − (4<i>c</i> + 3) × 6</span><span class="hw rv" data-r="12c">= −18c − 28</span></div>
+          <div class="ln2 q" id="q12j"><span class="m">J = 5(−4<i>c</i> + 2) − 2(−3<i>c</i> − 4)</span><span class="hw rv" data-r="12c">= −14c + 18</span></div>
+        </div>
+        <div class="ex" id="ex13">
+          <span class="tg">Exercice 13</span><span class="st">★★</span>
+          <div class="ins">Développe et réduis les expressions suivantes :</div>
+          <div class="ln2 q" id="q13k"><span class="m">K = −2(5<i>c</i> + 3) − 3 × (−4<i>c</i> + 7)</span><span class="hw rv" data-r="13a">= 2c − 27</span></div>
+          <div class="ln2 q" id="q13l"><span class="m">L = (6<i>c</i> + 2) × 3 + (2<i>c</i> + 7) × 4</span><span class="hw rv" data-r="13a">= 26c + 34</span></div>
+          <div class="ln2 q" id="q13m"><span class="m">M = <span class="f"><b>3</b><b>7</b></span><i>x</i> − 3<i>x</i>(<span class="f"><b>2</b><b>3</b></span><i>x</i> − <span class="f"><b>5</b><b>6</b></span>)</span><span class="hw rv" data-r="13c">= −2x² + <span class="f"><b>41</b><b>14</b></span>x</span></div>
+        </div>
+        <div class="ex" id="ex14">
+          <span class="tg">Exercice 14</span><span class="st">★</span>
+          <div class="ins">Complète pour factorise les expressions suivantes:</div>
+          <div class="m fl">A = 4<i>x</i> − 12</div>
+          <div class="m fl">A = 4 × <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14a">x</span></span> − 4 × <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14a">3</span></span></div>
+          <div class="m fl">A = 4 × (<span class="bl" style="min-width:60px"><span class="hw rv" data-r="14a">x</span></span> − <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14a">3</span></span>)</div>
+          <div class="m fl">B = 6<i>x</i><sup>2</sup> + 11<i>x</i></div>
+          <div class="m fl">B = <i>x</i> × <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14a">6x</span></span> + <i>x</i> × <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14a">11</span></span></div>
+          <div class="m fl">B = <i>x</i> × (<span class="bl" style="min-width:60px"><span class="hw rv" data-r="14a">6x</span></span> + <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14a">11</span></span>)</div>
+          <div class="m fl">C = 24<i>x</i> − 40<i>x</i><sup>2</sup></div>
+          <div class="m fl">C = 8<i>x</i> × <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14c">3</span></span> − 8 × <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14c">5x²</span></span></div>
+          <div class="m fl">C = 8<i>x</i> × (<span class="bl" style="min-width:60px"><span class="hw rv" data-r="14c">3</span></span> − <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14c">5x</span></span>)</div>
+          <div class="m fl">D = <i>x</i> + 12<i>x</i><sup>3</sup></div>
+          <div class="m fl">D = <i>x</i> × (<span class="bl" style="min-width:60px"><span class="hw rv" data-r="14c">1</span></span> + <span class="bl" style="min-width:60px"><span class="hw rv" data-r="14c">12x²</span></span>)</div>
+        </div>
+        <div class="ex" id="ex15">
+          <span class="tg">Exercice 15</span><span class="st">★★</span>
+          <div class="ins">Factorise les expressions suivantes :</div>
+          <div class="ln2 q" id="q15a"><span class="m">A = 7<i>xy</i> − 28<i>y</i></span><span class="hw rv" data-r="15a">= 7y(x − 4)</span></div>
+          <div class="ln2 q" id="q15b"><span class="m">B = 6<i>x</i><sup>2</sup> + 9<i>x</i></span><span class="hw rv" data-r="15a">= 3x(2x + 3)</span></div>
+          <div class="ln2 q" id="q15c"><span class="m">C = −2<i>xy</i><sup>2</sup> − 14<i>x</i><sup>2</sup><i>y</i></span><span class="hw rv" data-r="15c">= −2xy(y + 7x)</span></div>
+          <div class="ln2 q" id="q15d"><span class="m">D = 18<i>x</i><sup>2</sup> + 12<i>x</i><sup>3</sup></span><span class="hw rv" data-r="15c">= 6x²(3 + 2x)</span></div>
+        </div>
+        <div class="ex" id="ex16">
+          <span class="tg">Exercice 16</span><span class="st">★★</span>
+          <div class="ins">Factorise les expressions suivantes :</div>
+          <div class="ln2 q" id="q16a"><span class="m">A = 7<i>x</i> + 21<i>x</i><sup>3</sup> − 35<i>x</i><sup>2</sup></span><span class="hw rv" data-r="16a">= 7x(1 + 3x² − 5x)</span></div>
+          <div class="ln2 q" id="q16e"><span class="m">E = 8<i>xy</i> − 12<i>y</i> + 36<i>y</i><sup>2</sup></span><span class="hw rv" data-r="16a">= 4y(2x − 3 + 9y)</span></div>
+          <div class="ln2 q" id="q16c"><span class="m">C = −2<i>y</i><sup>2</sup> − 14<i>x</i><sup>2</sup><i>y</i><sup>3</sup></span><span class="hw rv" data-r="16c">= −2y²(1 + 7x²y)</span></div>
+          <div class="ln2 q" id="q16d"><span class="m">D = <span class="f"><b>2</b><b>3</b></span><i>x</i><sup>2</sup> + <span class="f"><b>8</b><b>3</b></span><i>x</i><sup>3</sup></span><span class="hw rv" data-r="16c">= <span class="f"><b>2</b><b>3</b></span>x²(1 + 4x)</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="bar">Double – distributivité</div>
+        <span class="tg">Exercice 17</span><span class="st">★</span>
+        <div class="ins">Développe et réduis les expressions suivantes :</div>
+        <div class="m">A = (3<i>x</i> + 4)(5<i>x</i> + 2)</div>
+        <div class="m dt">A = ……×…… + ……×…… + ……×…… + ……×……</div>
+        <div class="m dt">A = …… + …… + …… + ……</div>
+        <div class="m dt">A = ……………</div>
+        <div class="m" style="margin-top:10px">B = (4<i>x</i> + 5)(3 + 2<i>x</i>)</div>
+        <div class="m dt">B = ……×…… + ……×…… + ……×…… + ……×……</div>
+        <div class="m dt">B = …… + …… + …… + ……</div>
+        <div class="m dt">B = ……………</div>
+        <span class="tg">Exercice 18</span><span class="st">★</span>
+        <div class="ins">Développe et réduis les expressions suivantes :</div>
+        <div class="m">C = (5 + 2<i>x</i>)(3<i>x</i> + 7) &nbsp;&nbsp; D = (5<i>x</i> + 3)(4 + 2<i>x</i>)</div>
+        <div class="m">E = 5<i>x</i> + 3(4 + 2<i>x</i>) &nbsp;&nbsp; F = (7<i>x</i> + 2<i>y</i>)(3<i>y</i> + 5<i>x</i>)</div>
+        <span class="tg">Exercice 19</span><span class="st">★</span>
+        <div class="ins">Développe et réduis les expressions suivantes :</div>
+        <div class="m">A = (−5<i>x</i> − 3)(−4<i>x</i> − 2) &nbsp; B = (2<i>x</i> − 5)(−5<i>x</i> + 3)</div>
+        <div class="m">C = (4 − 3<i>x</i>)(3 − 2<i>x</i>) &nbsp;&nbsp; D = (−4 − 3<i>x</i>)(3 − 2<i>x</i>)</div>
+        <span class="tg">Exercice 20</span><span class="st">★★</span>
+        <div class="ins">Développe et réduis les expressions suivantes :</div>
+        <div class="m">A = (2<i>x</i> + 3)(5<i>x</i> − 2) + 2<i>x</i><sup>2</sup></div>
+        <div class="m">B = 4<i>x</i><sup>2</sup> + 5 + (2<i>x</i> − 4)(3<i>x</i> + 6)</div>
+        <div class="m">C = 6<i>x</i><sup>2</sup> − (3 + 4<i>x</i>)(−2<i>x</i> − 5) + 2</div>
+        <span class="tg">Exercice 21</span><span class="st">★★</span>
+        <div class="ins">Développe et réduis les expressions suivantes :</div>
+        <div class="m">D = −<span class="f"><b>5</b><b>6</b></span><i>x</i> + 3 − (<span class="f"><b>2</b><b>5</b></span><i>x</i> − <span class="f"><b>7</b><b>2</b></span>)(<span class="f"><b>2</b><b>3</b></span><i>x</i> + 4)</div>
+        <div class="m" style="margin-top:4px">E = (2<i>x</i> + 3)(5<i>x</i> − 2<i>y</i>) + 2<i>x</i><sup>2</sup> − 7<i>xy</i></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Chapitre 5 : Calcul littéral</div>
+  <div class="pnum" style="right:12px;left:auto"><small>PAGE</small>63</div>
+</section>
+</div>
+</div>
+<div id="bar">
+  <div id="prog"></div>
+  <button id="bPrev" aria-label="Étape précédente">◀ Préc.</button>
+  <button id="bNext" aria-label="Étape suivante">Suiv. ▶</button>
+  <div id="lbl"></div>
+  <div id="cnt"></div>
+  <button id="bAll" class="opt">Vue d'ensemble</button>
+  <button id="bFs" class="opt">Plein écran</button>
+</div>
+<script>
+{
+const steps = [
+  {focus:'all', label:"Vue d'ensemble — Distributivité"},
+  {focus:'p57', label:'Cours p. 57 — Distributivité'},
+  {focus:'prop', label:'Propriété : distributivité'},
+  {focus:'prop', reveal:'p1', label:'k(a + b) et k(a − b)'},
+  {focus:'prop', reveal:'p3', label:'Lien avec les aires du rectangle'},
+  {focus:'xa1', label:'Exemple 1 : développer'},
+  {focus:'xa1', reveal:'x1a', label:'On distribue −3'},
+  {focus:'xa1', reveal:'x1b', label:'On calcule'},
+  {focus:'xa2', label:'Exemple 2 : factoriser'},
+  {focus:'xa2', reveal:'x2a', label:'On fait apparaître le facteur commun 6t'},
+  {focus:'xa2', reveal:'x2b', label:'On factorise'},
+  {focus:'rem', reveal:'rm', label:"Remarque : d'autres factorisations"},
+  {focus:'p62', label:'Exercices p. 62'},
+  {focus:'ex7', label:'Exercice 7'},
+  {focus:'ex7', hl:'q7a', reveal:'7a', label:'Exercice 7 — A'},
+  {focus:'ex7', hl:'q7b', reveal:'7b', label:'Exercice 7 — B'},
+  {focus:'ex7', hl:'q7c', reveal:'7c', label:'Exercice 7 — C'},
+  {focus:'ex7', hl:'q7d', reveal:'7d', label:'Exercice 7 — D'},
+  {focus:'ex8', label:'Exercice 8'},
+  {focus:'ex8', hl:'q8a', reveal:'8a', label:'Exercice 8 — E'},
+  {focus:'ex8', hl:'q8b', reveal:'8b', label:'Exercice 8 — F'},
+  {focus:'ex9', label:'Exercice 9 — attention au signe − devant une parenthèse'},
+  {focus:'ex9', hl:'q9a', hl2:'q9b', reveal:'9a', label:'Exercice 9 — A et B'},
+  {focus:'ex9', hl:'q9c', hl2:'q9d', reveal:'9c', label:'Exercice 9 — C et D'},
+  {focus:'ex9', hl:'q9e', reveal:'9e', label:'Exercice 9 — E'},
+  {focus:'ex10', label:'Exercice 10'},
+  {focus:'ex10', hl:'q10a', reveal:'10a', label:'Exercice 10 — A'},
+  {focus:'ex10', hl:'q10b', reveal:'10b', label:'Exercice 10 — B'},
+  {focus:'ex10', hl:'q10c', reveal:'10c', label:'Exercice 10 — C : −2 × (−4) = +8'},
+  {focus:'ex11', label:'Exercice 11'},
+  {focus:'ex11', hl:'q11a', hl2:'q11b', reveal:'11a', label:'Exercice 11 — D et E'},
+  {focus:'ex11', hl:'q11c', reveal:'11c', label:'Exercice 11 — F'},
+  {focus:'p63', label:'Exercices p. 63'},
+  {focus:'ex12', label:'Exercice 12'},
+  {focus:'ex12', hl:'q12g', hl2:'q12h', reveal:'12a', label:'Exercice 12 — G et H'},
+  {focus:'ex12', hl:'q12i', hl2:'q12j', reveal:'12c', label:'Exercice 12 — I et J'},
+  {focus:'ex13', label:'Exercice 13'},
+  {focus:'ex13', hl:'q13k', hl2:'q13l', reveal:'13a', label:'Exercice 13 — K et L'},
+  {focus:'ex13', hl:'q13m', reveal:'13c', label:'Exercice 13 — M'},
+  {focus:'ex14', label:'Exercice 14 — factoriser : chercher le facteur commun'},
+  {focus:'ex14', reveal:'14a', label:'Exercice 14 — A et B'},
+  {focus:'ex14', reveal:'14c', label:'Exercice 14 — C et D'},
+  {focus:'ex15', label:'Exercice 15'},
+  {focus:'ex15', hl:'q15a', hl2:'q15b', reveal:'15a', label:'Exercice 15 — A et B'},
+  {focus:'ex15', hl:'q15c', hl2:'q15d', reveal:'15c', label:'Exercice 15 — C et D'},
+  {focus:'ex16', label:'Exercice 16'},
+  {focus:'ex16', hl:'q16a', hl2:'q16e', reveal:'16a', label:'Exercice 16 — A et E'},
+  {focus:'ex16', hl:'q16c', hl2:'q16d', reveal:'16c', label:'Exercice 16 — C et D'},
+  {focus:'all', label:'Correction terminée'}
+];
+const stage = document.getElementById('stage'), world = document.getElementById('world');
+const lbl = document.getElementById('lbl'), cnt = document.getElementById('cnt'), prog = document.getElementById('prog');
+const revealAt = {};
+steps.forEach((s,i)=>{ if(s.reveal && !(s.reveal in revealAt)) revealAt[s.reveal]=i; });
+const rvEls = Array.from(document.querySelectorAll('[data-r]'));
+rvEls.forEach(el=>el.addEventListener('transitionend',()=>{ if(el.classList.contains('shown')) el.style.clipPath='none'; }));
+let cur = 0, scale = 1, overview = false;
+
+function rectOf(id){
+  if(id==='all') return {x:-20,y:-20,w:2582,h:1220};
+  const el = document.getElementById(id);
+  const wr = world.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return {x:(r.left-wr.left)/scale-14, y:(r.top-wr.top)/scale-14, w:r.width/scale+28, h:r.height/scale+28};
+}
+function frame(id, instant){
+  const r = rectOf(id), st = stage.getBoundingClientRect(), m = 20;
+  const s = Math.min((st.width-2*m)/r.w, (st.height-2*m)/r.h, 4);
+  const tx = Math.round(st.width/2-(r.x+r.w/2)*s), ty = Math.round(st.height/2-(r.y+r.h/2)*s);
+  if(instant) world.classList.add('noanim');
+  world.style.transform = 'translate('+tx+'px,'+ty+'px) scale('+s+')';
+  scale = s;
+  if(instant){ void world.offsetWidth; world.classList.remove('noanim'); }
+}
+function render(instant){
+  const s = steps[cur];
+  rvEls.forEach(el=>{ const k=el.dataset.r, on = k in revealAt && revealAt[k]<=cur; if(on){ if(!el.classList.contains('shown')){ el.style.clipPath=''; el.classList.add('shown'); } } else { el.style.clipPath=''; el.classList.remove('shown'); } });
+  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
+  document.querySelectorAll('.q.hl').forEach(e=>e.classList.remove('hl'));
+  const f = document.getElementById(s.focus);
+  if(f && f.classList.contains('ex')) f.classList.add('focus');
+  if(s.hl) document.getElementById(s.hl).classList.add('hl');
+  if(s.hl2) document.getElementById(s.hl2).classList.add('hl');
+  lbl.textContent = overview ? "Vue d'ensemble" : s.label;
+  cnt.textContent = (cur+1)+' / '+steps.length;
+  prog.style.width = (100*cur/(steps.length-1))+'%';
+  frame(overview ? 'all' : s.focus, instant);
+  try{ history.replaceState(null,'','#e'+(cur+1)); }catch(e){}
+}
+function go(n){ overview=false; cur=Math.max(0,Math.min(steps.length-1,n)); render(false); }
+function readHash(){ const m=/^#e(\d+)$/.exec(location.hash); if(m){ cur=Math.max(0,Math.min(steps.length-1,+m[1]-1)); } }
+function fs(){ try{ const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+
+document.getElementById('bPrev').addEventListener('click',e=>{e.stopPropagation();go(cur-1);});
+document.getElementById('bNext').addEventListener('click',e=>{e.stopPropagation();go(cur+1);});
+document.getElementById('bAll').addEventListener('click',e=>{e.stopPropagation();overview=!overview;render(false);});
+document.getElementById('bFs').addEventListener('click',e=>{e.stopPropagation();fs();});
+stage.addEventListener('click',e=>{ go(e.shiftKey?cur-1:cur+1); });
+document.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='Enter'||k==='PageDown'){e.preventDefault();go(cur+1);}
+  else if(k==='ArrowLeft'||k==='Backspace'||k==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(k==='Home'){e.preventDefault();go(0);}
+  else if(k==='End'){e.preventDefault();go(steps.length-1);}
+  else if(k==='o'||k==='O'){overview=!overview;render(false);}
+  else if(k==='f'||k==='F'){fs();}
+});
+window.addEventListener('hashchange',()=>{ const old=cur; readHash(); if(cur!==old) render(false); });
+readHash();
+render(true);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>render(true));
+const ro = new ResizeObserver(()=>frame(overview?'all':steps[cur].focus,true));
+ro.observe(stage);
+}
+</script>
+</body>
+</html>

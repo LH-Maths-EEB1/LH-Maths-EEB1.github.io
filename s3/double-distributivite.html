@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Double-distributivité S3</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},startup:{pageReady:()=>MathJax.startup.defaultPageReady().then(()=>window.__rf&&window.__rf())}};
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+/* VOICE: classe ; IDEA: les pages du manuel sur le bureau, corrigées au stylo rouge
+   PICTURE: pages 56, 60, 63, 66 reconstruites ; COLOUR and TYPE: couleurs du manuel, Caveat rouge, MathJax
+   LAYOUT: bureau sombre, quatre pages côte à côte, caméra qui cadre l'exercice */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#20252d;overflow:hidden;font-family:'Source Sans 3',Arial,sans-serif}
+#stage{position:absolute;inset:0 0 64px 0;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;width:3416px;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.noanim{transition:none}
+.pg{position:absolute;top:0;width:794px;min-height:1180px;padding:78px 30px 110px 40px;box-shadow:0 12px 40px rgba(0,0,0,.55);color:#1d1d1d;font-size:16px;line-height:1.45}
+.pg.y{background:#f8df8b}.pg.y::before{content:"";position:absolute;left:0;top:0;bottom:0;width:60px;background:#f2c868}
+.pg.g{background:#d6f2e3}.pg.g::before{content:"";position:absolute;left:0;top:0;bottom:0;width:60px;background:#1fa673}
+.pg.b{background:#cfe9f7}
+.pg.rs{padding:78px 56px 110px 34px}.pg.rs::after{content:"";position:absolute;right:0;top:0;bottom:0;width:48px;background:#1f8fc4}
+.pg.ls::before{content:"";position:absolute;left:0;top:0;bottom:0;width:48px;background:#1f8fc4}
+.tab{position:absolute;top:38px;left:0;width:440px;height:58px;color:#fff;font-weight:700;font-size:42px;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.y .tab{background:#efbf4f}.g .tab{background:#1fa673}.b .tab{background:#1f8fc4}.rs .tab{left:auto;right:0}
+.card{position:relative;background:#fff;padding:34px 20px 16px;min-height:960px}
+.b .card{border:2px solid #1f8fc4}.g .card{border:2px solid #1fa673}
+.foot{position:absolute;left:0;right:0;bottom:22px;height:44px;background:#d9344a;color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;padding:0 90px}
+.pnum{position:absolute;bottom:0;width:52px;height:74px;background:#4f8a8b;color:#fff;text-align:center;font-weight:700;font-size:30px;line-height:1;padding-top:8px}
+.pnum small{display:block;font-size:10px;font-weight:600;margin-bottom:4px}
+h1{font-size:30px;margin:4px 0 10px;font-weight:700;letter-spacing:-.3px}
+p{margin:6px 0}
+ul.b{margin:6px 0;padding-left:18px}ul.b li{margin:4px 0}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.num{display:inline-block;background:#b5532a;color:#fff;font-weight:700;padding:0 6px;margin-right:6px}
+.num.g{background:#1fa673}.num.b{background:#1f8fc4}
+.q{border-radius:3px;transition:background .3s;margin-top:8px}
+.q.hl{background:#fde68a}
+.al{display:flex;align-items:flex-end;gap:4px;min-height:34px}
+.dl{flex:1;border-bottom:1.5px dotted #8a8a8a;min-height:32px;display:flex;align-items:flex-end;padding:0 4px 2px}
+.dlx{border-bottom:1.5px dotted #8a8a8a;min-height:30px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+.g3c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:center;margin-top:6px}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.box{position:relative;border:2px solid #1fa673;background:#e4f6ec;padding:16px 14px 10px;margin:18px 0 12px}
+.box>.lab{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#1fa673;color:#fff;font-weight:600;font-size:18px;padding:0 8px}
+.gtag{display:inline-block;background:#1fa673;color:#fff;font-size:19px;padding:0 6px;margin:12px 0 4px}
+.x2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.bar{background:#1f8fc4;color:#fff;font-weight:700;text-align:center;font-size:19px;padding:1px;margin:0 0 8px;text-shadow:0 0 2px #000,0 0 2px #000}
+.tg{display:inline-block;background:#1f8fc4;color:#fff;font-weight:600;font-size:21px;padding:0 8px;margin:14px 0 4px}
+.st{color:#f5c518;-webkit-text-stroke:1px #a47b00;font-size:22px;margin-left:8px;vertical-align:-2px}
+.ins{margin:2px 0 6px}
+.gray{color:#1d1d1d}
+mjx-container{font-size:105%!important}
+.hw{font-family:'Caveat',cursive;font-weight:700;color:#c8102e;font-size:22px;line-height:1.15;white-space:nowrap}
+.dl>.hw{flex-shrink:0}
+.hw mjx-container{font-size:88%!important;color:#c8102e}
+.rv{display:inline-block;padding-right:.15em;clip-path:inset(-12px 100% -12px 0);transition:clip-path .7s ease-out}
+.rv.shown{clip-path:inset(-12px -.4em -12px -.3em)}
+.ex{outline:3px solid transparent;outline-offset:6px;border-radius:4px;transition:outline-color .3s}
+.ex.focus{outline-color:#2f7fe0}
+body.ov .ex{cursor:zoom-in}
+#bar{position:absolute;left:0;right:0;bottom:0;height:64px;background:#14181e;color:#e8ecf1;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:16px}
+#lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#cnt{font-variant-numeric:tabular-nums;color:#9aa6b4;white-space:nowrap}
+#prog{position:absolute;left:0;top:0;height:3px;background:#c8102e;transition:width .4s}
+#bar button{background:#2a313b;color:#e8ecf1;border:1px solid #3b4450;border-radius:8px;height:44px;padding:0 14px;font:inherit;cursor:pointer}
+#bar button:hover{background:#353e4a}
+#bar button:focus-visible{outline:2px solid #6aa7ff;outline-offset:2px}
+@media(max-width:700px){#bar .opt{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="world">
+<section class="pg y" id="p56">
+<div class="tab">Activité</div>
+<div class="card">
+<div class="ex" id="act">
+ <div class="twocol">
+  <div>
+   <h1>II. Double-distributivité</h1>
+   <p>Dans la figure ci-contre :</p>
+   <ul class="b">
+    <li>\(ABCD\) est un rectangle.</li>
+    <li>\(E, F, H\) et \(I\) sont des points des côtés de \(ABCD\) tels que \(CEGF, EGID, IGHB\) et \(AFGH\) sont aussi des rectangles.</li>
+    <li>On note \(a = CE\), \(b = ED\), \(c = DI\) et \(d = IB\).</li>
+   </ul>
+  </div>
+  <div><svg width="330" height="250" viewBox="0 0 330 250" aria-label="Rectangle ABCD partagé en quatre rectangles">
+<text x="300" y="12" font-size="10" text-anchor="end" fill="#333">Created with GeoGebra®</text>
+<rect x="40" y="35" width="250" height="185" fill="#f6e4e2" stroke="#333" stroke-width="1.6"/>
+<line x1="160" y1="35" x2="160" y2="220" stroke="#333" stroke-width="1.4"/>
+<line x1="40" y1="150" x2="290" y2="150" stroke="#333" stroke-width="1.4"/>
+<g font-family="Source Sans 3,sans-serif" font-size="13">
+<text x="30" y="32">C</text><text x="156" y="30">E</text><text x="296" y="32">D</text>
+<text x="25" y="153">F</text><text x="164" y="146">G</text><text x="296" y="153">I</text>
+<text x="25" y="230">A</text><text x="156" y="236">H</text><text x="296" y="230">B</text></g>
+<g font-family="STIX Two Text,serif" font-style="italic" font-size="15">
+<text x="96" y="28">a</text><text x="222" y="28">b</text><text x="306" y="96">c</text><text x="306" y="190">d</text></g>
+</svg></div>
+ </div>
+ <div class="q" id="aq1"><span class="num">1.</span>Rappelle la formule de l’aire d’un rectangle.</div>
+ <div class="al"><span class="dl"><span class="hw rv" data-r="a1">Aire = longueur × largeur</span></span></div>
+ <div class="q" id="aq2a"><span class="num">2.</span>a. Exprime l’aire de \(ABCD\) en fonction de \(a, b, c\) et \(d\) sous la forme d’un produit.</div>
+ <div class="al"><span class="dl"><span class="hw rv" data-r="a2a">\(\mathcal{A}_{ABCD} = (a+b)(c+d)\)</span></span></div>
+ <p>On appelle cette forme la <b>forme factorisée</b>.</p>
+ <div class="q" id="aq2b" style="padding-left:34px">b. Exprime l’aire de \(ABCD\) en fonction de \(a, b, c\) et \(d\) sous la forme d’une somme.</div>
+ <div class="al"><span class="dl"><span class="hw rv" data-r="a2b">\(\mathcal{A}_{ABCD} = ac + bc + ad + bd\) (les 4 petits rectangles)</span></span></div>
+ <p>On appelle cette forme la <b>forme développée</b>.</p>
+ <div class="q" id="aq3"><span class="num">3.</span>Déduis de la question 2 une égalité importante.</div>
+ <div class="al"><span class="dl"><span class="hw rv" data-r="a3">\((a+b)(c+d) = ac + ad + bc + bd\)</span></span></div>
+ <p>Cette égalité illustre la propriété de <b>double-distributivité</b>.</p>
+</div>
+<div class="gray">
+ <h1 style="margin-top:22px">III. Identités remarquables</h1>
+ <div><span class="num">1.</span>Applique la propriété de double-distributivité pour développer les expressions suivantes, où \(a\) et \(b\) sont des nombres quelconques.</div>
+ <div class="g3c"><span>\((a+b)^2\)</span><span>\((a-b)^2\)</span><span>\((a+b)(a-b)\)</span></div>
+ <div class="g3"><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div></div>
+ <div style="margin-top:8px"><span class="num">2.</span>Utilise les résultats précédents pour effectuer astucieusement les calculs suivants.</div>
+ <div class="g3c"><span>\(5003^2\)</span><span>\((199)^2\)</span><span>\(105\times 95\)</span></div>
+ <div class="g3"><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div></div>
+</div></div>
+<div class="foot">Chapitre 5 : Calcul littéral</div><div class="pnum" style="left:0"><small>PAGE</small>56</div></section><section class="pg g" id="p60">
+<div class="tab">Cours</div>
+<div class="card">
+<h1>III. Double - distributivité</h1>
+<div class="box ex" id="prop"><span class="lab">Propriété</span>
+ <div class="twocol" style="align-items:center">
+  <div><div>\(a,\ b,\ c\) et \(d\) désignent des nombres. Alors :</div>
+   <div class="al">\((a+b)(c+d)=\)&nbsp;<span class="dl"><span class="hw rv" data-r="pr">\(ac + ad + bc + bd\)</span></span></div></div>
+  <div><svg width="300" height="170" viewBox="0 0 300 170" aria-label="Rectangle de côtés a+b et c+d">
+<g font-family="STIX Two Text,serif" font-style="italic" font-size="17"><text x="150" y="18">c</text><text x="250" y="18">d</text><text x="12" y="60">a</text><text x="12" y="125">b</text></g>
+<rect x="40" y="30" width="240" height="130" fill="#f6e4e2" stroke="#c0392b" stroke-width="1.8"/>
+<line x1="200" y1="30" x2="200" y2="160" stroke="#c0392b" stroke-width="1.8"/><line x1="40" y1="80" x2="280" y2="80" stroke="#c0392b" stroke-width="1.8"/>
+<g fill="none" stroke="#2a9a4a" stroke-width="1.8"><path d="M40 48h14v-18M186 30v14h14M200 48h14v-18M266 30v14h14M40 98h14v-18M40 142h14v18M266 160v-14h14"/></g>
+<text x="292" y="168" font-size="9" text-anchor="end" fill="#333">Created with GeoGebra®</text></svg></div>
+ </div>
+</div>
+<div class="ex" id="cex">
+ <span class="gtag">Exemples</span>
+ <div class="half">
+  <div><div class="q" id="cqL">\(L=(4x+5)(3+2x)\)</div>
+   <div class="al"><span class="dl"><span class="hw rv" data-r="L1">\(L=4x\times 3+4x\times 2x+5\times 3+5\times 2x\)</span></span></div>
+   <div class="al"><span class="dl"><span class="hw rv" data-r="L2">\(L=12x+8x^2+15+10x\)</span></span></div>
+   <div class="al"><span class="dl"><span class="hw rv" data-r="L3">\(L=8x^2+22x+15\)</span></span></div>
+   <div class="dlx"></div></div>
+  <div><div class="q" id="cqM">\(M=(2x-5)(-5x+3)\)</div>
+   <div class="al"><span class="dl"><span class="hw rv" data-r="M1">\(M=2x\times(-5x)+2x\times 3-5\times(-5x)-5\times 3\)</span></span></div>
+   <div class="al"><span class="dl"><span class="hw rv" data-r="M2">\(M=-10x^2+6x+25x-15\)</span></span></div>
+   <div class="al"><span class="dl"><span class="hw rv" data-r="M3">\(M=-10x^2+31x-15\)</span></span></div>
+   <div class="dlx"></div></div>
+ </div>
+ <span class="gtag">Remarque</span>
+ <div>On utilise la double-distributivité seulement pour développer, pas pour factoriser.</div>
+</div>
+<div class="gray">
+ <h1 style="margin-top:22px">IV. Identités remarquables</h1>
+ <div class="box"><span class="lab">Propriété</span>
+  <div>\(a\) et \(b\) désignent des nombres quelconques. Alors :</div>
+  <div class="al">\((a+b)^2=\)<span class="dl"></span></div><div class="al">\((a-b)^2=\)<span class="dl"></span></div><div class="al">\((a+b)(a-b)=\)<span class="dl"></span></div>
+ </div>
+ <span class="gtag">Exemples</span>
+ <div><span class="num g">1.</span>Développe les expressions suivantes :</div>
+ <div class="g3c"><span>\(N=(2x+3)^2\)</span><span>\(O=\left(\dfrac{3}{2}-5x\right)^2\)</span><span>\(P=(4-5x)(4+5x)\)</span></div>
+ <div class="g3"><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div></div>
+ <div style="margin-top:8px"><span class="num g">2.</span>Factorise les expressions suivantes :</div>
+ <div class="g3c"><span>\(Q=25x^2+30x+9\)</span><span>\(R=25x^2+30x+9\)</span><span>\(S=36x^2-49\)</span></div>
+ <div class="g3"><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div><div class="dlx"></div></div>
+</div></div>
+<div class="foot">Chapitre 5 : Calcul littéral</div><div class="pnum" style="left:0"><small>PAGE</small>60</div></section><section class="pg b rs" id="p63">
+<div class="tab">Exercices</div>
+<div class="card"><div class="x2"><div><div class="gray">
+<span class="tg">Exercice 12</span><span class="st">★★</span><div class="ins">Développe et réduis les expressions suivantes :</div>
+<div>\(G=5b(-2b-4)-b(3b-7)\)</div><div>\(H=-4b(3b-5)+7b(3b-5)\)</div><div>\(I=2(3c-5)-(4c+3)\times 6\)</div><div>\(J=5(-4c+2)-2(-3c-4)\)</div>
+<span class="tg">Exercice 13</span><span class="st">★★</span><div class="ins">Développe et réduis les expressions suivantes :</div>
+<div>\(K=-2(5c+3)-3\times(-4c+7)\)</div><div>\(L=(6c+2)\times 3+(2c+7)\times 4\)</div><div>\(M=\dfrac{3}{7}x-3x\left(\dfrac{2}{3}x-\dfrac{5}{6}\right)\)</div>
+<span class="tg">Exercice 14</span><span class="st">★</span><div class="ins">Complète pour factorise les expressions suivantes:</div>
+<div>\(A=4x-12\)</div><div>\(A=4\times\ldots-4\times\ldots\)</div><div>\(A=4\times(\ldots-\ldots)\)</div><div>\(B=6x^2+11x\)</div><div>\(B=x\times\ldots+x\times\ldots\)</div><div>\(B=x\times(\ldots+\ldots)\)</div><div>\(C=24x-40x^2\)</div><div>\(C=8x\times\ldots-8\times\ldots\)</div><div>\(C=8x\times(\ldots-\ldots)\)</div><div>\(D=x+12x^3\)</div><div>\(D=x\times(\ldots+\ldots)\)</div>
+<span class="tg">Exercice 15</span><span class="st">★★</span><div class="ins">Factorise les expressions suivantes :</div>
+<div class="two"><span>\(A=7xy-28y\)</span><span>\(B=6x^2+9x\)</span><span>\(C=-2xy^2-14x^2y\)</span><span>\(D=18x^2+12x^3\)</span></div>
+<span class="tg">Exercice 16</span><span class="st">★★</span><div class="ins">Factorise les expressions suivantes :</div>
+<div class="two"><span>\(A=7x+21x^3-35x^2\)</span><span>\(E=8xy-12y+36y^2\)</span><span>\(C=-2y^2-14x^2y^3\)</span><span>\(D=\dfrac{2}{3}x^2+\dfrac{8}{3}x^3\)</span></div>
+</div></div><div><div class="bar">Double – distributivité</div><div class="ex" id="ex17"><span class="tg">Exercice 17</span><span class="st">★</span><div class="ins">Développe et réduis les expressions suivantes :</div><div class="q" id="q17a">\(A=(3x+4)(5x+2)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="17a1">\(A=3x\times 5x+3x\times 2+4\times 5x+4\times 2\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="17a2">\(A=15x^2+6x+20x+8\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="17a3">\(A=15x^2+26x+8\)</span></span></div><div style="height:10px"></div><div class="q" id="q17b">\(B=(4x+5)(3+2x)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="17b1">\(B=4x\times 3+4x\times 2x+5\times 3+5\times 2x\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="17b2">\(B=12x+8x^2+15+10x\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="17b3">\(B=8x^2+22x+15\)</span></span></div></div><div class="ex" id="ex18"><span class="tg">Exercice 18</span><span class="st">★</span><div class="ins">Développe et réduis les expressions suivantes :</div><div class="q" id="q18c">\(C=(5+2x)(3x+7)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="18c1">\(C=15x+35+6x^2+14x\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="18c2">\(C=6x^2+29x+35\)</span></span></div><div class="q" id="q18d">\(D=(5x+3)(4+2x)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="18d1">\(D=20x+10x^2+12+6x\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="18d2">\(D=10x^2+26x+12\)</span></span></div><div class="q" id="q18e">\(E=5x+3(4+2x)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="18e1">\(E=5x+12+6x\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="18e2">\(E=11x+12\)</span></span></div><div class="q" id="q18f">\(F=(7x+2y)(3y+5x)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="18f1">\(F=21xy+35x^2+6y^2+10xy\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="18f2">\(F=35x^2+31xy+6y^2\)</span></span></div></div><div class="ex" id="ex19"><span class="tg">Exercice 19</span><span class="st">★</span><div class="ins">Développe et réduis les expressions suivantes :</div><div class="q" id="q19a">\(A=(-5x-3)(-4x-2)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="19a1">\(A=20x^2+10x+12x+6\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="19a2">\(A=20x^2+22x+6\)</span></span></div><div class="q" id="q19b">\(B=(2x-5)(-5x+3)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="19b1">\(B=-10x^2+6x+25x-15\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="19b2">\(B=-10x^2+31x-15\)</span></span></div><div class="q" id="q19c">\(C=(4-3x)(3-2x)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="19c1">\(C=12-8x-9x+6x^2\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="19c2">\(C=6x^2-17x+12\)</span></span></div><div class="q" id="q19d">\(D=(-4-3x)(3-2x)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="19d1">\(D=-12+8x-9x+6x^2\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="19d2">\(D=6x^2-x-12\)</span></span></div></div><div class="ex" id="ex20"><span class="tg">Exercice 20</span><span class="st">★★</span><div class="ins">Développe et réduis les expressions suivantes :</div><div class="q" id="q20a">\(A=(2x+3)(5x-2)+2x^2\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="20a1">\(A=10x^2-4x+15x-6+2x^2\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="20a2">\(A=12x^2+11x-6\)</span></span></div><div class="q" id="q20b">\(B=4x^2+5+(2x-4)(3x+6)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="20b1">\(B=4x^2+5+6x^2+12x-12x-24\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="20b2">\(B=10x^2-19\)</span></span></div><div class="q" id="q20c">\(C=6x^2-(3+4x)(-2x-5)+2\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="20c1">\(C=6x^2-(-6x-15-8x^2-20x)+2\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="20c2">\(C=6x^2+6x+15+8x^2+20x+2\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="20c3">\(C=14x^2+26x+17\)</span></span></div></div><div class="ex" id="ex21"><span class="tg">Exercice 21</span><span class="st">★★</span><div class="ins">Développe et réduis les expressions suivantes :</div><div class="q" id="q21d">\(D=-\dfrac{5}{6}x+3-\left(\dfrac{2}{5}x-\dfrac{7}{2}\right)\left(\dfrac{2}{3}x+4\right)\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="21d1">\(D=-\dfrac{5}{6}x+3-\left(\dfrac{4}{15}x^2+\dfrac{8}{5}x-\dfrac{7}{3}x-14\right)\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="21d2">\(D=-\dfrac{5}{6}x+3-\dfrac{4}{15}x^2+\dfrac{11}{15}x+14\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="21d3">\(D=-\dfrac{4}{15}x^2-\dfrac{1}{10}x+17\)</span></span></div><div class="q" id="q21e">\(E=(2x+3)(5x-2y)+2x^2-7xy\)</div><div class="al"><span class="dl"><span class="hw rv" data-r="21e1">\(E=10x^2-4xy+15x-6y+2x^2-7xy\)</span></span></div><div class="al"><span class="dl"><span class="hw rv" data-r="21e2">\(E=12x^2-11xy+15x-6y\)</span></span></div></div></div></div></div>
+<div class="foot" style="justify-content:flex-end;padding-right:80px">Chapitre 5 : Calcul littéral</div><div class="pnum" style="right:10px"><small>PAGE</small>63</div></section><section class="pg b ls" id="p66">
+<div class="tab">Exercices</div>
+<div class="card"><div class="x2"><div><div class="gray">
+<span class="tg">Exercice 36</span><span class="st">★★</span><div class="ins">Factorise séparément les numérateurs et les dénominateurs des fractions suivantes puis simplifie si possible :</div>
+<div class="two"><span>\(A=\dfrac{3x}{x^2+2x}\)</span><span>\(B=\dfrac{3x+3y}{x^2+2xy+y^2}\)</span><span>\(C=\dfrac{3x^2+2x}{5x}\)</span><span>\(D=\dfrac{4x-8}{9x^2-36x+36}\)</span></div>
+<span class="tg">Exercice 37</span><span class="st">★★</span><div class="ins">Montre que la somme de trois nombres entiers consécutifs est un multiple de 3.</div>
+<div style="height:60px"></div>
+<span class="tg">Exercice 38</span><span class="st">★</span><div class="ins">Pour le début des soldes, on a fait dans un magasin une remise de 30 % sur tous les articles.</div>
+<div><span class="num b">1.</span>a. Quel est le nouveau prix d’un article à 80 € ?</div><div style="padding-left:26px">b. Quel est le nouveau prix d’un article à 140 € ?</div>
+<div><span class="num b">2.</span>Soit \(a\) le prix d’un article. Quelle formule applique-t-on pour avoir le nouveau prix (après la baisse de 30 %) en fonction de \(a\) ?</div>
+<div><span class="num b">3.</span>a. De manière générale, si \(a\) est le prix d’un article et \(p\) est le pourcentage de baisse, quel sera le nouveau prix ?</div>
+<div style="padding-left:26px">b. Utilise la formule pour déterminer le nouveau prix d’un article de 140 € soldé à 38 %.</div>
+</div></div><div><div class="gray">
+<span class="tg">Exercice 39</span><span class="st">★★</span><div class="ins">Le solide ci-dessous est une pyramide tronquée de bases carrées telles que \(AB=4\text{ cm}\) et \(HE=2{,}5\text{ cm}\)</div>
+<div style="text-align:center"><svg width="300" height="170" viewBox="0 0 300 170" aria-label="Pyramide tronquée ABCDEFGH">
+<polygon points="40,120 210,140 270,100 110,85" fill="#e9b493" stroke="#a0522d" stroke-width="1.4"/>
+<polygon points="100,40 175,48 205,32 135,26" fill="#f3cdb5" stroke="#a0522d" stroke-width="1.4"/>
+<path d="M40 120 L100 40 M210 140 L175 48 M270 100 L205 32" stroke="#a0522d" stroke-width="1.6" fill="none"/>
+<path d="M110 85 L135 26" stroke="#a0522d" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+<path d="M150 38 L155 112" stroke="#333" stroke-width="1" stroke-dasharray="3 3"/>
+<g font-size="9" font-family="Source Sans 3,sans-serif"><text x="32" y="124">A</text><text x="210" y="152">B</text><text x="274" y="104">C</text><text x="112" y="80">D</text><text x="178" y="58">E</text><text x="208" y="30">F</text><text x="134" y="22">G</text><text x="90" y="38">H</text></g>
+<text x="295" y="166" font-size="9" text-anchor="end" fill="#333">Created with GeoGebra®</text></svg></div>
+<div class="ins">Le volume d’une pyramide tronquée est donné par la formule : \(V=\dfrac{h}{3}\left(B+b+\sqrt{Bb}\right)\)<br>\(B\) est l’aire de la grande base. \(b\) est l’aire de la petite base. \(h\) est la distance entre les deux bases.<br>Calcule le volume de la pyramide tronquée ci-dessus sachant que \(h=4\).</div>
+</div><div class="ex" id="ex40"><span class="tg">Exercice 40</span><span class="st">★</span>
+<div class="ins">On considère les expressions : \(A=(x+3)(x-4)\) et \(B=7x-x^2+2x^2-12-8x\)</div>
+<div class="q" id="q40a"><span class="num b">1.</span>Calcule chacune des expressions suivantes pour \(x=0\) puis pour \(x=1\) ?</div>
+<div class="al"><span class="dl"><span class="hw rv" data-r="40a1">\(x=0:\ A=3\times(-4)=-12\)</span></span></div>
+<div class="al"><span class="dl"><span class="hw rv" data-r="40a2">\(x=0:\ B=-12\)</span></span></div>
+<div class="al"><span class="dl"><span class="hw rv" data-r="40a3">\(x=1:\ A=4\times(-3)=-12\)</span></span></div>
+<div class="al"><span class="dl"><span class="hw rv" data-r="40a4">\(x=1:\ B=7-1+2-12-8=-12\)</span></span></div>
+<div class="q" id="q40b"><span class="num b">2.</span>Les expressions \(A\) et \(B\) sont-elles égales ? Justifie la réponse.</div>
+<div class="al"><span class="dl"><span class="hw rv" data-r="40b1">\(A=x^2-4x+3x-12=x^2-x-12\)</span></span></div>
+<div class="al"><span class="dl"><span class="hw rv" data-r="40b2">\(B=x^2-x-12\)</span></span></div>
+<div class="al"><span class="dl"><span class="hw rv" data-r="40b3">Même forme réduite : \(A=B\) pour tout \(x\).</span></span></div>
+</div><div class="gray"><span class="tg">Exercice 41</span><span class="st">★</span>
+<div class="ins">On considère les expressions \(A=(x-1)^{17}\) et \(B=x^{17}-1\).</div>
+<div><span class="num b">1.</span>Calcule chacune des expressions suivantes pour \(x=0\) puis pour \(x=1\).</div>
+<div><span class="num b">2.</span>Les expressions \(A\) et \(B\) sont-elles égales ? Justifie la réponse.</div></div></div></div></div>
+<div class="foot">Chapitre 5 : Calcul littéral</div><div class="pnum" style="left:0"><small>PAGE</small>66</div></section>
+</div></div>
+<div id="bar"><div id="prog"></div>
+<button id="bPrev" aria-label="Étape précédente">◀ Préc.</button>
+<button id="bNext" aria-label="Étape suivante">Suiv. ▶</button>
+<div id="lbl"></div><div id="cnt"></div>
+<button id="bAll" class="opt">Vue d'ensemble</button>
+<button id="bFs" class="opt">Plein écran</button></div>
+<script>
+{
+const steps=[{"focus": "all", "label": "Vue d’ensemble — Double-distributivité"}, {"focus": "p56", "label": "Activité p. 56 — II. Double-distributivité"}, {"focus": "act", "label": "Activité : la figure"}, {"focus": "act", "label": "1. Aire d’un rectangle", "reveal": "a1", "hl": "aq1"}, {"focus": "act", "label": "2. a. Forme factorisée", "reveal": "a2a", "hl": "aq2a"}, {"focus": "act", "label": "2. b. Forme développée", "reveal": "a2b", "hl": "aq2b"}, {"focus": "act", "label": "3. L’égalité de double-distributivité", "reveal": "a3", "hl": "aq3"}, {"focus": "p60", "label": "Cours p. 60 — III. Double-distributivité"}, {"focus": "prop", "label": "Propriété : double-distributivité", "reveal": "pr"}, {"focus": "cex", "label": "Exemples"}, {"focus": "cex", "label": "L : on distribue chaque terme", "reveal": "L1", "hl": "cqL"}, {"focus": "cex", "label": "L : on calcule", "reveal": "L2", "hl": "cqL"}, {"focus": "cex", "label": "L : on réduit", "reveal": "L3", "hl": "cqL"}, {"focus": "cex", "label": "M : attention aux signes", "reveal": "M1", "hl": "cqM"}, {"focus": "cex", "label": "M : on calcule", "reveal": "M2", "hl": "cqM"}, {"focus": "cex", "label": "M : on réduit", "reveal": "M3", "hl": "cqM"}, {"focus": "p63", "label": "Exercices p. 63 — Double-distributivité"}, {"focus": "ex17", "label": "Exercice 17"}, {"focus": "ex17", "label": "17 A — on distribue", "reveal": "17a1", "hl": "q17a"}, {"focus": "ex17", "label": "17 A — on calcule", "reveal": "17a2", "hl": "q17a"}, {"focus": "ex17", "label": "17 A — on réduit", "reveal": "17a3", "hl": "q17a"}, {"focus": "ex17", "label": "17 B — on distribue", "reveal": "17b1", "hl": "q17b"}, {"focus": "ex17", "label": "17 B — on calcule", "reveal": "17b2", "hl": "q17b"}, {"focus": "ex17", "label": "17 B — on réduit", "reveal": "17b3", "hl": "q17b"}, {"focus": "ex18", "label": "Exercice 18"}, {"focus": "ex18", "label": "18 C — on développe", "reveal": "18c1", "hl": "q18c"}, {"focus": "ex18", "label": "18 C — on réduit", "reveal": "18c2", "hl": "q18c"}, {"focus": "ex18", "label": "18 D — on développe", "reveal": "18d1", "hl": "q18d"}, {"focus": "ex18", "label": "18 D — on réduit", "reveal": "18d2", "hl": "q18d"}, {"focus": "ex18", "label": "18 E — simple distributivité : piège !", "reveal": "18e1", "hl": "q18e"}, {"focus": "ex18", "label": "18 E — on réduit", "reveal": "18e2", "hl": "q18e"}, {"focus": "ex18", "label": "18 F — on développe", "reveal": "18f1", "hl": "q18f"}, {"focus": "ex18", "label": "18 F — on réduit", "reveal": "18f2", "hl": "q18f"}, {"focus": "ex19", "label": "Exercice 19"}, {"focus": "ex19", "label": "19 A — on développe (signes !)", "reveal": "19a1", "hl": "q19a"}, {"focus": "ex19", "label": "19 A — on réduit", "reveal": "19a2", "hl": "q19a"}, {"focus": "ex19", "label": "19 B — on développe (signes !)", "reveal": "19b1", "hl": "q19b"}, {"focus": "ex19", "label": "19 B — on réduit", "reveal": "19b2", "hl": "q19b"}, {"focus": "ex19", "label": "19 C — on développe (signes !)", "reveal": "19c1", "hl": "q19c"}, {"focus": "ex19", "label": "19 C — on réduit", "reveal": "19c2", "hl": "q19c"}, {"focus": "ex19", "label": "19 D — on développe (signes !)", "reveal": "19d1", "hl": "q19d"}, {"focus": "ex19", "label": "19 D — on réduit", "reveal": "19d2", "hl": "q19d"}, {"focus": "ex20", "label": "Exercice 20"}, {"focus": "ex20", "label": "20 A — on développe", "reveal": "20a1", "hl": "q20a"}, {"focus": "ex20", "label": "20 A — on réduit", "reveal": "20a2", "hl": "q20a"}, {"focus": "ex20", "label": "20 B — on développe", "reveal": "20b1", "hl": "q20b"}, {"focus": "ex20", "label": "20 B — on réduit", "reveal": "20b2", "hl": "q20b"}, {"focus": "ex20", "label": "20 C — produit entre parenthèses", "reveal": "20c1", "hl": "q20c"}, {"focus": "ex20", "label": "20 C — le − change tous les signes", "reveal": "20c2", "hl": "q20c"}, {"focus": "ex20", "label": "20 C — on réduit", "reveal": "20c3", "hl": "q20c"}, {"focus": "ex21", "label": "Exercice 21"}, {"focus": "ex21", "label": "21 D — le produit", "reveal": "21d1", "hl": "q21d"}, {"focus": "ex21", "label": "21 D — on enlève la parenthèse", "reveal": "21d2", "hl": "q21d"}, {"focus": "ex21", "label": "21 D — on réduit (dénominateur 30)", "reveal": "21d3", "hl": "q21d"}, {"focus": "ex21", "label": "21 E — on développe", "reveal": "21e1", "hl": "q21e"}, {"focus": "ex21", "label": "21 E — on réduit", "reveal": "21e2", "hl": "q21e"}, {"focus": "p66", "label": "Exercices p. 66"}, {"focus": "ex40", "label": "Exercice 40"}, {"focus": "ex40", "label": "1. x = 0 : A", "reveal": "40a1", "hl": "q40a"}, {"focus": "ex40", "label": "1. x = 0 : B", "reveal": "40a2", "hl": "q40a"}, {"focus": "ex40", "label": "1. x = 1 : A", "reveal": "40a3", "hl": "q40a"}, {"focus": "ex40", "label": "1. x = 1 : B", "reveal": "40a4", "hl": "q40a"}, {"focus": "ex40", "label": "2. On développe A", "reveal": "40b1", "hl": "q40b"}, {"focus": "ex40", "label": "2. On réduit B", "reveal": "40b2", "hl": "q40b"}, {"focus": "ex40", "label": "2. Conclusion", "reveal": "40b3", "hl": "q40b"}, {"focus": "all", "label": "Correction terminée"}];
+const stage=document.getElementById('stage'), world=document.getElementById('world');
+const lbl=document.getElementById('lbl'), cnt=document.getElementById('cnt'), prog=document.getElementById('prog');
+const pages=Array.from(document.querySelectorAll('.pg'));
+pages.forEach((p,i)=>{p.style.left=(i*874)+'px';});
+const revealAt={};
+steps.forEach((s,i)=>{ if(s.reveal && !(s.reveal in revealAt)) revealAt[s.reveal]=i; });
+const rvEls=Array.from(document.querySelectorAll('[data-r]'));
+rvEls.forEach(el=>el.addEventListener('transitionend',e=>{ if(e.target===el && el.classList.contains('shown')) el.style.clipPath='none'; }));
+let cur=0, scale=1, overview=false, peek=null;
+function wr(el){ const w=world.getBoundingClientRect(), r=el.getBoundingClientRect(); return {x:(r.left-w.left)/scale,y:(r.top-w.top)/scale,w:r.width/scale,h:r.height/scale}; }
+function rectOf(id){
+  if(id==='all'){ let h=0,w=0; pages.forEach(p=>{const r=wr(p); h=Math.max(h,r.h); w=Math.max(w,r.x+r.w);}); return {x:-20,y:-20,w:w+40,h:h+40}; }
+  const r=wr(document.getElementById(id)); return {x:r.x-14,y:r.y-14,w:r.w+28,h:r.h+28};
+}
+function frame(id,instant){
+  const r=rectOf(id), st=stage.getBoundingClientRect(), m=20;
+  const s=Math.min((st.width-2*m)/r.w,(st.height-2*m)/r.h,4);
+  const tx=Math.round(st.width/2-(r.x+r.w/2)*s), ty=Math.round(st.height/2-(r.y+r.h/2)*s);
+  if(instant) world.classList.add('noanim');
+  world.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')'; scale=s;
+  if(instant){ void world.offsetWidth; world.classList.remove('noanim'); }
+}
+function isOverview(){ const f=steps[cur].focus; return overview || f==='all' || (document.getElementById(f)||{}).classList?.contains('pg'); }
+function render(instant){
+  const s=steps[cur];
+  rvEls.forEach(el=>{ const k=el.dataset.r, on=k in revealAt && revealAt[k]<=cur;
+    if(on){ if(!el.classList.contains('shown')){ el.style.clipPath=''; el.classList.add('shown'); } }
+    else { el.style.clipPath=''; el.classList.remove('shown'); } });
+  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
+  document.querySelectorAll('.q.hl').forEach(e=>e.classList.remove('hl'));
+  let target=s.focus;
+  const f=document.getElementById(s.focus);
+  if(f){ const ex=f.closest('.ex'); if(ex){ ex.classList.add('focus'); target=ex.id; } }
+  if(s.hl) document.getElementById(s.hl).classList.add('hl');
+  document.body.classList.toggle('ov', isOverview() && !peek);
+  if(peek){ const t=document.getElementById(peek).querySelector('.tg'); lbl.textContent='Zoom : '+(t?t.textContent:'exercice')+' — étape inchangée'; }
+  else lbl.textContent=overview?"Vue d'ensemble":s.label;
+  cnt.textContent=(cur+1)+' / '+steps.length;
+  prog.style.width=(100*cur/(steps.length-1))+'%';
+  frame(peek?peek:(overview?'all':target),instant);
+  try{ history.replaceState(null,'','#e'+(cur+1)); }catch(e){}
+}
+function fitAll(){ document.querySelectorAll('.dl>.hw').forEach(h=>{ let fs=22; h.style.fontSize=''; const max=h.parentElement.clientWidth-8; while(h.scrollWidth>max && fs>12){ fs--; h.style.fontSize=fs+'px'; } }); }
+window.__rf=()=>{ fitAll(); render(true); };
+function go(n){ overview=false; peek=null; cur=Math.max(0,Math.min(steps.length-1,n)); render(false); }
+function readHash(){ const m=/^#e(\d+)$/.exec(location.hash); if(m) cur=Math.max(0,Math.min(steps.length-1,+m[1]-1)); }
+function fs(){ try{ const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+function toggleOv(){ if(peek){ peek=null; } else overview=!overview; render(false); }
+document.getElementById('bPrev').addEventListener('click',e=>{e.stopPropagation();go(cur-1);});
+document.getElementById('bNext').addEventListener('click',e=>{e.stopPropagation();go(cur+1);});
+document.getElementById('bAll').addEventListener('click',e=>{e.stopPropagation();toggleOv();});
+document.getElementById('bFs').addEventListener('click',e=>{e.stopPropagation();fs();});
+stage.addEventListener('click',e=>{
+  if(peek){ peek=null; render(false); return; }
+  if(isOverview()){ const ex=e.target.closest('.ex'); if(ex){ peek=ex.id; render(false); return; } }
+  go(e.shiftKey?cur-1:cur+1);
+});
+document.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='Enter'||k==='PageDown'){e.preventDefault();go(cur+1);}
+  else if(k==='ArrowLeft'||k==='Backspace'||k==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(k==='Home'){e.preventDefault();go(0);}
+  else if(k==='End'){e.preventDefault();go(steps.length-1);}
+  else if(k==='Escape'){ if(peek){peek=null;render(false);} }
+  else if(k==='o'||k==='O'){toggleOv();}
+  else if(k==='f'||k==='F'){fs();}
+});
+window.addEventListener('hashchange',()=>{ const o=cur; readHash(); if(cur!==o) render(false); });
+readHash(); render(true);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ fitAll(); render(true); });
+const ro=new ResizeObserver(()=>render(true)); ro.observe(stage);
+}
+</script>
+</body>
+</html>

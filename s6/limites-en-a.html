@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Limites en a S6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#20252d;color:#e8eaed;font-family:system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+#stage{flex:1;position:relative;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.noanim{transition:none}
+.page{position:absolute;top:0;width:794px;min-height:1200px;background:#fff;color:#111;box-shadow:0 10px 40px rgba(0,0,0,.55);
+  padding:42px 52px 70px;font-family:"STIX Two Text",serif;font-size:15px;line-height:1.35}
+#recto{left:0}#verso{left:874px}
+.hdr{display:flex;justify-content:space-between;font-size:12.5px}
+.ttl{text-align:center;margin:12px 0 10px}.ttl b{font-size:21px;display:block}.ttl i{font-size:13px}
+.foot{position:absolute;left:52px;right:52px;bottom:26px;border-top:1px solid #111;padding-top:4px;display:flex;justify-content:space-between;font-style:italic;font-size:12px}
+.meth{position:relative;border:1px solid #3c6e5a;background:#e8f0ec;border-radius:8px;padding:16px 14px 8px;margin:10px 0 6px;outline:3px solid transparent;outline-offset:3px;transition:outline-color .3s}
+.meth .tag{position:absolute;top:-11px;left:16px;background:#e8f0ec;border:1px solid #3c6e5a;border-radius:4px;padding:0 8px;font-weight:700;font-size:14px}
+.meth ul{margin:4px 0 0;padding-left:18px}.meth li{margin:2px 0}
+h3{font-size:16px;margin:14px 0 6px}
+.cas,.ex{border-radius:6px;outline:3px solid transparent;outline-offset:3px;transition:outline-color .3s}
+.focus{outline-color:#2f7de1!important}
+.exb{padding-left:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='10'%3E%3Cpath d='M4 0 Q8 2.5 4 5 Q0 7.5 4 10' stroke='%23111' fill='none' stroke-width='1.3'/%3E%3C/svg%3E") left top repeat-y}
+.row{display:flex;justify-content:space-between;gap:18px}
+.row>.ex{width:48.5%;min-width:0}
+.ex{padding:4px 6px}
+.q{display:inline-block;padding:2px 4px;border-radius:4px;transition:background .3s}
+.q.hl{background:#fde68a}
+.note{font-style:italic;font-size:13px}
+.zone{margin-top:2px}
+.ln{height:44px;border-bottom:1.4px dotted #9aa0a6;position:relative;white-space:nowrap}
+.rv{position:absolute;left:0;bottom:3px;font-family:Kalam,cursive;font-weight:700;color:#c8102e;font-size:18px;line-height:38px;
+  padding-right:.15em;clip-path:inset(-14px 100% -14px 0);transition:clip-path .7s ease-out}
+.rv.shown{clip-path:inset(-14px -.4em -14px -.3em)}
+.rv mjx-container{color:#c8102e}
+#bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#161a20;border-top:1px solid #2c323b}
+#lab{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cnt{font-variant-numeric:tabular-nums;color:#9aa4b2;font-size:14px}
+#prog{width:160px;height:5px;background:#2c323b;border-radius:3px;overflow:hidden}
+#prog i{display:block;height:100%;background:#2f7de1;width:0;transition:width .3s}
+button{background:#2a313b;color:#e8eaed;border:1px solid #3a424e;border-radius:6px;padding:7px 12px;font-size:14px;cursor:pointer}
+button:hover{background:#343c48}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'global'},startup:{pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__mjDone&&window.__mjDone();});}}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<div id="app">
+<div id="stage"><div id="world">
+<section class="page" id="recto">
+  <div class="hdr"><span>S6MA5 - Mathématiques</span><span>Ecole européenne Bruxelles I</span></div>
+  <div class="ttl"><b>Limites en un réel $a$ : les configurations à connaître</b><i>Fiche complémentaire au chapitre 4</i></div>
+  <div class="meth" id="meth"><span class="tag">Méthode</span>
+    Pour calculer $\lim\limits_{x\to a} f(x)$, on commence toujours par <b>remplacer $x$ par $a$</b> :
+    <ul>
+      <li>on obtient un <b>nombre</b> $\ell$ : c'est la limite ;</li>
+      <li>on obtient « $\dfrac{k}{0}$ » avec $k\neq 0$ : la limite est infinie, on étudie le <b>signe du dénominateur</b> à gauche et à droite de $a$ $\Rightarrow$ asymptote verticale $x=a$ ;</li>
+      <li>on obtient « $\dfrac{0}{0}$ » : forme indéterminée, on <b>factorise par $(x-a)$</b> puis on simplifie, ou on utilise la <b>quantité conjuguée</b> s'il y a une racine.</li>
+    </ul>
+  </div>
+  <div class="cas" id="c1"><h3>Cas 1 : on remplace, on obtient un nombre</h3><div class="exb"><div class="row"><div class="ex" id="c1a"><span class="q" id="q1a"><b>a)</b> $\displaystyle\lim_{x\to 2}\frac{x^2-3x+5}{x+1}$</span><div class="zone"><div class="ln"><span class="rv" id="r1a1">On remplace : \(\dfrac{4-6+5}{2+1}=\dfrac33=1\)</span></div><div class="ln"><span class="rv" id="r1a2">Donc \(\displaystyle\lim_{x\to2}\frac{x^2-3x+5}{x+1}=1\).</span></div></div></div><div class="ex" id="c1b"><span class="q" id="q1b"><b>b)</b> $\displaystyle\lim_{x\to -1}\sqrt{2x^2+7}$</span><div class="zone"><div class="ln"><span class="rv" id="r1b1">\(\lim_{x\to-1}(2x^2+7)=2+7=9\)</span></div><div class="ln"><span class="rv" id="r1b2">et \(\sqrt9=3\), donc la limite vaut \(3\) par composée.</span></div></div></div></div></div></div><div class="cas" id="c2"><h3>Cas 2 : « $\frac{k}{0}$ » – limite infinie, on étudie le signe du dénominateur</h3><div class="exb"><div class="row"><div class="ex" id="c2a"><span class="q" id="q2a"><b>a)</b> $\displaystyle\lim_{x\to 3^-}\frac{2x+1}{x-3}$ &nbsp;et&nbsp; $\displaystyle\lim_{x\to 3^+}\frac{2x+1}{x-3}$</span><div class="zone"><div class="ln"><span class="rv" id="r2a1">\(\lim_{x\to3}(2x+1)=7\) et \(\lim_{x\to3}(x-3)=0\)</span></div><div class="ln"><span class="rv" id="r2a2">Forme « \(\dfrac70\) » : on étudie le signe de \(x-3\).</span></div><div class="ln"><span class="rv" id="r2a3">Si \(x\to3^-\), alors \(x-3\to0^-\)</span></div><div class="ln"><span class="rv" id="r2a4">donc \(\displaystyle\lim_{x\to3^-}\frac{2x+1}{x-3}=-\infty\).</span></div><div class="ln"><span class="rv" id="r2a5">Si \(x\to3^+\), alors \(x-3\to0^+\)</span></div><div class="ln"><span class="rv" id="r2a6">donc \(\displaystyle\lim_{x\to3^+}\frac{2x+1}{x-3}=+\infty\).</span></div><div class="ln"><span class="rv" id="r2a7">Asymptote verticale : \(x=3\).</span></div></div></div><div class="ex" id="c2b"><span class="q" id="q2b"><b>b)</b> $\displaystyle\lim_{x\to 2^-}\frac{x-5}{2-x}$ &nbsp;et&nbsp; $\displaystyle\lim_{x\to 2^+}\frac{x-5}{2-x}$</span><div class="zone"><div class="ln"><span class="rv" id="r2b1">\(\lim_{x\to2}(x-5)=-3\) et \(\lim_{x\to2}(2-x)=0\)</span></div><div class="ln"><span class="rv" id="r2b2">Forme « \(\dfrac{-3}{0}\) » : numérateur négatif !</span></div><div class="ln"><span class="rv" id="r2b3">Si \(x\to2^-\), alors \(2-x\to0^+\)</span></div><div class="ln"><span class="rv" id="r2b4">donc \(\displaystyle\lim_{x\to2^-}\frac{x-5}{2-x}=-\infty\).</span></div><div class="ln"><span class="rv" id="r2b5">Si \(x\to2^+\), alors \(2-x\to0^-\)</span></div><div class="ln"><span class="rv" id="r2b6">donc \(\displaystyle\lim_{x\to2^+}\frac{x-5}{2-x}=+\infty\).</span></div><div class="ln"><span class="rv" id="r2b7">Asymptote verticale : \(x=2\).</span></div></div></div></div><div class="ex" id="c2c" style="margin-top:6px"><span class="q" id="q2c"><b>c)</b> $\displaystyle\lim_{x\to -1}\frac{1-2x}{(x+1)^2}$</span> <span class="note" style="float:right;margin-top:8px">Le dénominateur est un carré : que remarque-t-on ?</span><div class="zone"><div class="ln"><span class="rv" id="r2c1">\(\lim_{x\to-1}(1-2x)=3\) et \(\lim_{x\to-1}(x+1)^2=0\) : forme « \(\dfrac30\) ».</span></div><div class="ln"><span class="rv" id="r2c2">Un carré est toujours positif : si \(x\to-1^-\) ou si \(x\to-1^+\), alors \((x+1)^2\to0^+\).</span></div><div class="ln"><span class="rv" id="r2c3">Donc \(\displaystyle\lim_{x\to-1}\frac{1-2x}{(x+1)^2}=+\infty\), à gauche comme à droite.</span></div><div class="ln"><span class="rv" id="r2c4">Asymptote verticale : \(x=-1\).</span></div></div></div></div></div>
+  <div class="foot"><span>S6MA5 - Chap 4 - Limites de fonctions</span><span>Fiche complémentaire 1/2</span><span>novembre 2026</span></div>
+</section>
+<section class="page" id="verso">
+  <div class="cas" id="c3"><h3>Cas 3 : « $\frac{0}{0}$ » – on factorise par $(x-a)$ et on simplifie</h3><div class="exb"><div class="row"><div class="ex" id="c3a"><span class="q" id="q3a"><b>a)</b> $\displaystyle\lim_{x\to 3}\frac{x^2-9}{x-3}$</span><div class="zone"><div class="ln"><span class="rv" id="r3a1">On remplace : forme « \(\dfrac00\) », indéterminée.</span></div><div class="ln"><span class="rv" id="r3a2">\(x^2-9=(x-3)(x+3)\)</span></div><div class="ln"><span class="rv" id="r3a3">Pour \(x\neq3\) : \(\dfrac{(x-3)(x+3)}{x-3}=x+3\)</span></div><div class="ln"><span class="rv" id="r3a4">donc \(\displaystyle\lim_{x\to3}\frac{x^2-9}{x-3}=6\).</span></div></div></div><div class="ex" id="c3b"><span class="q" id="q3b"><b>b)</b> $\displaystyle\lim_{x\to 1}\frac{x^2+2x-3}{x^2-1}$</span><div class="zone"><div class="ln"><span class="rv" id="r3b1">On remplace : forme « \(\dfrac00\) », indéterminée.</span></div><div class="ln"><span class="rv" id="r3b2">\(x^2+2x-3=(x-1)(x+3)\)</span></div><div class="ln"><span class="rv" id="r3b3">\(x^2-1=(x-1)(x+1)\)</span></div><div class="ln"><span class="rv" id="r3b4">Pour \(x\neq1\), on simplifie : \(\dfrac{x+3}{x+1}\)</span></div><div class="ln"><span class="rv" id="r3b5">donc la limite vaut \(\dfrac42=2\).</span></div></div></div></div></div></div><div class="cas" id="c4"><h3>Cas 4 : « $\frac{0}{0}$ » avec une racine – quantité conjuguée</h3><div class="exb"><div class="row"><div class="ex" id="c4a"><span class="q" id="q4a"><b>a)</b> $\displaystyle\lim_{x\to 4}\frac{\sqrt{x}-2}{x-4}$</span><div class="zone"><div class="ln"><span class="rv" id="r4a1">« \(\dfrac00\) » : on multiplie par \(\sqrt x+2\).</span></div><div class="ln"><span class="rv" id="r4a2">\((\sqrt x-2)(\sqrt x+2)=x-4\)</span></div><div class="ln"><span class="rv" id="r4a3">Pour \(x\neq4\) : \(\dfrac{x-4}{(x-4)(\sqrt x+2)}=\dfrac{1}{\sqrt x+2}\)</span></div><div class="ln"><span class="rv" id="r4a4">donc la limite vaut \(\dfrac{1}{2+2}=\dfrac14\).</span></div></div></div><div class="ex" id="c4b"><span class="q" id="q4b"><b>b)</b> $\displaystyle\lim_{x\to 0}\frac{\sqrt{x+1}-1}{x}$</span><div class="zone"><div class="ln"><span class="rv" id="r4b1">« \(\dfrac00\) » : on multiplie par \(\sqrt{x+1}+1\).</span></div><div class="ln"><span class="rv" id="r4b2">\((\sqrt{x+1}-1)(\sqrt{x+1}+1)=x\)</span></div><div class="ln"><span class="rv" id="r4b3">Pour \(x\neq0\) : \(\dfrac{x}{x(\sqrt{x+1}+1)}=\dfrac{1}{\sqrt{x+1}+1}\)</span></div><div class="ln"><span class="rv" id="r4b4">donc la limite vaut \(\dfrac{1}{1+1}=\dfrac12\).</span></div></div></div></div></div></div><div class="cas" id="c5"><h3>Cas 5 : « $\infty-\infty$ » en $a$, et fonctions composées</h3><div class="exb"><div class="row"><div class="ex" id="c5a"><span class="q" id="q5a"><b>a)</b> $\displaystyle\lim_{x\to 0}\left(\frac1x-\frac1{x^2}\right)$ &nbsp;<span class="note">(même dénominateur)</span></span><div class="zone"><div class="ln"><span class="rv" id="r5a1">Si \(x\to0^+\) : forme « \(+\infty-\infty\) ».</span></div><div class="ln"><span class="rv" id="r5a2">\(\dfrac1x-\dfrac1{x^2}=\dfrac{x}{x^2}-\dfrac{1}{x^2}=\dfrac{x-1}{x^2}\)</span></div><div class="ln"><span class="rv" id="r5a3">\(\lim_{x\to0}(x-1)=-1\) et \(x^2\to0^+\)</span></div><div class="ln"><span class="rv" id="r5a4">donc la limite vaut \(-\infty\) (des deux côtés).</span></div></div></div><div class="ex" id="c5b"><span class="q" id="q5b"><b>b)</b> $\displaystyle\lim_{x\to 2^+}\frac{1}{\sqrt{x^2-4}}$</span><div class="zone"><div class="ln"><span class="rv" id="r5b1">Si \(x\to2^+\), alors \(x^2-4\to0^+\)</span></div><div class="ln"><span class="rv" id="r5b2">donc \(\sqrt{x^2-4}\to0^+\) par composée,</span></div><div class="ln"><span class="rv" id="r5b3">donc \(\displaystyle\lim_{x\to2^+}\frac{1}{\sqrt{x^2-4}}=+\infty\) par quotient.</span></div></div></div></div></div></div>
+  <div class="foot"><span>S6MA5 - Chap 4 - Limites de fonctions</span><span>Fiche complémentaire 2/2</span><span>novembre 2026</span></div>
+</section>
+</div></div>
+<div id="bar">
+  <span id="lab">…</span><span id="cnt"></span><span id="prog"><i></i></span>
+  <button id="bPrev">◀ Préc.</button><button id="bNext">Suiv. ▶</button>
+  <button id="bAll">Vue d'ensemble</button><button id="bFs">Plein écran</button>
+</div>
+</div>
+<script>
+{
+const stage=document.getElementById('stage'),world=document.getElementById('world');
+const steps=[{"focus": "all", "label": "Vue d'ensemble"}, {"focus": "recto", "label": "Recto"}, {"focus": "meth", "box": "meth", "label": "Méthode : on remplace x par a"}, {"focus": "c1", "box": "c1", "label": "Cas 1 : on remplace, on obtient un nombre"}, {"focus": "c1a", "box": "c1a", "hl": "q1a", "label": "Cas 1 – a)"}, {"focus": "c1a", "box": "c1a", "hl": "q1a", "reveal": "r1a1", "label": "Cas 1 – a)"}, {"focus": "c1a", "box": "c1a", "hl": "q1a", "reveal": "r1a2", "label": "Cas 1 – a)"}, {"focus": "c1b", "box": "c1b", "hl": "q1b", "label": "Cas 1 – b)"}, {"focus": "c1b", "box": "c1b", "hl": "q1b", "reveal": "r1b1", "label": "Cas 1 – b)"}, {"focus": "c1b", "box": "c1b", "hl": "q1b", "reveal": "r1b2", "label": "Cas 1 – b)"}, {"focus": "c2", "box": "c2", "label": "Cas 2 : « k/0 » – limite infinie, on étudie le signe du dénominateur"}, {"focus": "c2a", "box": "c2a", "hl": "q2a", "label": "Cas 2 – a)"}, {"focus": "c2a", "box": "c2a", "hl": "q2a", "reveal": "r2a1", "label": "Cas 2 – a)"}, {"focus": "c2a", "box": "c2a", "hl": "q2a", "reveal": "r2a2", "label": "Cas 2 – a)"}, {"focus": "c2a", "box": "c2a", "hl": "q2a", "reveal": "r2a3", "label": "Cas 2 – a)"}, {"focus": "c2a", "box": "c2a", "hl": "q2a", "reveal": "r2a4", "label": "Cas 2 – a)"}, {"focus": "c2a", "box": "c2a", "hl": "q2a", "reveal": "r2a5", "label": "Cas 2 – a)"}, {"focus": "c2a", "box": "c2a", "hl": "q2a", "reveal": "r2a6", "label": "Cas 2 – a)"}, {"focus": "c2a", "box": "c2a", "hl": "q2a", "reveal": "r2a7", "label": "Cas 2 – a)"}, {"focus": "c2b", "box": "c2b", "hl": "q2b", "label": "Cas 2 – b)"}, {"focus": "c2b", "box": "c2b", "hl": "q2b", "reveal": "r2b1", "label": "Cas 2 – b)"}, {"focus": "c2b", "box": "c2b", "hl": "q2b", "reveal": "r2b2", "label": "Cas 2 – b)"}, {"focus": "c2b", "box": "c2b", "hl": "q2b", "reveal": "r2b3", "label": "Cas 2 – b)"}, {"focus": "c2b", "box": "c2b", "hl": "q2b", "reveal": "r2b4", "label": "Cas 2 – b)"}, {"focus": "c2b", "box": "c2b", "hl": "q2b", "reveal": "r2b5", "label": "Cas 2 – b)"}, {"focus": "c2b", "box": "c2b", "hl": "q2b", "reveal": "r2b6", "label": "Cas 2 – b)"}, {"focus": "c2b", "box": "c2b", "hl": "q2b", "reveal": "r2b7", "label": "Cas 2 – b)"}, {"focus": "c2c", "box": "c2c", "hl": "q2c", "label": "Cas 2 – c)"}, {"focus": "c2c", "box": "c2c", "hl": "q2c", "reveal": "r2c1", "label": "Cas 2 – c)"}, {"focus": "c2c", "box": "c2c", "hl": "q2c", "reveal": "r2c2", "label": "Cas 2 – c)"}, {"focus": "c2c", "box": "c2c", "hl": "q2c", "reveal": "r2c3", "label": "Cas 2 – c)"}, {"focus": "c2c", "box": "c2c", "hl": "q2c", "reveal": "r2c4", "label": "Cas 2 – c)"}, {"focus": "verso", "label": "Verso"}, {"focus": "c3", "box": "c3", "label": "Cas 3 : « 0/0 » – on factorise par (x-a) et on simplifie"}, {"focus": "c3a", "box": "c3a", "hl": "q3a", "label": "Cas 3 – a)"}, {"focus": "c3a", "box": "c3a", "hl": "q3a", "reveal": "r3a1", "label": "Cas 3 – a)"}, {"focus": "c3a", "box": "c3a", "hl": "q3a", "reveal": "r3a2", "label": "Cas 3 – a)"}, {"focus": "c3a", "box": "c3a", "hl": "q3a", "reveal": "r3a3", "label": "Cas 3 – a)"}, {"focus": "c3a", "box": "c3a", "hl": "q3a", "reveal": "r3a4", "label": "Cas 3 – a)"}, {"focus": "c3b", "box": "c3b", "hl": "q3b", "label": "Cas 3 – b)"}, {"focus": "c3b", "box": "c3b", "hl": "q3b", "reveal": "r3b1", "label": "Cas 3 – b)"}, {"focus": "c3b", "box": "c3b", "hl": "q3b", "reveal": "r3b2", "label": "Cas 3 – b)"}, {"focus": "c3b", "box": "c3b", "hl": "q3b", "reveal": "r3b3", "label": "Cas 3 – b)"}, {"focus": "c3b", "box": "c3b", "hl": "q3b", "reveal": "r3b4", "label": "Cas 3 – b)"}, {"focus": "c3b", "box": "c3b", "hl": "q3b", "reveal": "r3b5", "label": "Cas 3 – b)"}, {"focus": "c4", "box": "c4", "label": "Cas 4 : « 0/0 » avec une racine – quantité conjuguée"}, {"focus": "c4a", "box": "c4a", "hl": "q4a", "label": "Cas 4 – a)"}, {"focus": "c4a", "box": "c4a", "hl": "q4a", "reveal": "r4a1", "label": "Cas 4 – a)"}, {"focus": "c4a", "box": "c4a", "hl": "q4a", "reveal": "r4a2", "label": "Cas 4 – a)"}, {"focus": "c4a", "box": "c4a", "hl": "q4a", "reveal": "r4a3", "label": "Cas 4 – a)"}, {"focus": "c4a", "box": "c4a", "hl": "q4a", "reveal": "r4a4", "label": "Cas 4 – a)"}, {"focus": "c4b", "box": "c4b", "hl": "q4b", "label": "Cas 4 – b)"}, {"focus": "c4b", "box": "c4b", "hl": "q4b", "reveal": "r4b1", "label": "Cas 4 – b)"}, {"focus": "c4b", "box": "c4b", "hl": "q4b", "reveal": "r4b2", "label": "Cas 4 – b)"}, {"focus": "c4b", "box": "c4b", "hl": "q4b", "reveal": "r4b3", "label": "Cas 4 – b)"}, {"focus": "c4b", "box": "c4b", "hl": "q4b", "reveal": "r4b4", "label": "Cas 4 – b)"}, {"focus": "c5", "box": "c5", "label": "Cas 5 : « ∞-∞ » en a, et fonctions composées"}, {"focus": "c5a", "box": "c5a", "hl": "q5a", "label": "Cas 5 – a)"}, {"focus": "c5a", "box": "c5a", "hl": "q5a", "reveal": "r5a1", "label": "Cas 5 – a)"}, {"focus": "c5a", "box": "c5a", "hl": "q5a", "reveal": "r5a2", "label": "Cas 5 – a)"}, {"focus": "c5a", "box": "c5a", "hl": "q5a", "reveal": "r5a3", "label": "Cas 5 – a)"}, {"focus": "c5a", "box": "c5a", "hl": "q5a", "reveal": "r5a4", "label": "Cas 5 – a)"}, {"focus": "c5b", "box": "c5b", "hl": "q5b", "label": "Cas 5 – b)"}, {"focus": "c5b", "box": "c5b", "hl": "q5b", "reveal": "r5b1", "label": "Cas 5 – b)"}, {"focus": "c5b", "box": "c5b", "hl": "q5b", "reveal": "r5b2", "label": "Cas 5 – b)"}, {"focus": "c5b", "box": "c5b", "hl": "q5b", "reveal": "r5b3", "label": "Cas 5 – b)"}, {"focus": "all", "label": "Correction terminée"}];
+const revealAt={};steps.forEach((s,i)=>{if(s.reveal)revealAt[s.reveal]=i;});
+const N=steps.length;let cur=0,overview=false;
+function box(el){let x=0,y=0,e=el;while(e&&e!==world){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}return {x:x,y:y,w:el.offsetWidth,h:el.offsetHeight};}
+function pad(r,p){return {x:r.x-p,y:r.y-p,w:r.w+2*p,h:r.h+2*p};}
+function rectOf(id){
+  if(id==='all'){const a=box(document.getElementById('recto')),b=box(document.getElementById('verso'));return pad({x:0,y:0,w:b.x+b.w,h:Math.max(a.h,b.h)},30);}
+  return pad(box(document.getElementById(id)),id==='recto'||id==='verso'?24:14);
+}
+function frame(id){
+  const r=rectOf(id),st=stage.getBoundingClientRect(),m=20;
+  const sc=Math.min((st.width-2*m)/r.w,(st.height-2*m)/r.h,4);
+  const tx=st.width/2-(r.x+r.w/2)*sc,ty=st.height/2-(r.y+r.h/2)*sc;
+  world.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
+}
+function fit(){document.querySelectorAll('.rv').forEach(r=>{r.style.fontSize='';const w=r.parentNode.clientWidth;let f=18;while(r.scrollWidth>w&&f>12){f-=1;r.style.fontSize=f+'px';}});}
+function render(anim){
+  const s=steps[cur];
+  if(!anim)world.classList.add('noanim');
+  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  if(s.box)document.getElementById(s.box).classList.add('focus');
+  if(s.hl)document.getElementById(s.hl).classList.add('hl');
+  for(const id in revealAt)document.getElementById(id).classList.toggle('shown',revealAt[id]<=cur);
+  frame(s.focus);
+  if(!anim){void world.offsetWidth;world.classList.remove('noanim');}
+  document.getElementById('lab').textContent=s.label;
+  document.getElementById('cnt').textContent=(cur+1)+' / '+N;
+  document.querySelector('#prog i').style.width=(100*cur/(N-1))+'%';
+  try{history.replaceState(null,'','#e'+(cur+1));}catch(e){}
+}
+function go(n){overview=false;n=Math.max(0,Math.min(N-1,n));if(n===cur){render(true);return;}cur=n;render(true);}
+function toggleAll(){if(overview){overview=false;render(true);}else{overview=true;frame('all');document.getElementById('lab').textContent='Vue d’ensemble';}}
+function fs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
+function readHash(){const m=/^#e(\d+)$/.exec(location.hash);return m?Math.max(0,Math.min(N-1,parseInt(m[1],10)-1)):0;}
+document.addEventListener('keydown',e=>{const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='Enter'||k==='PageDown'){e.preventDefault();go(cur+1);}
+  else if(k==='ArrowLeft'||k==='Backspace'||k==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(k==='Home'){go(0);}else if(k==='End'){go(N-1);}
+  else if(k==='o'||k==='O'){toggleAll();}else if(k==='f'||k==='F'){fs();}});
+stage.addEventListener('click',e=>{if(e.shiftKey)go(cur-1);else go(cur+1);});
+document.getElementById('bPrev').onclick=()=>go(cur-1);
+document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bAll').onclick=toggleAll;
+document.getElementById('bFs').onclick=fs;
+window.addEventListener('hashchange',()=>{const n=readHash();if(n!==cur){cur=n;render(true);}});
+let started=false,ready=0;
+function start(){fit();cur=readHash();render(false);if(started)return;started=true;
+  try{new ResizeObserver(()=>frame(overview?'all':steps[cur].focus)).observe(stage);}catch(e){}}
+function one(){if(++ready>=2)start();}
+window.__mjDone=one;
+(document.fonts?document.fonts.ready:Promise.resolve()).then(one);
+setTimeout(()=>{if(!started)start();},4000);
+cur=readHash();render(false);
+}
+</script>
+</body>
+</html>

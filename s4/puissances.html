@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Puissances S4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#20252d;color:#e8eaee;font-family:"Source Sans 3",system-ui,sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0 0 64px 0;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1);padding:60px}
+#all{position:relative}
+.page{width:794px;min-height:1123px;background:#fff;color:#111;box-shadow:0 10px 40px rgba(0,0,0,.5);padding:26px 30px 40px;font-family:"STIX Two Text",serif;font-size:14.5px;line-height:1.35;position:relative}
+.hd{display:inline-block;background:#f2dcc0;color:#c8642a;font-family:"Source Sans 3",sans-serif;font-weight:700;font-size:28px;padding:2px 14px;margin-bottom:8px}
+.two{display:flex;gap:0}
+.half{flex:1;min-width:0;padding:0 12px}
+.half.L{flex:1.12;border-right:2px solid #e7a46a;padding-left:0}
+.half.R{padding-right:0}
+.ex{padding:6px 6px 8px;margin-bottom:10px;border-radius:6px;outline:3px solid transparent;outline-offset:2px;transition:outline-color .3s}
+.ex.focus{outline-color:#2f7de1}
+.ex h3{margin:0 0 4px;background:#f6ead8;font-weight:400;font-size:16px;padding:2px 6px}
+.ex h3 b{color:#b5562a;font-weight:600}
+.cons{margin:0 0 6px}
+.cols{display:flex}
+.col{flex:1;min-width:0;padding:0 6px;border-left:1.5px solid #e7a46a}
+.col:first-child{border-left:none;padding-left:0}
+.it{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:0;padding:2px 3px;margin:2px 0;border-radius:4px;min-height:30px;transition:background .3s}
+.q.hl{background:#fde68a}
+.lb{color:#b5562a;font-weight:600;width:14px}
+.m{white-space:nowrap}
+sup{font-size:.68em;line-height:0;vertical-align:.55em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.15}
+.fr>span:last-child{border-top:1px solid currentColor;padding:0 2px}
+.fr>span:first-child{padding:0 2px 1px}
+.big{font-size:2.1em;font-weight:300;vertical-align:middle;line-height:1}
+sup.bs{vertical-align:1.4em}
+.rv{font-family:"Caveat",cursive;font-weight:700;color:#c8102e;font-size:18.5px;line-height:1.15;white-space:normal;max-width:100%;clip-path:inset(0 100% 0 0);transition:clip-path .7s ease-out}
+.tk{white-space:nowrap;display:inline-block}
+.rv.shown{clip-path:inset(0 0 0 0)}
+.rv .fr>span:last-child{border-top-width:1.5px}
+.sec{display:flex;align-items:center;gap:0;margin:8px -30px 10px -30px;background:#efe3cf;border-bottom:2px solid #1e5e3a;font-family:"Source Sans 3",sans-serif;font-weight:700;font-size:20px;color:#1e5e3a}
+.sec .num{background:#1e5e3a;color:#fff;padding:2px 12px;margin-right:auto}
+.sec span:last-child{margin-right:auto}
+.box{border:2px solid #9b2c2c;background:#f6eaea;padding:8px 14px;margin:0 6px;font-size:13.5px;color:#666}
+.box p{margin:3px 0}
+.box .row{display:flex;justify-content:space-between;padding:0 16px}
+.foot{position:absolute;left:30px;right:30px;bottom:12px;display:flex;justify-content:space-between;font-family:"Source Sans 3",sans-serif;font-size:13px;color:#555;border-top:1.5px solid #333;padding-top:3px}
+#bar{position:absolute;left:0;right:0;bottom:0;height:64px;background:#151a21;border-top:1px solid #2c333d;display:flex;align-items:center;gap:14px;padding:0 18px}
+#lab{font-size:18px;font-weight:600;min-width:220px;color:#f1f3f6}
+#cnt{color:#9aa4b2;font-variant-numeric:tabular-nums;min-width:64px}
+#prog{flex:1;height:6px;background:#2c333d;border-radius:3px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:#c8102e;transition:width .3s}
+#bar button{background:#2a313b;color:#e8eaee;border:1px solid #3a4350;border-radius:8px;padding:8px 14px;font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
+#bar button:hover{background:#353e4a}
+@media (prefers-reduced-motion:reduce){#world,.rv,.ex,.it,#prog i{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"><div id="all"><div class="page" id="page">
+<div class="hd">Exercices</div>
+<div class="two"><div class="half L"><section class="ex" id="ex32"><h3><b>3.2</b> <i>Manipuler des puissances – niveau 1</i></h3><p class="cons">Écrire chaque expression sous la forme <i>a<sup>n</sup></i>, où <i>a</i> et <i>n</i> sont des entiers naturels.</p><div class="cols"><div class="col"><div class="it q" id="q32a"><span class="lb">a.</span><span class="m">2<sup>3</sup>·2<sup>4</sup></span><span class="rv" id="r32a"><span class="tk">= 2<sup>3+4</sup></span> <span class="tk">= 2<sup>7</sup></span></span></div><div class="it q" id="q32b"><span class="lb">b.</span><span class="m">(11<sup>2</sup>)<sup>3</sup></span><span class="rv" id="r32b"><span class="tk">= 11<sup>2×3</sup></span> <span class="tk">= 11<sup>6</sup></span></span></div><div class="it q" id="q32c"><span class="lb">c.</span><span class="m">2<sup>3</sup>·5<sup>3</sup></span><span class="rv" id="r32c"><span class="tk">= (2·5)<sup>3</sup></span> <span class="tk">= 10<sup>3</sup></span></span></div><div class="it q" id="q32d"><span class="lb">d.</span><span class="m"><span class="fr"><span>5<sup>4</sup></span><span>5<sup>2</sup></span></span></span><span class="rv" id="r32d"><span class="tk">= 5<sup>4−2</sup></span> <span class="tk">= 5<sup>2</sup></span></span></div><div class="it q" id="q32e"><span class="lb">e.</span><span class="m">5<sup>4</sup>·5<sup>3</sup></span><span class="rv" id="r32e"><span class="tk">= 5<sup>4+3</sup></span> <span class="tk">= 5<sup>7</sup></span></span></div><div class="it q" id="q32f"><span class="lb">f.</span><span class="m">(2<sup>5</sup>)<sup>5</sup></span><span class="rv" id="r32f"><span class="tk">= 2<sup>5×5</sup></span> <span class="tk">= 2<sup>25</sup></span></span></div></div><div class="col"><div class="it q" id="q32g"><span class="lb">g.</span><span class="m">7<sup>2</sup>·10<sup>2</sup></span><span class="rv" id="r32g"><span class="tk">= (7·10)<sup>2</sup></span> <span class="tk">= 70<sup>2</sup></span></span></div><div class="it q" id="q32h"><span class="lb">h.</span><span class="m"><span class="fr"><span>10<sup>8</sup></span><span>10<sup>3</sup></span></span></span><span class="rv" id="r32h"><span class="tk">= 10<sup>8−3</sup></span> <span class="tk">= 10<sup>5</sup></span></span></div><div class="it q" id="q32i"><span class="lb">i.</span><span class="m">10<sup>2</sup>·10<sup>5</sup></span><span class="rv" id="r32i"><span class="tk">= 10<sup>2+5</sup></span> <span class="tk">= 10<sup>7</sup></span></span></div><div class="it q" id="q32j"><span class="lb">j.</span><span class="m">(17<sup>4</sup>)<sup>10</sup></span><span class="rv" id="r32j"><span class="tk">= 17<sup>4×10</sup></span> <span class="tk">= 17<sup>40</sup></span></span></div><div class="it q" id="q32k"><span class="lb">k.</span><span class="m">4<sup>5</sup>·3<sup>5</sup></span><span class="rv" id="r32k"><span class="tk">= (4·3)<sup>5</sup></span> <span class="tk">= 12<sup>5</sup></span></span></div></div><div class="col"><div class="it q" id="q32l"><span class="lb">l.</span><span class="m"><span class="fr"><span>2<sup>5</sup></span><span>2</span></span></span><span class="rv" id="r32l"><span class="tk">= 2<sup>5−1</sup></span> <span class="tk">= 2<sup>4</sup></span></span></div><div class="it q" id="q32m"><span class="lb">m.</span><span class="m">7<sup>3</sup>·7<sup>2</sup>·7</span><span class="rv" id="r32m"><span class="tk">= 7<sup>3+2+1</sup></span> <span class="tk">= 7<sup>6</sup></span></span></div><div class="it q" id="q32n"><span class="lb">n.</span><span class="m">(6<sup>3</sup>)<sup>5</sup></span><span class="rv" id="r32n"><span class="tk">= 6<sup>3×5</sup></span> <span class="tk">= 6<sup>15</sup></span></span></div><div class="it q" id="q32o"><span class="lb">o.</span><span class="m">2<sup>7</sup>·3<sup>7</sup>·5<sup>7</sup></span><span class="rv" id="r32o"><span class="tk">= (2·3·5)<sup>7</sup></span> <span class="tk">= 30<sup>7</sup></span></span></div><div class="it q" id="q32p"><span class="lb">p.</span><span class="m"><span class="fr"><span>7<sup>20</sup></span><span>7<sup>5</sup></span></span></span><span class="rv" id="r32p"><span class="tk">= 7<sup>20−5</sup></span> <span class="tk">= 7<sup>15</sup></span></span></div></div></div></section><section class="ex" id="ex33"><h3><b>3.3</b> <i>Manipuler des puissances – niveau 2</i></h3><p class="cons">Écrire chaque expression sous la forme <i>a<sup>n</sup></i>, où <i>a</i> et <i>n</i> sont des entiers naturels.</p><div class="cols"><div class="col"><div class="it q" id="q33a"><span class="lb">a.</span><span class="m"><span class="fr"><span>2<sup>5</sup>·2<sup>3</sup></span><span>2<sup>4</sup></span></span></span><span class="rv" id="r33a"><span class="tk">= <span class="fr"><span>2<sup>8</sup></span><span>2<sup>4</sup></span></span></span> <span class="tk">= 2<sup>4</sup></span></span></div><div class="it q" id="q33b"><span class="lb">b.</span><span class="m">(3<sup>2</sup>)<sup>4</sup>·3<sup>5</sup></span><span class="rv" id="r33b"><span class="tk">= 3<sup>8</sup>·3<sup>5</sup></span> <span class="tk">= 3<sup>13</sup></span></span></div><div class="it q" id="q33c"><span class="lb">c.</span><span class="m">(5<sup>3</sup>·5<sup>2</sup>)<sup>2</sup></span><span class="rv" id="r33c"><span class="tk">= (5<sup>5</sup>)<sup>2</sup></span> <span class="tk">= 5<sup>10</sup></span></span></div><div class="it q" id="q33d"><span class="lb">d.</span><span class="m"><span class="fr"><span>2<sup>4</sup>·5<sup>4</sup></span><span>10<sup>2</sup></span></span></span><span class="rv" id="r33d"><span class="tk">= <span class="fr"><span>10<sup>4</sup></span><span>10<sup>2</sup></span></span></span> <span class="tk">= 10<sup>2</sup></span></span></div></div><div class="col"><div class="it q" id="q33e"><span class="lb">e.</span><span class="m"><span class="big">(</span><span class="fr"><span>6<sup>5</sup>·6<sup>4</sup></span><span>6·6<sup>3</sup></span></span><span class="big">)</span><sup class="bs">2</sup></span><span class="rv" id="r33e"><span class="tk">= <span class="big">(</span><span class="fr"><span>6<sup>9</sup></span><span>6<sup>4</sup></span></span><span class="big">)</span><sup class="bs">2</sup></span> <span class="tk">= (6<sup>5</sup>)<sup>2</sup></span> <span class="tk">= 6<sup>10</sup></span></span></div><div class="it q" id="q33f"><span class="lb">f.</span><span class="m"><span class="fr"><span>3<sup>4</sup>·6<sup>4</sup></span><span>2<sup>3</sup>·9<sup>3</sup></span></span></span><span class="rv" id="r33f"><span class="tk">= <span class="fr"><span>18<sup>4</sup></span><span>18<sup>3</sup></span></span></span> <span class="tk">= 18<sup>1</sup></span></span></div><div class="it q" id="q33g"><span class="lb">g.</span><span class="m">7·<span class="big">(</span><span class="fr"><span>7<sup>5</sup></span><span>7<sup>3</sup></span></span><span class="big">)</span><sup class="bs">4</sup></span><span class="rv" id="r33g"><span class="tk">= 7·(7<sup>2</sup>)<sup>4</sup></span> <span class="tk">= 7·7<sup>8</sup></span> <span class="tk">= 7<sup>9</sup></span></span></div></div></div></section><section class="ex" id="ex34"><h3><b>3.4</b> <i>Regrouper des puissances</i></h3><p class="cons">Écrire chaque expression sous la forme <i>a<sup>n</sup></i>, où <i>a</i> est un nombre premier et <i>n</i> un entier naturel.</p><div class="cols"><div class="col"><div class="it q" id="q34a"><span class="lb">a.</span><span class="m">4<sup>3</sup>·2<sup>5</sup></span><span class="rv" id="r34a"><span class="tk">= (2<sup>2</sup>)<sup>3</sup>·2<sup>5</sup></span> <span class="tk">= 2<sup>6</sup>·2<sup>5</sup></span> <span class="tk">= 2<sup>11</sup></span></span></div><div class="it q" id="q34b"><span class="lb">b.</span><span class="m">3<sup>3</sup>·9<sup>2</sup></span><span class="rv" id="r34b"><span class="tk">= 3<sup>3</sup>·(3<sup>2</sup>)<sup>2</sup></span> <span class="tk">= 3<sup>3</sup>·3<sup>4</sup></span> <span class="tk">= 3<sup>7</sup></span></span></div></div><div class="col"><div class="it q" id="q34c"><span class="lb">c.</span><span class="m">25<sup>4</sup>·5<sup>7</sup></span><span class="rv" id="r34c"><span class="tk">= (5<sup>2</sup>)<sup>4</sup>·5<sup>7</sup></span> <span class="tk">= 5<sup>8</sup>·5<sup>7</sup></span> <span class="tk">= 5<sup>15</sup></span></span></div><div class="it q" id="q34d"><span class="lb">d.</span><span class="m">2<sup>4</sup>·4<sup>2</sup>·8</span><span class="rv" id="r34d"><span class="tk">= 2<sup>4</sup>·(2<sup>2</sup>)<sup>2</sup>·2<sup>3</sup></span> <span class="tk">= 2<sup>4</sup>·2<sup>4</sup>·2<sup>3</sup></span> <span class="tk">= 2<sup>11</sup></span></span></div></div><div class="col"><div class="it q" id="q34e"><span class="lb">e.</span><span class="m">27<sup>2</sup>·9<sup>5</sup></span><span class="rv" id="r34e"><span class="tk">= (3<sup>3</sup>)<sup>2</sup>·(3<sup>2</sup>)<sup>5</sup></span> <span class="tk">= 3<sup>6</sup>·3<sup>10</sup></span> <span class="tk">= 3<sup>16</sup></span></span></div><div class="it q" id="q34f"><span class="lb">f.</span><span class="m">16<sup>3</sup>·8<sup>2</sup>·4<sup>4</sup></span><span class="rv" id="r34f"><span class="tk">= (2<sup>4</sup>)<sup>3</sup>·(2<sup>3</sup>)<sup>2</sup></span><span class="tk">·(2<sup>2</sup>)<sup>4</sup></span> <span class="tk">= 2<sup>12</sup>·2<sup>6</sup>·2<sup>8</sup></span> <span class="tk">= 2<sup>26</sup></span></span></div></div></div></section></div><div class="half R"><section class="ex" id="ex35"><h3><b>3.5</b> <i>Calculer des puissances d'entiers relatifs</i></h3><p class="cons">Effectuer chaque calcul sans utiliser la calculatrice.</p><div class="cols"><div class="col"><div class="it q" id="q35a"><span class="lb">a.</span><span class="m">(−2)<sup>2</sup></span><span class="rv" id="r35a"><span class="tk">= (−2)·(−2)</span> <span class="tk">= 4</span></span></div><div class="it q" id="q35b"><span class="lb">b.</span><span class="m">(−1)<sup>3</sup></span><span class="rv" id="r35b"><span class="tk">= −1</span></span></div><div class="it q" id="q35c"><span class="lb">c.</span><span class="m">(−10)<sup>4</sup></span><span class="rv" id="r35c"><span class="tk">= 10 000</span></span></div><div class="it q" id="q35d"><span class="lb">d.</span><span class="m">−5<sup>2</sup></span><span class="rv" id="r35d"><span class="tk">= −(5·5)</span> <span class="tk">= −25</span></span></div><div class="it q" id="q35e"><span class="lb">e.</span><span class="m">−(−2)<sup>3</sup></span><span class="rv" id="r35e"><span class="tk">= −(−8)</span> <span class="tk">= 8</span></span></div><div class="it q" id="q35f"><span class="lb">f.</span><span class="m">(−10<sup>2</sup>)</span><span class="rv" id="r35f"><span class="tk">= −100</span></span></div></div><div class="col"><div class="it q" id="q35g"><span class="lb">g.</span><span class="m">(−5)<sup>5</sup></span><span class="rv" id="r35g"><span class="tk">= −3 125</span></span></div><div class="it q" id="q35h"><span class="lb">h.</span><span class="m">−3<sup>4</sup></span><span class="rv" id="r35h"><span class="tk">= −81</span></span></div><div class="it q" id="q35i"><span class="lb">i.</span><span class="m">−(−4)<sup>5</sup></span><span class="rv" id="r35i"><span class="tk">= −(−1 024)</span> <span class="tk">= 1 024</span></span></div><div class="it q" id="q35j"><span class="lb">j.</span><span class="m">(−2)<sup>3</sup>·(−3)<sup>3</sup></span><span class="rv" id="r35j"><span class="tk">= (−8)·(−27)</span> <span class="tk">= 216</span></span></div><div class="it q" id="q35k"><span class="lb">k.</span><span class="m">−5<sup>2</sup>·(−4)<sup>2</sup></span><span class="rv" id="r35k"><span class="tk">= −25·16</span> <span class="tk">= −400</span></span></div><div class="it q" id="q35l"><span class="lb">l.</span><span class="m">(−1)<sup>5</sup>·(−2)<sup>4</sup>·(−3)<sup>3</sup></span><span class="rv" id="r35l"><span class="tk">= (−1)·16·(−27)</span> <span class="tk">= 432</span></span></div></div></div></section><section class="ex" id="ex36"><h3><b>3.6</b> <i>Manipuler des puissances d'entiers négatifs</i></h3><p class="cons">Écrire chaque expression sous la forme <i>a<sup>n</sup></i>, où <i>a</i> est un entier relatif et <i>n</i> un entier naturel, sans parenthèses.</p><div class="cols"><div class="col"><div class="it q" id="q36a"><span class="lb">a.</span><span class="m">(−2)<sup>5</sup>·(−2)<sup>2</sup></span><span class="rv" id="r36a"><span class="tk">= (−2)<sup>7</sup></span> <span class="tk">= −2<sup>7</sup></span></span></div><div class="it q" id="q36b"><span class="lb">b.</span><span class="m">((−13)<sup>2</sup>)<sup>3</sup></span><span class="rv" id="r36b"><span class="tk">= (−13)<sup>6</sup></span> <span class="tk">= 13<sup>6</sup></span></span></div><div class="it q" id="q36c"><span class="lb">c.</span><span class="m">(−2)<sup>7</sup>·(−3)<sup>7</sup></span><span class="rv" id="r36c"><span class="tk">= ((−2)·(−3))<sup>7</sup></span> <span class="tk">= 6<sup>7</sup></span></span></div><div class="it q" id="q36d"><span class="lb">d.</span><span class="m"><span class="fr"><span>(−11)<sup>5</sup></span><span>(−11)<sup>2</sup></span></span></span><span class="rv" id="r36d"><span class="tk">= (−11)<sup>3</sup></span> <span class="tk">= −11<sup>3</sup></span></span></div><div class="it q" id="q36e"><span class="lb">e.</span><span class="m">(−5)<sup>3</sup>·(−5)<sup>8</sup></span><span class="rv" id="r36e"><span class="tk">= (−5)<sup>11</sup></span> <span class="tk">= −5<sup>11</sup></span></span></div><div class="it q" id="q36f"><span class="lb">f.</span><span class="m">((−10)<sup>2</sup>)<sup>3</sup></span><span class="rv" id="r36f"><span class="tk">= (−10)<sup>6</sup></span> <span class="tk">= 10<sup>6</sup></span></span></div></div><div class="col"><div class="it q" id="q36g"><span class="lb">g.</span><span class="m">(−9)<sup>2</sup>·(−8)<sup>2</sup></span><span class="rv" id="r36g"><span class="tk">= ((−9)·(−8))<sup>2</sup></span> <span class="tk">= 72<sup>2</sup></span></span></div><div class="it q" id="q36h"><span class="lb">h.</span><span class="m"><span class="fr"><span>(−10)<sup>7</sup></span><span>(−10)<sup>5</sup></span></span></span><span class="rv" id="r36h"><span class="tk">= (−10)<sup>2</sup></span> <span class="tk">= 10<sup>2</sup></span></span></div><div class="it q" id="q36i"><span class="lb">i.</span><span class="m">(−10)<sup>7</sup>·(−10)<sup>5</sup></span><span class="rv" id="r36i"><span class="tk">= (−10)<sup>12</sup></span> <span class="tk">= 10<sup>12</sup></span></span></div><div class="it q" id="q36j"><span class="lb">j.</span><span class="m">((−23)<sup>5</sup>)<sup>4</sup></span><span class="rv" id="r36j"><span class="tk">= (−23)<sup>20</sup></span> <span class="tk">= 23<sup>20</sup></span></span></div><div class="it q" id="q36k"><span class="lb">k.</span><span class="m">(−4)<sup>6</sup>·7<sup>6</sup></span><span class="rv" id="r36k"><span class="tk">= 4<sup>6</sup>·7<sup>6</sup></span> <span class="tk">= 28<sup>6</sup></span></span></div><div class="it q" id="q36l"><span class="lb">l.</span><span class="m"><span class="fr"><span>(−3)<sup>7</sup></span><span>−3</span></span></span><span class="rv" id="r36l"><span class="tk">= (−3)<sup>6</sup></span> <span class="tk">= 3<sup>6</sup></span></span></div></div></div></section></div></div>
+<div class="sec"><span class="num">2</span><span>Inverse et exposants négatifs (6p uniquement)</span></div>
+<div class="box"><p><b>3.7 Activité de découverte :</b> <i>Notation de l'inverse avec un exposant</i></p>
+<p>L'inverse d'un nombre non nul <i>a</i> est l'unique nombre <i>b</i> tel que <i>a</i> · <i>b</i> = 1. Autrement dit, le produit d'un nombre par son inverse est égal à 1.</p>
+<p><b>1.</b> Donner la notation décimale de l'inverse de chaque nombre, en justifiant. Répondre à chaque fois par une phrase, par exemple « L'inverse de 8 est 0,125 car 8 · 0,125 = 1 ».</p>
+<p class="row"><span>a. 2</span><span>b. 10</span><span>c. 5</span><span>d. 4</span><span>e. 0,1</span><span>f. −2</span><span>g. 1</span><span>h. −1</span></p>
+<p><b>2.</b> L'inverse d'un nombre entier non nul <i>a</i> est la fraction <span class="fr"><span>1</span><span><i>a</i></span></span>. En effet, <i>a</i> · <span class="fr"><span>1</span><span><i>a</i></span></span> = <span class="fr"><span><i>a</i></span><span><i>a</i></span></span> = 1. Donner la notation fractionnaire de l'inverse de chaque nombre.</p>
+<p class="row"><span>a. 2</span><span>b. 7</span><span>c. −3</span><span>d. −10</span><span>e. 17</span><span>f. −4</span></p>
+<p><b>3.</b> Jusqu'à maintenant, nous n'avons écrit que des puissances avec des exposants entiers positifs, par exemple 2<sup>5</sup>. Imaginons que la notation 2<sup>−1</sup>, « 2 à l'exposant −1 », ait un sens.<br>
+<b>a.</b> On rappelle que 2 = 2<sup>1</sup> et 2<sup>0</sup> = 1. Simplifier autant que possible l'expression 2 · 2<sup>−1</sup>.<br>
+<b>b.</b> D'après le résultat précédent, que représente le nombre 2<sup>−1</sup> pour le nombre 2 ?</p>
+<p><b>4.</b> Donner la notation avec un exposant de l'inverse de chaque nombre de la question 2.</p></div>
+<div class="foot"><span>PPC Éditions – Mathématiques S4 – 2026</span><span>Page 30/192</span></div>
+</div></div></div></div>
+<div id="bar">
+  <span id="lab"></span><span id="cnt"></span><div id="prog"><i></i></div>
+  <button id="bp" title="Étape précédente (←)">◀ Préc.</button>
+  <button id="bn" title="Étape suivante (→)">Suiv. ▶</button>
+  <button id="bo" title="Vue d'ensemble (O)">Vue d'ensemble</button>
+  <button id="bf" title="Plein écran (F)">Plein écran</button>
+</div>
+<script>
+var steps = [{"focus": "all", "label": "Vue d'ensemble"}, {"focus": "page", "label": "Page 30 – Exercices 3.2 à 3.6"}, {"focus": "ex32", "label": "3.2 – énoncé"}, {"focus": "ex32", "label": "3.2 a", "reveal": "r32a", "hl": "q32a"}, {"focus": "ex32", "label": "3.2 b", "reveal": "r32b", "hl": "q32b"}, {"focus": "ex32", "label": "3.2 c", "reveal": "r32c", "hl": "q32c"}, {"focus": "ex32", "label": "3.2 d", "reveal": "r32d", "hl": "q32d"}, {"focus": "ex32", "label": "3.2 e", "reveal": "r32e", "hl": "q32e"}, {"focus": "ex32", "label": "3.2 f", "reveal": "r32f", "hl": "q32f"}, {"focus": "ex32", "label": "3.2 g", "reveal": "r32g", "hl": "q32g"}, {"focus": "ex32", "label": "3.2 h", "reveal": "r32h", "hl": "q32h"}, {"focus": "ex32", "label": "3.2 i", "reveal": "r32i", "hl": "q32i"}, {"focus": "ex32", "label": "3.2 j", "reveal": "r32j", "hl": "q32j"}, {"focus": "ex32", "label": "3.2 k", "reveal": "r32k", "hl": "q32k"}, {"focus": "ex32", "label": "3.2 l", "reveal": "r32l", "hl": "q32l"}, {"focus": "ex32", "label": "3.2 m", "reveal": "r32m", "hl": "q32m"}, {"focus": "ex32", "label": "3.2 n", "reveal": "r32n", "hl": "q32n"}, {"focus": "ex32", "label": "3.2 o", "reveal": "r32o", "hl": "q32o"}, {"focus": "ex32", "label": "3.2 p", "reveal": "r32p", "hl": "q32p"}, {"focus": "ex33", "label": "3.3 – énoncé"}, {"focus": "ex33", "label": "3.3 a", "reveal": "r33a", "hl": "q33a"}, {"focus": "ex33", "label": "3.3 b", "reveal": "r33b", "hl": "q33b"}, {"focus": "ex33", "label": "3.3 c", "reveal": "r33c", "hl": "q33c"}, {"focus": "ex33", "label": "3.3 d", "reveal": "r33d", "hl": "q33d"}, {"focus": "ex33", "label": "3.3 e", "reveal": "r33e", "hl": "q33e"}, {"focus": "ex33", "label": "3.3 f", "reveal": "r33f", "hl": "q33f"}, {"focus": "ex33", "label": "3.3 g", "reveal": "r33g", "hl": "q33g"}, {"focus": "ex34", "label": "3.4 – énoncé"}, {"focus": "ex34", "label": "3.4 a", "reveal": "r34a", "hl": "q34a"}, {"focus": "ex34", "label": "3.4 b", "reveal": "r34b", "hl": "q34b"}, {"focus": "ex34", "label": "3.4 c", "reveal": "r34c", "hl": "q34c"}, {"focus": "ex34", "label": "3.4 d", "reveal": "r34d", "hl": "q34d"}, {"focus": "ex34", "label": "3.4 e", "reveal": "r34e", "hl": "q34e"}, {"focus": "ex34", "label": "3.4 f", "reveal": "r34f", "hl": "q34f"}, {"focus": "ex35", "label": "3.5 – énoncé"}, {"focus": "ex35", "label": "3.5 a", "reveal": "r35a", "hl": "q35a"}, {"focus": "ex35", "label": "3.5 b", "reveal": "r35b", "hl": "q35b"}, {"focus": "ex35", "label": "3.5 c", "reveal": "r35c", "hl": "q35c"}, {"focus": "ex35", "label": "3.5 d", "reveal": "r35d", "hl": "q35d"}, {"focus": "ex35", "label": "3.5 e", "reveal": "r35e", "hl": "q35e"}, {"focus": "ex35", "label": "3.5 f", "reveal": "r35f", "hl": "q35f"}, {"focus": "ex35", "label": "3.5 g", "reveal": "r35g", "hl": "q35g"}, {"focus": "ex35", "label": "3.5 h", "reveal": "r35h", "hl": "q35h"}, {"focus": "ex35", "label": "3.5 i", "reveal": "r35i", "hl": "q35i"}, {"focus": "ex35", "label": "3.5 j", "reveal": "r35j", "hl": "q35j"}, {"focus": "ex35", "label": "3.5 k", "reveal": "r35k", "hl": "q35k"}, {"focus": "ex35", "label": "3.5 l", "reveal": "r35l", "hl": "q35l"}, {"focus": "ex36", "label": "3.6 – énoncé"}, {"focus": "ex36", "label": "3.6 a", "reveal": "r36a", "hl": "q36a"}, {"focus": "ex36", "label": "3.6 b", "reveal": "r36b", "hl": "q36b"}, {"focus": "ex36", "label": "3.6 c", "reveal": "r36c", "hl": "q36c"}, {"focus": "ex36", "label": "3.6 d", "reveal": "r36d", "hl": "q36d"}, {"focus": "ex36", "label": "3.6 e", "reveal": "r36e", "hl": "q36e"}, {"focus": "ex36", "label": "3.6 f", "reveal": "r36f", "hl": "q36f"}, {"focus": "ex36", "label": "3.6 g", "reveal": "r36g", "hl": "q36g"}, {"focus": "ex36", "label": "3.6 h", "reveal": "r36h", "hl": "q36h"}, {"focus": "ex36", "label": "3.6 i", "reveal": "r36i", "hl": "q36i"}, {"focus": "ex36", "label": "3.6 j", "reveal": "r36j", "hl": "q36j"}, {"focus": "ex36", "label": "3.6 k", "reveal": "r36k", "hl": "q36k"}, {"focus": "ex36", "label": "3.6 l", "reveal": "r36l", "hl": "q36l"}, {"focus": "all", "label": "Correction terminée"}];
+var stage = document.getElementById('stage'), world = document.getElementById('world');
+var cur = 0, scale = 1, overview = false;
+var revealAt = {};
+steps.forEach(function(s, i){ if (s.reveal && revealAt[s.reveal] === undefined) revealAt[s.reveal] = i; });
+
+function rectOf(id){
+  var el = document.getElementById(id), wr = world.getBoundingClientRect(), r = el.getBoundingClientRect();
+  var pad = id === 'all' ? 30 : 14;
+  return {x:(r.left-wr.left)/scale - pad, y:(r.top-wr.top)/scale - pad, w:r.width/scale + 2*pad, h:r.height/scale + 2*pad};
+}
+function frame(id, instant){
+  var r = rectOf(id), st = stage.getBoundingClientRect(), m = 20;
+  var s = Math.min((st.width-2*m)/r.w, (st.height-2*m)/r.h, 4);
+  var tx = st.width/2 - (r.x + r.w/2)*s, ty = st.height/2 - (r.y + r.h/2)*s;
+  if (instant) { world.style.transition = 'none'; }
+  world.style.transform = 'translate('+tx+'px,'+ty+'px) scale('+s+')';
+  scale = s;
+  if (instant) { world.offsetHeight; world.style.transition = ''; }
+}
+function render(instant){
+  var s = steps[cur];
+  document.querySelectorAll('.rv').forEach(function(el){
+    var a = revealAt[el.id]; el.classList.toggle('shown', a !== undefined && a <= cur);
+  });
+  document.querySelectorAll('.ex').forEach(function(el){ el.classList.toggle('focus', !overview && el.id === s.focus); });
+  document.querySelectorAll('.q').forEach(function(el){ el.classList.toggle('hl', !overview && el.id === s.hl); });
+  frame(overview ? 'all' : s.focus, instant);
+  document.getElementById('lab').textContent = overview ? "Vue d'ensemble" : s.label;
+  document.getElementById('cnt').textContent = (cur+1) + ' / ' + steps.length;
+  document.querySelector('#prog i').style.width = (100*cur/(steps.length-1)) + '%';
+  try { history.replaceState(null, '', '#e' + (cur+1)); } catch(e) {}
+}
+function go(n){ overview = false; cur = Math.max(0, Math.min(steps.length-1, n)); render(); }
+function next(){ go(cur+1); } function prev(){ go(cur-1); }
+function toggleOv(){ overview = !overview; render(); }
+function fs(){
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+    else document.documentElement.requestFullscreen().catch(function(){});
+  } catch(e) {}
+}
+function fromHash(){
+  var m = /^#e(\d+)$/.exec(location.hash);
+  if (m) { cur = Math.max(0, Math.min(steps.length-1, parseInt(m[1],10)-1)); }
+}
+document.getElementById('bn').onclick = next;
+document.getElementById('bp').onclick = prev;
+document.getElementById('bo').onclick = toggleOv;
+document.getElementById('bf').onclick = fs;
+stage.addEventListener('click', function(e){ e.shiftKey ? prev() : next(); });
+document.addEventListener('keydown', function(e){
+  var k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'Enter' || k === 'PageDown') { e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'Backspace' || k === 'PageUp') { e.preventDefault(); prev(); }
+  else if (k === 'Home') { e.preventDefault(); go(0); }
+  else if (k === 'End') { e.preventDefault(); go(steps.length-1); }
+  else if (k === 'o' || k === 'O') { toggleOv(); }
+  else if (k === 'f' || k === 'F') { fs(); }
+});
+window.addEventListener('hashchange', function(){ var c = cur; fromHash(); if (c !== cur) { overview = false; render(); } });
+fromHash();
+render(true);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(function(){ render(true); });
+new ResizeObserver(function(){ render(true); }).observe(stage);
+</script>
+</body>
+</html>

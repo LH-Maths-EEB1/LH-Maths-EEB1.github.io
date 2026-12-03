@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Carbone 14 S6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#20252d;color:#e8eaed;font-family:system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+#stage{flex:1;position:relative;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.noanim{transition:none}
+.page{position:absolute;top:0;width:794px;min-height:1123px;background:#fff;color:#111;box-shadow:0 10px 40px rgba(0,0,0,.55);
+  padding:42px 52px 70px;font-family:"STIX Two Text",serif;font-size:15px;line-height:1.35}
+#recto{left:0}#verso{left:874px}
+.hdr{display:flex;justify-content:space-between;font-size:12.5px}
+.ttl{text-align:center;margin:12px 0 10px}.ttl b{font-size:21px;display:block}.ttl i{font-size:13px}
+.foot{position:absolute;left:52px;right:52px;bottom:26px;border-top:1px solid #111;padding-top:4px;display:flex;justify-content:space-between;font-style:italic;font-size:12px}
+.meth{position:relative;border:1px solid #3c6e5a;background:#e8f0ec;border-radius:8px;padding:16px 14px 8px;margin:10px 0 6px;outline:3px solid transparent;outline-offset:3px;transition:outline-color .3s}
+.meth .tag{position:absolute;top:-11px;left:16px;background:#e8f0ec;border:1px solid #3c6e5a;border-radius:4px;padding:0 8px;font-weight:700;font-size:14px}
+.meth ul{margin:4px 0 0;padding-left:18px}.meth li{margin:2px 0}
+h3{font-size:16px;margin:14px 0 6px}
+.cas,.ex{border-radius:6px;outline:3px solid transparent;outline-offset:3px;transition:outline-color .3s}
+.focus{outline-color:#2f7de1!important}
+.exb{padding-left:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='10'%3E%3Cpath d='M4 0 Q8 2.5 4 5 Q0 7.5 4 10' stroke='%23111' fill='none' stroke-width='1.3'/%3E%3C/svg%3E") left top repeat-y}
+.row{display:flex;justify-content:space-between;gap:18px}
+.row>.ex{width:48.5%;min-width:0}
+.ex{padding:4px 6px}
+.q{display:inline-block;padding:2px 4px;border-radius:4px;transition:background .3s}
+.q.hl{background:#fde68a}
+.note{font-style:italic;font-size:13px}
+.zone{margin-top:2px}
+.ln{height:44px;border-bottom:1.4px dotted #9aa0a6;position:relative;white-space:nowrap}
+.rv{position:absolute;left:0;bottom:3px;font-family:Kalam,cursive;font-weight:700;color:#c8102e;font-size:18px;line-height:38px;
+  padding-right:.15em;clip-path:inset(-14px 100% -14px 0);transition:clip-path .7s ease-out}
+.rv.shown{clip-path:inset(-14px -.4em -14px -.3em)}
+.rv mjx-container{color:#c8102e}
+.ban{border-radius:11px;padding:10px 16px 11px;color:#fff;background:linear-gradient(90deg,#1e293b,#1f7a45)}
+.ban .top{display:flex;justify-content:space-between;font-size:12.5px}
+.ban b{display:block;font-size:24px;margin:3px 0 2px}
+.ban i{font-size:12.5px;font-style:normal}
+#ctx{margin:10px 0 4px;padding:6px 8px;border-radius:6px;outline:3px solid transparent;outline-offset:3px;transition:outline-color .3s}
+#ctx .eq{text-align:center;margin:6px 0}
+.xb{position:relative;border:1.5px solid var(--c);border-radius:12px;padding:30px 14px 8px;margin:16px 0 6px;background:color-mix(in srgb,var(--c) 4%,#fff);outline:3px solid transparent;outline-offset:3px;transition:outline-color .3s}
+.xb .tag{position:absolute;left:12px;top:-1px;transform:translateY(-50%);background:var(--c);color:#fff;font-weight:700;font-size:14px;border-radius:8px;padding:3px 10px}
+.xb p{margin:2px 0 6px}
+.graphs{display:flex;justify-content:space-around;gap:10px;margin:4px 0 6px}
+.gr{text-align:center}.gt{font-size:13px;margin-bottom:2px}
+.xb .ex{margin:4px 0}
+.slot{position:relative;display:inline-block;width:62px;height:24px;vertical-align:middle}
+.dots{position:absolute;left:0;right:0;bottom:4px;border-bottom:1.4px dotted #9aa0a6}
+.rv.inl{left:6px;bottom:-4px;font-size:20px}
+.tv{display:flex;justify-content:center;margin:6px 0 4px}
+.tv table{border-collapse:collapse}
+.tv td{border:1.2px solid #111;padding:4px 10px;min-width:60px}
+.tv td.h{text-align:center;width:70px}
+.tv td:nth-child(2){width:300px}
+.tv td.vc{position:relative;height:66px}
+.tv .rv{position:absolute}
+.tv .tc0{left:12px;top:-4px;bottom:auto}
+.tv .tarr{left:46px;top:6px;bottom:auto;line-height:0}
+.tv .t00{right:12px;bottom:-2px;left:auto}
+.pouce{background:#e9d5f0;border-radius:8px;padding:6px 10px;margin:6px 0 2px;font-size:14px}
+.pouce code{font-size:12.5px}
+#bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#161a20;border-top:1px solid #2c323b}
+#lab{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cnt{font-variant-numeric:tabular-nums;color:#9aa4b2;font-size:14px}
+#prog{width:160px;height:5px;background:#2c323b;border-radius:3px;overflow:hidden}
+#prog i{display:block;height:100%;background:#2f7de1;width:0;transition:width .3s}
+button{background:#2a313b;color:#e8eaed;border:1px solid #3a424e;border-radius:6px;padding:7px 12px;font-size:14px;cursor:pointer}
+button:hover{background:#343c48}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'global'},startup:{pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__mjDone&&window.__mjDone();});}}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<div id="app">
+<div id="stage"><div id="world">
+<section class="page" id="recto">
+  <div class="ban"><div class="top"><span>S6MA5 – Chapitre 4</span><span>Activité – Radioactivité</span></div><b>Datation au carbone 14</b><i>Chercher &nbsp;•&nbsp; Raisonner &nbsp;•&nbsp; Tableur</i></div>
+  <div id="ctx">Pour estimer la date de décès d'un organisme, on mesure la proportion de carbone 14 qu'il contient encore. Tant qu'un organisme est vivant, cette proportion est la même que dans la biosphère. Après sa mort, la concentration de carbone 14 diminue selon la fonction
+  <div class="eq">$C : t\longmapsto C_0\,\mathrm{e}^{-\lambda t}$</div>
+  où $t$ est le temps écoulé depuis la mort (en années), $C_0\approx10^{-12}$ est la concentration au moment de la mort et $\lambda\approx1{,}21\times10^{-4}\ \text{an}^{-1}$ est la constante radioactive du carbone 14.</div>
+  <div class="xb" id="ech" style="--c:#2563eb"><span class="tag">Échauffement : limites de $\mathrm{e}^{x}$ et $\mathrm{e}^{-x}$</span><p>On a tracé ci-dessous les courbes des fonctions $x\mapsto\mathrm{e}^{x}$ et $x\mapsto\mathrm{e}^{-x}$.</p><div class="graphs" id="graphs"><div class="gr"><div class="gt">$y=\mathrm{e}^{x}$</div><svg viewBox="0 0 320 200" width="320" height="200"><line x1="0.0" y1="0" x2="0.0" y2="200" stroke="#e3e6ea"/><line x1="40.0" y1="0" x2="40.0" y2="200" stroke="#e3e6ea"/><line x1="80.0" y1="0" x2="80.0" y2="200" stroke="#e3e6ea"/><line x1="120.0" y1="0" x2="120.0" y2="200" stroke="#e3e6ea"/><line x1="160.0" y1="0" x2="160.0" y2="200" stroke="#e3e6ea"/><line x1="200.0" y1="0" x2="200.0" y2="200" stroke="#e3e6ea"/><line x1="240.0" y1="0" x2="240.0" y2="200" stroke="#e3e6ea"/><line x1="280.0" y1="0" x2="280.0" y2="200" stroke="#e3e6ea"/><line x1="320.0" y1="0" x2="320.0" y2="200" stroke="#e3e6ea"/><line x1="0" y1="184.6" x2="320" y2="184.6" stroke="#e3e6ea"/><line x1="0" y1="153.8" x2="320" y2="153.8" stroke="#e3e6ea"/><line x1="0" y1="123.1" x2="320" y2="123.1" stroke="#e3e6ea"/><line x1="0" y1="92.3" x2="320" y2="92.3" stroke="#e3e6ea"/><line x1="0" y1="61.5" x2="320" y2="61.5" stroke="#e3e6ea"/><line x1="0" y1="30.8" x2="320" y2="30.8" stroke="#e3e6ea"/><line x1="0" y1="0.0" x2="320" y2="0.0" stroke="#e3e6ea"/><line x1="0" y1="184.6" x2="320" y2="184.6" stroke="#111" stroke-width="1.3"/><line x1="160.0" y1="0" x2="160.0" y2="200" stroke="#111" stroke-width="1.3"/><text x="40.0" y="196.6" font-size="9" text-anchor="middle">-3</text><text x="80.0" y="196.6" font-size="9" text-anchor="middle">-2</text><text x="120.0" y="196.6" font-size="9" text-anchor="middle">-1</text><text x="200.0" y="196.6" font-size="9" text-anchor="middle">1</text><text x="240.0" y="196.6" font-size="9" text-anchor="middle">2</text><text x="280.0" y="196.6" font-size="9" text-anchor="middle">3</text><text x="156.0" y="156.8" font-size="9" text-anchor="end">1</text><text x="156.0" y="126.1" font-size="9" text-anchor="end">2</text><text x="156.0" y="95.3" font-size="9" text-anchor="end">3</text><text x="156.0" y="64.5" font-size="9" text-anchor="end">4</text><text x="156.0" y="33.8" font-size="9" text-anchor="end">5</text><polyline points="0.0,184.1 1.6,184.0 3.2,184.0 4.8,184.0 6.4,184.0 8.0,183.9 9.6,183.9 11.2,183.9 12.8,183.8 14.4,183.8 16.0,183.8 17.6,183.7 19.2,183.7 20.8,183.7 22.4,183.6 24.0,183.6 25.6,183.5 27.2,183.5 28.8,183.5 30.4,183.4 32.0,183.4 33.6,183.3 35.2,183.3 36.8,183.2 38.4,183.1 40.0,183.1 41.6,183.0 43.2,183.0 44.8,182.9 46.4,182.8 48.0,182.7 49.6,182.7 51.2,182.6 52.8,182.5 54.4,182.4 56.0,182.3 57.6,182.2 59.2,182.1 60.8,182.0 62.4,181.9 64.0,181.8 65.6,181.7 67.2,181.6 68.8,181.5 70.4,181.3 72.0,181.2 73.6,181.1 75.2,180.9 76.8,180.8 78.4,180.6 80.0,180.5 81.6,180.3 83.2,180.1 84.8,179.9 86.4,179.7 88.0,179.5 89.6,179.3 91.2,179.1 92.8,178.9 94.4,178.6 96.0,178.4 97.6,178.1 99.2,177.9 100.8,177.6 102.4,177.3 104.0,177.0 105.6,176.7 107.2,176.4 108.8,176.1 110.4,175.7 112.0,175.3 113.6,175.0 115.2,174.6 116.8,174.2 118.4,173.7 120.0,173.3 121.6,172.8 123.2,172.4 124.8,171.9 126.4,171.3 128.0,170.8 129.6,170.2 131.2,169.6 132.8,169.0 134.4,168.4 136.0,167.7 137.6,167.0 139.2,166.3 140.8,165.6 142.4,164.8 144.0,164.0 145.6,163.1 147.2,162.3 148.8,161.4 150.4,160.4 152.0,159.4 153.6,158.4 155.2,157.3 156.8,156.2 158.4,155.1 160.0,153.8 161.6,152.6 163.2,151.3 164.8,149.9 166.4,148.5 168.0,147.0 169.6,145.5 171.2,143.9 172.8,142.2 174.4,140.5 176.0,138.7 177.6,136.8 179.2,134.9 180.8,132.9 182.4,130.7 184.0,128.6 185.6,126.3 187.2,123.9 188.8,121.4 190.4,118.8 192.0,116.1 193.6,113.3 195.2,110.4 196.8,107.4 198.4,104.3 200.0,101.0 201.6,97.6 203.2,94.0 204.8,90.3 206.4,86.5 208.0,82.5 209.6,78.3 211.2,73.9 212.8,69.4 214.4,64.7 216.0,59.8 217.6,54.7 219.2,49.4 220.8,43.9 222.4,38.2 224.0,32.2 225.6,26.0 227.2,19.5 228.8,12.8 230.4,5.8 232.0,-1.5 233.6,-9.1" fill="none" stroke="#2563eb" stroke-width="2.5"/></svg></div><div class="gr"><div class="gt">$y=\mathrm{e}^{-x}$</div><svg viewBox="0 0 320 200" width="320" height="200"><line x1="0.0" y1="0" x2="0.0" y2="200" stroke="#e3e6ea"/><line x1="40.0" y1="0" x2="40.0" y2="200" stroke="#e3e6ea"/><line x1="80.0" y1="0" x2="80.0" y2="200" stroke="#e3e6ea"/><line x1="120.0" y1="0" x2="120.0" y2="200" stroke="#e3e6ea"/><line x1="160.0" y1="0" x2="160.0" y2="200" stroke="#e3e6ea"/><line x1="200.0" y1="0" x2="200.0" y2="200" stroke="#e3e6ea"/><line x1="240.0" y1="0" x2="240.0" y2="200" stroke="#e3e6ea"/><line x1="280.0" y1="0" x2="280.0" y2="200" stroke="#e3e6ea"/><line x1="320.0" y1="0" x2="320.0" y2="200" stroke="#e3e6ea"/><line x1="0" y1="184.6" x2="320" y2="184.6" stroke="#e3e6ea"/><line x1="0" y1="153.8" x2="320" y2="153.8" stroke="#e3e6ea"/><line x1="0" y1="123.1" x2="320" y2="123.1" stroke="#e3e6ea"/><line x1="0" y1="92.3" x2="320" y2="92.3" stroke="#e3e6ea"/><line x1="0" y1="61.5" x2="320" y2="61.5" stroke="#e3e6ea"/><line x1="0" y1="30.8" x2="320" y2="30.8" stroke="#e3e6ea"/><line x1="0" y1="0.0" x2="320" y2="0.0" stroke="#e3e6ea"/><line x1="0" y1="184.6" x2="320" y2="184.6" stroke="#111" stroke-width="1.3"/><line x1="160.0" y1="0" x2="160.0" y2="200" stroke="#111" stroke-width="1.3"/><text x="40.0" y="196.6" font-size="9" text-anchor="middle">-3</text><text x="80.0" y="196.6" font-size="9" text-anchor="middle">-2</text><text x="120.0" y="196.6" font-size="9" text-anchor="middle">-1</text><text x="200.0" y="196.6" font-size="9" text-anchor="middle">1</text><text x="240.0" y="196.6" font-size="9" text-anchor="middle">2</text><text x="280.0" y="196.6" font-size="9" text-anchor="middle">3</text><text x="156.0" y="156.8" font-size="9" text-anchor="end">1</text><text x="156.0" y="126.1" font-size="9" text-anchor="end">2</text><text x="156.0" y="95.3" font-size="9" text-anchor="end">3</text><text x="156.0" y="64.5" font-size="9" text-anchor="end">4</text><text x="156.0" y="33.8" font-size="9" text-anchor="end">5</text><polyline points="86.4,-9.1 88.0,-1.5 89.6,5.8 91.2,12.8 92.8,19.5 94.4,26.0 96.0,32.2 97.6,38.2 99.2,43.9 100.8,49.4 102.4,54.7 104.0,59.8 105.6,64.7 107.2,69.4 108.8,73.9 110.4,78.3 112.0,82.5 113.6,86.5 115.2,90.3 116.8,94.0 118.4,97.6 120.0,101.0 121.6,104.3 123.2,107.4 124.8,110.4 126.4,113.3 128.0,116.1 129.6,118.8 131.2,121.4 132.8,123.9 134.4,126.3 136.0,128.6 137.6,130.7 139.2,132.9 140.8,134.9 142.4,136.8 144.0,138.7 145.6,140.5 147.2,142.2 148.8,143.9 150.4,145.5 152.0,147.0 153.6,148.5 155.2,149.9 156.8,151.3 158.4,152.6 160.0,153.8 161.6,155.1 163.2,156.2 164.8,157.3 166.4,158.4 168.0,159.4 169.6,160.4 171.2,161.4 172.8,162.3 174.4,163.1 176.0,164.0 177.6,164.8 179.2,165.6 180.8,166.3 182.4,167.0 184.0,167.7 185.6,168.4 187.2,169.0 188.8,169.6 190.4,170.2 192.0,170.8 193.6,171.3 195.2,171.9 196.8,172.4 198.4,172.8 200.0,173.3 201.6,173.7 203.2,174.2 204.8,174.6 206.4,175.0 208.0,175.3 209.6,175.7 211.2,176.1 212.8,176.4 214.4,176.7 216.0,177.0 217.6,177.3 219.2,177.6 220.8,177.9 222.4,178.1 224.0,178.4 225.6,178.6 227.2,178.9 228.8,179.1 230.4,179.3 232.0,179.5 233.6,179.7 235.2,179.9 236.8,180.1 238.4,180.3 240.0,180.5 241.6,180.6 243.2,180.8 244.8,180.9 246.4,181.1 248.0,181.2 249.6,181.3 251.2,181.5 252.8,181.6 254.4,181.7 256.0,181.8 257.6,181.9 259.2,182.0 260.8,182.1 262.4,182.2 264.0,182.3 265.6,182.4 267.2,182.5 268.8,182.6 270.4,182.7 272.0,182.7 273.6,182.8 275.2,182.9 276.8,183.0 278.4,183.0 280.0,183.1 281.6,183.1 283.2,183.2 284.8,183.3 286.4,183.3 288.0,183.4 289.6,183.4 291.2,183.5 292.8,183.5 294.4,183.5 296.0,183.6 297.6,183.6 299.2,183.7 300.8,183.7 302.4,183.7 304.0,183.8 305.6,183.8 307.2,183.8 308.8,183.9 310.4,183.9 312.0,183.9 313.6,184.0 315.2,184.0 316.8,184.0 318.4,184.0 320.0,184.1" fill="none" stroke="#ea580c" stroke-width="2.5"/></svg></div></div><div class="ex" id="ce1"><div class="q" id="qe1"><b>1.</b> Par lecture graphique, conjecturer : &nbsp; $\displaystyle\lim_{x\to+\infty}\mathrm{e}^{x}=$ <span class="slot"><span class="dots"></span><span class="rv inl" id="re11">\(+\infty\)</span></span> &nbsp;&nbsp; $\displaystyle\lim_{x\to-\infty}\mathrm{e}^{x}=$ <span class="slot"><span class="dots"></span><span class="rv inl" id="re12">\(0\)</span></span></div></div><div class="ex" id="ce2"><div class="q" id="qe2"><b>2.</b> De même : &nbsp; $\displaystyle\lim_{x\to+\infty}\mathrm{e}^{-x}=$ <span class="slot"><span class="dots"></span><span class="rv inl" id="re21">\(0\)</span></span> &nbsp;&nbsp; $\displaystyle\lim_{x\to-\infty}\mathrm{e}^{-x}=$ <span class="slot"><span class="dots"></span><span class="rv inl" id="re22">\(+\infty\)</span></span></div></div><div class="ex" id="ce3"><div class="q" id="qe3"><b>3.</b> Quelle droite est asymptote à chacune des deux courbes ? Préciser en $+\infty$ ou en $-\infty$.</div><div class="zone"><div class="ln"><span class="rv" id="re31">La droite d'équation \(y=0\) (l'axe des abscisses) :</span></div><div class="ln"><span class="rv" id="re32">asymptote à la courbe de \(\mathrm{e}^{x}\) en \(-\infty\), et à celle de \(\mathrm{e}^{-x}\) en \(+\infty\).</span></div></div></div><div class="ex" id="ce4"><div class="q" id="qe4"><b>4.</b> Retrouver $\displaystyle\lim_{x\to+\infty}\mathrm{e}^{-x}$ à l'aide d'une limite de fonction composée.</div><div class="zone"><div class="ln"><span class="rv" id="re41">Si \(x\to+\infty\), alors \(-x\to-\infty\), et \(\displaystyle\lim_{X\to-\infty}\mathrm{e}^{X}=0\)</span></div><div class="ln"><span class="rv" id="re42">donc \(\displaystyle\lim_{x\to+\infty}\mathrm{e}^{-x}=0\) par composée.</span></div></div></div><div class="ex" id="ce5"><div class="q" id="qe5"><b>5.</b> Soit $\lambda>0$. En déduire $\displaystyle\lim_{t\to+\infty}\mathrm{e}^{-\lambda t}$.</div><div class="zone"><div class="ln"><span class="rv" id="re51">\(\lambda>0\) : si \(t\to+\infty\), alors \(-\lambda t\to-\infty\)</span></div><div class="ln"><span class="rv" id="re52">donc \(\displaystyle\lim_{t\to+\infty}\mathrm{e}^{-\lambda t}=0\) par composée.</span></div></div></div></div>
+  <div class="foot"><span>S6MA5 - Chap 4 - Limites de fonctions</span><span>Activité carbone 14 – 1/2</span><span>novembre 2026</span></div>
+</section>
+<section class="page" id="verso">
+  <div class="xb" id="pA" style="--c:#ea580c"><span class="tag">Partie A : étude de la fonction $C$</span><div class="ex" id="cA1"><div class="q" id="qA1"><b>1.</b> Déterminer les variations de la fonction $C$ sur $[0\,;+\infty[$.</div><div class="zone"><div class="ln"><span class="rv" id="rA11">\(C'(t)=C_0\times(-\lambda)\,\mathrm{e}^{-\lambda t}=-\lambda C_0\,\mathrm{e}^{-\lambda t}\)</span></div><div class="ln"><span class="rv" id="rA12">Or \(\lambda>0\), \(C_0>0\) et \(\mathrm{e}^{-\lambda t}>0\), donc \(C'(t)<0\) :</span></div><div class="ln"><span class="rv" id="rA13">\(C\) est strictement décroissante sur \([0\,;+\infty[\).</span></div></div></div><div class="ex" id="cA2"><div class="q" id="qA2"><b>2.</b> Calculer $\displaystyle\lim_{t\to+\infty}C(t)$. Interpréter graphiquement.</div><div class="zone"><div class="ln"><span class="rv" id="rA21">D'après l'échauffement, \(\displaystyle\lim_{t\to+\infty}\mathrm{e}^{-\lambda t}=0\),</span></div><div class="ln"><span class="rv" id="rA22">donc \(\displaystyle\lim_{t\to+\infty}C(t)=C_0\times0=0\) par produit.</span></div><div class="ln"><span class="rv" id="rA23">L'axe des abscisses est asymptote horizontale à la courbe de \(C\) en \(+\infty\).</span></div></div></div><div class="ex" id="cA3"><div class="q" id="qA3"><b>3.</b> En déduire le tableau de variations de $C$ sur $[0\,;+\infty[$.</div><div class="tv"><table><tr><td class="h">$t$</td><td><span style="float:left">$0$</span><span style="float:right">$+\infty$</span></td></tr>
+<tr><td class="h">$C(t)$</td><td class="vc"><span class="rv tc0" id="rA31">\(C_0\)</span><span class="rv tarr" id="rA32"><svg width="210" height="46"><line x1="4" y1="6" x2="200" y2="40" stroke="#c8102e" stroke-width="2.2"/><polygon points="200,40 188,40 194,30" fill="#c8102e"/></svg></span><span class="rv t00" id="rA33">\(0\)</span></td></tr></table></div></div><div class="ex" id="cA4"><div class="q" id="qA4"><b>4.</b> Pourquoi est-on sûr que la concentration finira par devenir inférieure à n'importe quel seuil strictement positif ?</div><div class="zone"><div class="ln"><span class="rv" id="rA41">\(C\) est décroissante et tend vers \(0\) :</span></div><div class="ln"><span class="rv" id="rA42">\(C(t)\) finit par passer sous tout seuil \(Y>0\), et y reste.</span></div></div></div></div><div class="xb" id="pB" style="--c:#16a34a"><span class="tag">Partie B : recherche de seuil au tableur</span><p>Un fossile a été découvert : l'échantillon prélevé présente une concentration de carbone 14 de $3\times10^{-14}$. On souhaite le dater.</p><div class="ex" id="cB1"><div class="q" id="qB1"><b>1.</b> Ouvrir un tableur. Dans les colonnes A et B, dresser le tableau de valeurs de la fonction $C$ pour $t$ allant de $0$ à $30\,000$ avec un pas de $1\,000$.</div><div class="pouce"><b>Coup de pouce</b> &nbsp; Dans un tableur, $\mathrm{e}^{X}$ s'écrit <code>EXP(X)</code>, où X est un nombre ou une référence de case. Par exemple, en B2 : <code>=10^(-12)*EXP(-1,21*10^(-4)*A2)</code>, puis recopier vers le bas.</div><div class="zone"><div class="ln"><span class="rv" id="rB11">Contrôle : \(C(0)=10^{-12}\) et \(C(10\,000)\approx2{,}98\times10^{-13}\).</span></div></div></div><div class="ex" id="cB2"><div class="q" id="qB2"><b>2.</b> À l'aide du tableau, déterminer au millier près la valeur du seuil $t_0$ à partir duquel $C(t)\leqslant3\times10^{-14}$ pour $t\geqslant t_0$. Ce seuil $t_0$ est le temps écoulé depuis la mort de l'organisme fossilisé.</div><div class="zone"><div class="ln"><span class="rv" id="rB21">\(C(28\,000)\approx3{,}38\times10^{-14}>3\times10^{-14}\)</span></div><div class="ln"><span class="rv" id="rB22">\(C(29\,000)\approx2{,}99\times10^{-14}\leqslant3\times10^{-14}\)</span></div><div class="ln"><span class="rv" id="rB23">donc \(t_0=29\,000\) ans au millier près.</span></div></div></div><div class="ex" id="cB3"><div class="q" id="qB3"><b>3.</b> Affiner le tableau (entre $28\,000$ et $29\,000$, avec des pas plus petits) pour déterminer le temps écoulé depuis la mort à l'année près.</div><div class="zone"><div class="ln"><span class="rv" id="rB31">\(C(28\,979)\approx3{,}0003\times10^{-14}\) et \(C(28\,980)\approx2{,}9999\times10^{-14}\)</span></div><div class="ln"><span class="rv" id="rB32">L'organisme est mort il y a environ \(28\,980\) ans.</span></div></div></div><div class="ex" id="cB4"><div class="q" id="qB4"><b>4.</b> <b>Pour aller plus loin.</b> Au bout de combien d'années la concentration de carbone 14 a-t-elle diminué de moitié ? Cette durée s'appelle la <i>demi-vie</i> du carbone 14.</div><div class="zone"><div class="ln"><span class="rv" id="rB41">On cherche \(t\) tel que \(C(t)\leqslant\dfrac{C_0}{2}=5\times10^{-13}\).</span></div><div class="ln"><span class="rv" id="rB42">\(C(5\,728)>5\times10^{-13}\geqslant C(5\,729)\) : demi-vie d'environ \(5\,730\) ans.</span></div></div></div></div>
+  <div class="foot"><span>S6MA5 - Chap 4 - Limites de fonctions</span><span>Activité carbone 14 – 2/2</span><span>novembre 2026</span></div>
+</section>
+</div></div>
+<div id="bar">
+  <span id="lab">…</span><span id="cnt"></span><span id="prog"><i></i></span>
+  <button id="bPrev">◀ Préc.</button><button id="bNext">Suiv. ▶</button>
+  <button id="bAll">Vue d'ensemble</button><button id="bFs">Plein écran</button>
+</div>
+</div>
+<script>
+{
+const stage=document.getElementById('stage'),world=document.getElementById('world');
+const steps=[{"focus": "all", "label": "Vue d'ensemble"}, {"focus": "recto", "label": "Recto"}, {"focus": "ctx", "box": "ctx", "label": "Le modèle : C(t) = C₀ e^(−λt)"}, {"focus": "ech", "box": "ech", "label": "Échauffement : limites de eˣ et e⁻ˣ"}, {"focus": "ce1", "box": "ce1", "hl": "qe1", "label": "Échauffement – question 1"}, {"focus": "ce1", "box": "ce1", "hl": "qe1", "reveal": "re11", "label": "Échauffement – question 1"}, {"focus": "ce1", "box": "ce1", "hl": "qe1", "reveal": "re12", "label": "Échauffement – question 1"}, {"focus": "ce2", "box": "ce2", "hl": "qe2", "label": "Échauffement – question 2"}, {"focus": "ce2", "box": "ce2", "hl": "qe2", "reveal": "re21", "label": "Échauffement – question 2"}, {"focus": "ce2", "box": "ce2", "hl": "qe2", "reveal": "re22", "label": "Échauffement – question 2"}, {"focus": "ce3", "box": "ce3", "hl": "qe3", "label": "Échauffement – question 3"}, {"focus": "ce3", "box": "ce3", "hl": "qe3", "reveal": "re31", "label": "Échauffement – question 3"}, {"focus": "ce3", "box": "ce3", "hl": "qe3", "reveal": "re32", "label": "Échauffement – question 3"}, {"focus": "ce4", "box": "ce4", "hl": "qe4", "label": "Échauffement – question 4"}, {"focus": "ce4", "box": "ce4", "hl": "qe4", "reveal": "re41", "label": "Échauffement – question 4"}, {"focus": "ce4", "box": "ce4", "hl": "qe4", "reveal": "re42", "label": "Échauffement – question 4"}, {"focus": "ce5", "box": "ce5", "hl": "qe5", "label": "Échauffement – question 5"}, {"focus": "ce5", "box": "ce5", "hl": "qe5", "reveal": "re51", "label": "Échauffement – question 5"}, {"focus": "ce5", "box": "ce5", "hl": "qe5", "reveal": "re52", "label": "Échauffement – question 5"}, {"focus": "verso", "label": "Verso"}, {"focus": "pA", "box": "pA", "label": "Partie A : étude de C"}, {"focus": "cA1", "box": "cA1", "hl": "qA1", "label": "Partie A – question 1"}, {"focus": "cA1", "box": "cA1", "hl": "qA1", "reveal": "rA11", "label": "Partie A – question 1"}, {"focus": "cA1", "box": "cA1", "hl": "qA1", "reveal": "rA12", "label": "Partie A – question 1"}, {"focus": "cA1", "box": "cA1", "hl": "qA1", "reveal": "rA13", "label": "Partie A – question 1"}, {"focus": "cA2", "box": "cA2", "hl": "qA2", "label": "Partie A – question 2"}, {"focus": "cA2", "box": "cA2", "hl": "qA2", "reveal": "rA21", "label": "Partie A – question 2"}, {"focus": "cA2", "box": "cA2", "hl": "qA2", "reveal": "rA22", "label": "Partie A – question 2"}, {"focus": "cA2", "box": "cA2", "hl": "qA2", "reveal": "rA23", "label": "Partie A – question 2"}, {"focus": "cA3", "box": "cA3", "hl": "qA3", "label": "Partie A – question 3"}, {"focus": "cA3", "box": "cA3", "hl": "qA3", "reveal": "rA31", "label": "Partie A – question 3"}, {"focus": "cA3", "box": "cA3", "hl": "qA3", "reveal": "rA32", "label": "Partie A – question 3"}, {"focus": "cA3", "box": "cA3", "hl": "qA3", "reveal": "rA33", "label": "Partie A – question 3"}, {"focus": "cA4", "box": "cA4", "hl": "qA4", "label": "Partie A – question 4"}, {"focus": "cA4", "box": "cA4", "hl": "qA4", "reveal": "rA41", "label": "Partie A – question 4"}, {"focus": "cA4", "box": "cA4", "hl": "qA4", "reveal": "rA42", "label": "Partie A – question 4"}, {"focus": "pB", "box": "pB", "label": "Partie B : seuil au tableur"}, {"focus": "cB1", "box": "cB1", "hl": "qB1", "label": "Partie B – question 1"}, {"focus": "cB1", "box": "cB1", "hl": "qB1", "reveal": "rB11", "label": "Partie B – question 1"}, {"focus": "cB2", "box": "cB2", "hl": "qB2", "label": "Partie B – question 2"}, {"focus": "cB2", "box": "cB2", "hl": "qB2", "reveal": "rB21", "label": "Partie B – question 2"}, {"focus": "cB2", "box": "cB2", "hl": "qB2", "reveal": "rB22", "label": "Partie B – question 2"}, {"focus": "cB2", "box": "cB2", "hl": "qB2", "reveal": "rB23", "label": "Partie B – question 2"}, {"focus": "cB3", "box": "cB3", "hl": "qB3", "label": "Partie B – question 3"}, {"focus": "cB3", "box": "cB3", "hl": "qB3", "reveal": "rB31", "label": "Partie B – question 3"}, {"focus": "cB3", "box": "cB3", "hl": "qB3", "reveal": "rB32", "label": "Partie B – question 3"}, {"focus": "cB4", "box": "cB4", "hl": "qB4", "label": "Partie B – question 4"}, {"focus": "cB4", "box": "cB4", "hl": "qB4", "reveal": "rB41", "label": "Partie B – question 4"}, {"focus": "cB4", "box": "cB4", "hl": "qB4", "reveal": "rB42", "label": "Partie B – question 4"}, {"focus": "all", "label": "Correction terminée"}];
+const revealAt={};steps.forEach((s,i)=>{if(s.reveal)revealAt[s.reveal]=i;});
+const N=steps.length;let cur=0,overview=false;
+function box(el){let x=0,y=0,e=el;while(e&&e!==world){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}return {x:x,y:y,w:el.offsetWidth,h:el.offsetHeight};}
+function pad(r,p){return {x:r.x-p,y:r.y-p,w:r.w+2*p,h:r.h+2*p};}
+function rectOf(id){
+  if(id==='all'){const a=box(document.getElementById('recto')),b=box(document.getElementById('verso'));return pad({x:0,y:0,w:b.x+b.w,h:Math.max(a.h,b.h)},30);}
+  return pad(box(document.getElementById(id)),id==='recto'||id==='verso'?24:14);
+}
+function frame(id){
+  const r=rectOf(id),st=stage.getBoundingClientRect(),m=20;
+  const sc=Math.min((st.width-2*m)/r.w,(st.height-2*m)/r.h,4);
+  const tx=st.width/2-(r.x+r.w/2)*sc,ty=st.height/2-(r.y+r.h/2)*sc;
+  world.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
+}
+function fit(){document.querySelectorAll('.rv').forEach(r=>{r.style.fontSize='';const w=r.parentNode.clientWidth;let f=18;while(r.scrollWidth>w&&f>12){f-=1;r.style.fontSize=f+'px';}});}
+function render(anim){
+  const s=steps[cur];
+  if(!anim)world.classList.add('noanim');
+  document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  if(s.box)document.getElementById(s.box).classList.add('focus');
+  if(s.hl)document.getElementById(s.hl).classList.add('hl');
+  for(const id in revealAt)document.getElementById(id).classList.toggle('shown',revealAt[id]<=cur);
+  frame(s.focus);
+  if(!anim){void world.offsetWidth;world.classList.remove('noanim');}
+  document.getElementById('lab').textContent=s.label;
+  document.getElementById('cnt').textContent=(cur+1)+' / '+N;
+  document.querySelector('#prog i').style.width=(100*cur/(N-1))+'%';
+  try{history.replaceState(null,'','#e'+(cur+1));}catch(e){}
+}
+function go(n){overview=false;n=Math.max(0,Math.min(N-1,n));if(n===cur){render(true);return;}cur=n;render(true);}
+function toggleAll(){if(overview){overview=false;render(true);}else{overview=true;frame('all');document.getElementById('lab').textContent='Vue d’ensemble';}}
+function fs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
+function readHash(){const m=/^#e(\d+)$/.exec(location.hash);return m?Math.max(0,Math.min(N-1,parseInt(m[1],10)-1)):0;}
+document.addEventListener('keydown',e=>{const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='Enter'||k==='PageDown'){e.preventDefault();go(cur+1);}
+  else if(k==='ArrowLeft'||k==='Backspace'||k==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(k==='Home'){go(0);}else if(k==='End'){go(N-1);}
+  else if(k==='o'||k==='O'){toggleAll();}else if(k==='f'||k==='F'){fs();}});
+stage.addEventListener('click',e=>{if(e.shiftKey)go(cur-1);else go(cur+1);});
+document.getElementById('bPrev').onclick=()=>go(cur-1);
+document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bAll').onclick=toggleAll;
+document.getElementById('bFs').onclick=fs;
+window.addEventListener('hashchange',()=>{const n=readHash();if(n!==cur){cur=n;render(true);}});
+let started=false,ready=0;
+function start(){fit();cur=readHash();render(false);if(started)return;started=true;
+  try{new ResizeObserver(()=>frame(overview?'all':steps[cur].focus)).observe(stage);}catch(e){}}
+function one(){if(++ready>=2)start();}
+window.__mjDone=one;
+(document.fonts?document.fonts.ready:Promise.resolve()).then(one);
+setTimeout(()=>{if(!started)start();},4000);
+cur=readHash();render(false);
+}
+</script>
+</body>
+</html>

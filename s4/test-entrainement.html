@@ -1,0 +1,323 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Correction Test entraînement S4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: classroom projection
+   IDEA the students' own test sheet on the desk, corrected live in red pen
+   PICTURE the two A4 pages, camera zooming exercise by exercise
+   COLOUR desk #20252d, white paper, teal #1F6F8B tags, red pen #c8102e, yellow highlight
+   TYPE Helvetica for the sheet, STIX Two for maths, Caveat for the red pen
+   LAYOUT stage fills the screen, control bar at the bottom */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#20252d;color:#e8eaed;font:14px/1.4 Helvetica,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.noanim{transition:none}
+.page{position:absolute;top:0;width:794px;min-height:1123px;background:#fff;color:#1a1a1a;padding:34px 57px;box-shadow:0 10px 40px rgba(0,0,0,.5);font-size:14px}
+#recto{left:0}#verso{left:874px}
+.ban{background:#1F6F8B;color:#fff;border-radius:11px;padding:9px 15px;display:flex;justify-content:space-between;align-items:flex-start}
+.ban b{font-size:19px;display:block}.ban small{font-size:11.5px;opacity:.9}
+.meta{display:flex;justify-content:space-between;font-size:12px;margin:8px 0 2px}
+.ex{margin-top:9px;padding:4px 6px;margin-left:-6px;margin-right:-6px;border-radius:8px;outline:3px solid transparent;outline-offset:2px;transition:outline-color .3s}
+.ex.focus{outline-color:#3b82f6}
+.tag{display:inline-block;background:#1F6F8B;color:#fff;font-weight:bold;border-radius:6px;padding:2px 7px;margin-right:8px}
+.tt{color:#1F6F8B;font-weight:bold}
+.ex p{margin:4px 0}
+ol,ul{margin:4px 0;padding-left:26px}li{margin:1px 0}
+.q{border-radius:4px;padding:1px 3px;transition:background .3s}
+.q.hl{background:#fde68a}
+.disp{display:flex;justify-content:center;gap:52px;margin:6px 0;font-family:"STIX Two Text",Georgia,serif;font-size:17px;align-items:center;flex-wrap:wrap}
+.m{font-family:"STIX Two Text",Georgia,serif;font-size:1.12em}
+.m i,.disp i{font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .1em}
+.fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .2em .05em}
+.fr>span:last-child{padding:.05em .2em 0}
+.sq{border-top:1.3px solid currentColor;padding:0 .08em;margin-left:.02em}
+.zone{position:relative;margin-top:6px;border:1px solid #9dc4d6;border-radius:5px;background-color:#fff;background-image:linear-gradient(#e6e6e6 1px,transparent 1px),linear-gradient(90deg,#e6e6e6 1px,transparent 1px);background-size:18.9px 18.9px;padding:8px 14px}
+.pen{font-family:Caveat,cursive;font-weight:700;color:#c8102e;font-size:23px;line-height:1.25}
+.rv{display:block;width:fit-content;padding-right:.15em;clip-path:inset(-12px 100% -12px 0);transition:clip-path .7s ease}
+.rv.shown{clip-path:inset(-12px -.4em -12px -.3em)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
+.qcm{display:flex;justify-content:space-between;padding:2px 60px 6px 22px}
+.opt{position:relative;padding:0 4px}
+.circ{position:absolute;left:-10px;top:-9px;width:calc(100% + 30px);height:36px;display:block}
+#bar{display:flex;align-items:center;gap:12px;padding:10px max(16px,2vw);background:#161a20;border-top:1px solid #2e343d}
+#lab{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cnt{font-variant-numeric:tabular-nums;color:#9aa3ae;font-size:13px}
+#prog{width:180px;height:6px;background:#2e343d;border-radius:3px;overflow:hidden}
+#prog div{height:100%;background:#3b82f6;width:0;transition:width .4s}
+#bar button{background:#2b313a;color:#e8eaed;border:1px solid #3d4550;border-radius:7px;padding:8px 13px;font:14px Helvetica,Arial,sans-serif;cursor:pointer}
+#bar button:hover{background:#353c47}
+@media(max-width:700px){#prog{display:none}#bar button{padding:7px 9px}}
+</style>
+
+<div id="stage"><div id="world">
+
+<!-- ================= RECTO ================= -->
+<div class="page" id="recto">
+ <div class="ban"><div><b>Test d'entraînement — S4 Mathématiques</b><small>Calcul numérique · racines carrées · puissances · probabilités · PGCD</small></div><small>45 min</small></div>
+ <div class="meta"><span>Nom : ......................................................</span><span>Classe : ..................</span><span>Date : ..................</span></div>
+
+ <div class="ex" id="ex1">
+  <span class="tag">Exercice 1</span><span class="tt">Partage et PGCD</span>
+  <p>Une boulangère a préparé 378 croissants et 270 pains au chocolat. Elle veut composer des plateaux tous identiques (même nombre de croissants et même nombre de pains au chocolat) en utilisant toutes ses viennoiseries.</p>
+  <ol type="a">
+   <li><span class="q" id="q1a">Décompose 378 et 270 en produit de facteurs premiers.</span></li>
+   <li><span class="q" id="q1b">Quel est le plus grand nombre de plateaux qu'elle peut composer ?</span></li>
+   <li><span class="q" id="q1c">Combien de croissants et de pains au chocolat y aura-t-il sur chaque plateau ?</span></li>
+  </ol>
+  <div class="zone pen" style="min-height:181px">
+   <span class="rv" id="c1a">a) 378 = 2 × 3³ × 7 &nbsp;&nbsp;;&nbsp;&nbsp; 270 = 2 × 3³ × 5</span>
+   <span class="rv" id="c1b">b) PGCD = 2 × 3³ = 54 &nbsp;→ 54 plateaux</span>
+   <span class="rv" id="c1c">c) 378 ÷ 54 = 7 croissants &nbsp;;&nbsp; 270 ÷ 54 = 5 pains au chocolat</span>
+  </div>
+ </div>
+
+ <div class="ex" id="ex2">
+  <span class="tag">Exercice 2</span><span class="tt">Puissances</span>
+  <p>Écris les expressions suivantes avec uniquement des exposants positifs (<i class="m">x</i> et <i class="m">y</i> sont non nuls). Calcule quand c'est possible.</p>
+  <div class="disp">
+   <span class="q" id="q2a">a) <span class="fr"><span>2<sup>3</sup> × 2<sup>2</sup></span><span>2<sup>−2</sup></span></span></span>
+   <span class="q" id="q2b">b) <span class="fr"><span>(−2<i>x</i><sup>5</sup><i>y</i><sup>3</sup>)<sup>2</sup></span><span>8<i>x</i><sup>7</sup><i>y</i><sup>9</sup></span></span></span>
+   <span class="q" id="q2c">c) <span class="fr"><span>10<sup>9</sup> × 42 × 10<sup>−14</sup></span><span>14 × 10<sup>−3</sup></span></span></span>
+  </div>
+  <div class="zone pen" style="min-height:208px">
+   <span class="rv" id="c2a">a) <span class="fr"><span>2<sup>5</sup></span><span>2<sup>−2</sup></span></span> = 2<sup>5+2</sup> = 2<sup>7</sup> = 128</span>
+   <span class="rv" id="c2b">b) <span class="fr"><span>4x<sup>10</sup>y<sup>6</sup></span><span>8x<sup>7</sup>y<sup>9</sup></span></span> = <span class="fr"><span>1</span><span>2</span></span>x<sup>3</sup>y<sup>−3</sup> = <span class="fr"><span>x<sup>3</sup></span><span>2y<sup>3</sup></span></span></span>
+   <span class="rv" id="c2c">c) <span class="fr"><span>42</span><span>14</span></span> × 10<sup>9−14+3</sup> = 3 × 10<sup>−2</sup> = 0,03</span>
+  </div>
+ </div>
+
+ <div class="ex" id="ex3">
+  <span class="tag">Exercice 3</span><span class="tt">Racines carrées dans ℝ</span>
+  <p>Calcule les expressions suivantes dans ℝ, quand c'est possible.</p>
+  <div class="disp" style="gap:44px">
+   <span class="q" id="q3a">a) √<span class="sq">−81</span></span>
+   <span class="q" id="q3b">b) (√<span class="sq">11</span>)<sup>2</sup> − 5</span>
+   <span class="q" id="q3c">c) √<span class="sq">36 + 64</span></span>
+   <span class="q" id="q3d">d) −√<span class="sq"><span class="fr"><span>50</span><span>2</span></span></span></span>
+  </div>
+  <div class="zone pen cols" style="min-height:106px">
+   <span class="rv" id="c3a">a) impossible (−81 &lt; 0)</span>
+   <span class="rv" id="c3b">b) 11 − 5 = 6</span>
+   <span class="rv" id="c3c">c) √<span class="sq">100</span> = 10</span>
+   <span class="rv" id="c3d">d) −√<span class="sq">25</span> = −5</span>
+  </div>
+ </div>
+</div>
+
+<!-- ================= VERSO ================= -->
+<div class="page" id="verso">
+ <div class="ex" id="ex4" style="margin-top:0">
+  <span class="tag">Exercice 4</span><span class="tt">Probabilités</span>
+  <p>Une jardinerie achète ses sachets de graines à deux fournisseurs.</p>
+  <ul>
+   <li>Le fournisseur 1 livre 65 % des sachets ; parmi eux, 4 % contiennent des graines qui ne germent pas.</li>
+   <li>Le fournisseur 2 livre le reste ; parmi ses sachets, 12 % contiennent des graines qui ne germent pas.</li>
+  </ul>
+  <p>On choisit un sachet au hasard. On note <i class="m">F</i> : « le sachet vient du fournisseur 1 » et <i class="m">N</i> : « les graines ne germent pas ».</p>
+  <ol type="a">
+   <li><span class="q" id="q4a">Représente la situation par un arbre pondéré.</span></li>
+   <li><span class="q" id="q4b">Calcule la probabilité que le sachet vienne du fournisseur 1 et que ses graines ne germent pas.</span></li>
+   <li><span class="q" id="q4c">Calcule la probabilité que les graines ne germent pas.</span></li>
+   <li><span class="q" id="q4d">Décris l'événement contraire de <i class="m">N</i> par une phrase et calcule sa probabilité.</span></li>
+  </ol>
+  <div class="zone pen" style="min-height:166px;display:grid;grid-template-columns:250px 1fr;gap:10px">
+   <svg class="rv" id="c4a" viewBox="0 0 250 160" width="250" height="160" style="font-family:Caveat,cursive;font-weight:700;font-size:19px" fill="#c8102e" stroke="none">
+    <g stroke="#c8102e" stroke-width="2" fill="none" stroke-linecap="round">
+     <path d="M8 80 L88 34"/><path d="M8 80 L88 126"/>
+     <path d="M110 34 L188 14"/><path d="M110 34 L188 54"/>
+     <path d="M110 126 L188 106"/><path d="M110 126 L188 146"/>
+    </g>
+    <text x="30" y="46">0,65</text><text x="30" y="128">0,35</text>
+    <text x="92" y="40">F</text><text x="92" y="132">F̄</text>
+    <text x="128" y="16">0,04</text><text x="128" y="62">0,96</text>
+    <text x="128" y="108">0,12</text><text x="128" y="155">0,88</text>
+    <text x="194" y="20">N</text><text x="194" y="60">N̄</text>
+    <text x="194" y="112">N</text><text x="194" y="152">N̄</text>
+   </svg>
+   <div style="font-size:21px">
+    <span class="rv" id="c4b">b) P(F et N) = 0,65 × 0,04 = 0,026</span>
+    <span class="rv" id="c4c">c) P(N) = 0,026 + 0,35 × 0,12</span>
+    <span class="rv" id="c4c2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 0,026 + 0,042 = 0,068</span>
+    <span class="rv" id="c4d">d) N̄ : « les graines germent »</span>
+    <span class="rv" id="c4d2">&nbsp;&nbsp;&nbsp;&nbsp;P(N̄) = 1 − 0,068 = 0,932</span>
+   </div>
+  </div>
+ </div>
+
+ <div class="ex" id="ex5">
+  <span class="tag">Exercice 5</span><span class="tt">QCM</span>
+  <p>Entoure la bonne réponse. Aucune justification n'est attendue.</p>
+  <div><span class="q" id="q5a">a) Le quart de <span class="m">4<sup>30</sup></span> vaut :</span></div>
+  <div class="qcm m">
+   <span class="opt">A. 4<sup>29</sup><svg class="circ rv" id="c5a" viewBox="0 0 100 36" preserveAspectRatio="none"><ellipse cx="50" cy="18" rx="46" ry="14" fill="none" stroke="#c8102e" stroke-width="2.6"/></svg></span>
+   <span>B. 1<sup>30</sup></span><span>C. 4<sup>31</sup></span><span>D. 4<sup>7,5</sup></span><span>E. autre</span>
+  </div>
+  <div><span class="q" id="q5b">b) Le nombre <span class="m">3,206 · 10<sup>−3</sup></span> est égal à :</span></div>
+  <div class="qcm m">
+   <span class="opt">A. 0,003206<svg class="circ rv" id="c5b" viewBox="0 0 100 36" preserveAspectRatio="none"><ellipse cx="50" cy="18" rx="47" ry="14" fill="none" stroke="#c8102e" stroke-width="2.6"/></svg></span>
+   <span>B. 0,0003206</span><span>C. −3206</span><span>D. −0,003206</span><span>E. autre</span>
+  </div>
+ </div>
+
+ <div class="ex" id="ex6">
+  <span class="tag">Exercice 6</span><span class="tt">Racines carrées : simplifier et réduire</span>
+  <p>Calcule et réduis. Donne les réponses sous la forme la plus simple possible, avec un dénominateur rationnel.</p>
+  <div class="disp">
+   <span class="q" id="q6a">a) <span class="fr"><span>√<span class="sq">3</span></span><span>√<span class="sq">50</span></span></span></span>
+   <span class="q" id="q6b">b) −5√<span class="sq">18</span> − 2√<span class="sq">32</span> − √<span class="sq">45</span></span>
+   <span class="q" id="q6c">c) −3√<span class="sq">8</span>(√<span class="sq">12</span> − 5√<span class="sq">2</span>)</span>
+  </div>
+  <div class="zone pen" style="min-height:132px">
+   <span class="rv" id="c6a">a) <span class="fr"><span>√<span class="sq">3</span></span><span>5√<span class="sq">2</span></span></span> = <span class="fr"><span>√<span class="sq">3</span> × √<span class="sq">2</span></span><span>5 × 2</span></span> = <span class="fr"><span>√<span class="sq">6</span></span><span>10</span></span></span>
+   <span class="rv" id="c6b">b) −15√<span class="sq">2</span> − 8√<span class="sq">2</span> − 3√<span class="sq">5</span> = −23√<span class="sq">2</span> − 3√<span class="sq">5</span></span>
+   <span class="rv" id="c6c">c) −6√<span class="sq">2</span>(2√<span class="sq">3</span> − 5√<span class="sq">2</span>) = −12√<span class="sq">6</span> + 30 × 2 = −12√<span class="sq">6</span> + 60</span>
+  </div>
+ </div>
+
+ <div class="ex" id="ex7">
+  <span class="tag">Exercice 7</span><span class="tt">Fractions</span>
+  <p>Effectue et donne le résultat sous forme d'une fraction irréductible.</p>
+  <div class="disp" style="gap:80px">
+   <span class="q" id="q7a">A = 5 − (<span class="fr"><span>2</span><span>3</span></span> + <span class="fr"><span>7</span><span>6</span></span>)</span>
+   <span class="q" id="q7b">B = <span class="fr"><span><span class="fr"><span>2</span><span>5</span></span> × <span class="fr"><span>15</span><span>4</span></span></span><span><span class="fr"><span>3</span><span>4</span></span> − <span class="fr"><span>1</span><span>3</span></span></span></span> − <span class="fr"><span>1</span><span>2</span></span></span>
+  </div>
+  <div class="zone pen cols" style="min-height:150px;font-size:21px;grid-template-columns:1fr 1.25fr">
+   <div>
+    <span class="rv" id="c7a1">A = <span class="fr"><span>30</span><span>6</span></span> − (<span class="fr"><span>4</span><span>6</span></span> + <span class="fr"><span>7</span><span>6</span></span>)</span>
+    <span class="rv" id="c7a2">A = <span class="fr"><span>30</span><span>6</span></span> − <span class="fr"><span>11</span><span>6</span></span> = <span class="fr"><span>19</span><span>6</span></span></span>
+   </div>
+   <div>
+    <span class="rv" id="c7b1">num. <span class="fr"><span>30</span><span>20</span></span> = <span class="fr"><span>3</span><span>2</span></span> ; dén. <span class="fr"><span>9</span><span>12</span></span> − <span class="fr"><span>4</span><span>12</span></span> = <span class="fr"><span>5</span><span>12</span></span></span>
+    <span class="rv" id="c7b2"><span class="fr"><span>3</span><span>2</span></span> × <span class="fr"><span>12</span><span>5</span></span> = <span class="fr"><span>18</span><span>5</span></span></span>
+    <span class="rv" id="c7b3">B = <span class="fr"><span>36</span><span>10</span></span> − <span class="fr"><span>5</span><span>10</span></span> = <span class="fr"><span>31</span><span>10</span></span></span>
+   </div>
+  </div>
+ </div>
+</div>
+
+</div></div>
+
+<div id="bar">
+ <span id="lab"></span><span id="cnt"></span><div id="prog"><div></div></div>
+ <button id="bp">◀ Préc.</button><button id="bn">Suiv. ▶</button><button id="bo">Vue d'ensemble</button><button id="bf">Plein écran</button>
+</div>
+
+<script>
+{
+const S=(focus,label,o)=>Object.assign({focus,label},o||{});
+const steps=[
+ S('all','Test d\'entraînement — vue d\'ensemble'),
+ S('recto','Page 1'),
+ S('ex1','Exercice 1 — Partage et PGCD'),
+ S('ex1','Exercice 1 a) — décomposition',{hl:'q1a'}),
+ S('c1a','1 a) Décompositions',{hl:'q1a',reveal:'c1a'}),
+ S('ex1','Exercice 1 b) — nombre de plateaux',{hl:'q1b'}),
+ S('c1b','1 b) PGCD',{hl:'q1b',reveal:'c1b'}),
+ S('ex1','Exercice 1 c) — composition',{hl:'q1c'}),
+ S('c1c','1 c) Composition d\'un plateau',{hl:'q1c',reveal:'c1c'}),
+ S('ex2','Exercice 2 — Puissances'),
+ S('ex2','Exercice 2 a)',{hl:'q2a'}),
+ S('c2a','2 a) Correction',{hl:'q2a',reveal:'c2a'}),
+ S('ex2','Exercice 2 b)',{hl:'q2b'}),
+ S('c2b','2 b) Correction',{hl:'q2b',reveal:'c2b'}),
+ S('ex2','Exercice 2 c)',{hl:'q2c'}),
+ S('c2c','2 c) Correction',{hl:'q2c',reveal:'c2c'}),
+ S('ex3','Exercice 3 — Racines carrées dans ℝ'),
+ S('c3a','3 a)',{hl:'q3a',reveal:'c3a'}),
+ S('c3b','3 b)',{hl:'q3b',reveal:'c3b'}),
+ S('c3c','3 c)',{hl:'q3c',reveal:'c3c'}),
+ S('c3d','3 d)',{hl:'q3d',reveal:'c3d'}),
+ S('verso','Page 2'),
+ S('ex4','Exercice 4 — Probabilités'),
+ S('ex4','Exercice 4 a) — arbre pondéré',{hl:'q4a'}),
+ S('c4a','4 a) Arbre pondéré',{hl:'q4a',reveal:'c4a'}),
+ S('ex4','Exercice 4 b)',{hl:'q4b'}),
+ S('c4b','4 b) Correction',{hl:'q4b',reveal:'c4b'}),
+ S('ex4','Exercice 4 c)',{hl:'q4c'}),
+ S('c4c','4 c) On additionne les deux chemins',{hl:'q4c',reveal:'c4c'}),
+ S('c4c2','4 c) Résultat',{hl:'q4c',reveal:'c4c2'}),
+ S('ex4','Exercice 4 d)',{hl:'q4d'}),
+ S('c4d','4 d) Événement contraire',{hl:'q4d',reveal:'c4d'}),
+ S('c4d2','4 d) Probabilité',{hl:'q4d',reveal:'c4d2'}),
+ S('ex5','Exercice 5 — QCM'),
+ S('ex5','5 a) Le quart de 4³⁰ = 4²⁹',{hl:'q5a',reveal:'c5a'}),
+ S('ex5','5 b) 3,206 · 10⁻³ = 0,003206',{hl:'q5b',reveal:'c5b'}),
+ S('ex6','Exercice 6 — Racines carrées'),
+ S('ex6','Exercice 6 a)',{hl:'q6a'}),
+ S('c6a','6 a) Dénominateur rationnel',{hl:'q6a',reveal:'c6a'}),
+ S('ex6','Exercice 6 b)',{hl:'q6b'}),
+ S('c6b','6 b) Simplifier puis réduire',{hl:'q6b',reveal:'c6b'}),
+ S('ex6','Exercice 6 c)',{hl:'q6c'}),
+ S('c6c','6 c) Développer',{hl:'q6c',reveal:'c6c'}),
+ S('ex7','Exercice 7 — Fractions'),
+ S('ex7','Calcul de A',{hl:'q7a'}),
+ S('c7a1','A : même dénominateur',{hl:'q7a',reveal:'c7a1'}),
+ S('c7a2','A : résultat',{hl:'q7a',reveal:'c7a2'}),
+ S('ex7','Calcul de B',{hl:'q7b'}),
+ S('c7b1','B : numérateur et dénominateur',{hl:'q7b',reveal:'c7b1'}),
+ S('c7b2','B : diviser = multiplier par l\'inverse',{hl:'q7b',reveal:'c7b2'}),
+ S('c7b3','B : résultat',{hl:'q7b',reveal:'c7b3'}),
+ S('all','Correction terminée')
+];
+const revealAt={};steps.forEach((s,i)=>{if(s.reveal&&revealAt[s.reveal]===undefined)revealAt[s.reveal]=i;});
+const stage=document.getElementById('stage'),world=document.getElementById('world');
+const lab=document.getElementById('lab'),cnt=document.getElementById('cnt'),prog=document.querySelector('#prog div');
+let cur=0,scale=1,over=false;
+function rectOf(id){
+  if(id==='all'){const h=Math.max(document.getElementById('recto').offsetHeight,document.getElementById('verso').offsetHeight);return{x:-14,y:-14,w:794*2+80+28,h:h+28};}
+  const el=document.getElementById(id),wr=world.getBoundingClientRect(),r=el.getBoundingClientRect();
+  let x=(r.left-wr.left)/scale-14,y=(r.top-wr.top)/scale-14,w=r.width/scale+28,h=r.height/scale+28;
+  if(el.classList.contains('rv')){const mw=Math.max(w,560),mh=Math.max(h,280);x-=(mw-w)/2;y-=(mh-h)/2;w=mw;h=mh;}
+  return{x,y,w,h};
+}
+function frame(id,noanim){
+  const r=rectOf(id),st=stage.getBoundingClientRect(),m=20;
+  const s=Math.min((st.width-2*m)/r.w,(st.height-2*m)/r.h,4);
+  const tx=st.width/2-(r.x+r.w/2)*s,ty=st.height/2-(r.y+r.h/2)*s;
+  if(noanim){world.classList.add('noanim');}
+  world.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';scale=s;
+  if(noanim){world.offsetHeight;world.classList.remove('noanim');}
+}
+function exOf(id){const el=document.getElementById(id);return el?el.closest('.ex'):null;}
+function render(noanim){
+  const s=steps[cur],f=over?'all':s.focus;
+  document.querySelectorAll('.rv').forEach(e=>e.classList.toggle('shown',revealAt[e.id]!==undefined&&revealAt[e.id]<=cur));
+  document.querySelectorAll('.q').forEach(e=>e.classList.toggle('hl',!over&&e.id===s.hl));
+  const ex=(s.focus!=='all'&&s.focus!=='recto'&&s.focus!=='verso')?exOf(s.focus):null;
+  document.querySelectorAll('.ex').forEach(e=>e.classList.toggle('focus',!over&&e===ex));
+  lab.textContent=over?'Vue d\'ensemble':s.label;cnt.textContent=(cur+1)+' / '+steps.length;
+  prog.style.width=(cur/(steps.length-1)*100)+'%';
+  frame((!over&&ex)?ex.id:f,noanim);
+  try{history.replaceState(null,'','#e'+(cur+1));}catch(e){}
+}
+function go(n){cur=Math.max(0,Math.min(steps.length-1,n));over=false;render();}
+function fromHash(){const m=/^#e(\d+)$/.exec(location.hash);if(m)cur=Math.max(0,Math.min(steps.length-1,+m[1]-1));}
+document.getElementById('bn').onclick=e=>{e.stopPropagation();go(cur+1);};
+document.getElementById('bp').onclick=e=>{e.stopPropagation();go(cur-1);};
+document.getElementById('bo').onclick=e=>{e.stopPropagation();over=!over;render();};
+const fs=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
+document.getElementById('bf').onclick=e=>{e.stopPropagation();fs();};
+stage.addEventListener('click',e=>{if(e.shiftKey)go(cur-1);else go(cur+1);});
+document.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(['ArrowRight',' ','Enter','PageDown','ArrowDown'].includes(k)){e.preventDefault();go(cur+1);}
+  else if(['ArrowLeft','Backspace','PageUp','ArrowUp'].includes(k)){e.preventDefault();go(cur-1);}
+  else if(k==='Home'){e.preventDefault();go(0);}
+  else if(k==='End'){e.preventDefault();go(steps.length-1);}
+  else if(k==='o'||k==='O'){over=!over;render();}
+  else if(k==='f'||k==='F'){fs();}
+});
+window.addEventListener('hashchange',()=>{fromHash();over=false;render();});
+fromHash();render(true);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render(true));
+const ro=new ResizeObserver(()=>render(true));ro.observe(stage);
+}
+</script>
+
+</body></html>
