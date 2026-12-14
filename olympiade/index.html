@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'Olympiade du jour</title>
+<meta name="claude:search" content="Page d'entraînement à l'Olympiade Mathématique Belge (OMB) : l'élève choisit son niveau (MINI, MIDI ou MAXI) et des thèmes, puis reçoit une série de 4 vraies questions de concours, de facile à costaud, à faire en 15 minutes, avec vérification des réponses et correction. Liens vers les annales officielles de l'OMB.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#17141f);--card:light-dark(#ffffff,#221e2d);--ink:light-dark(#1f1b2b,#f1edf8);--soft:light-dark(#5d5870,#b7b0c9);--line:light-dark(#e7e0d2,#3a3448);--c:#6a3fd8;--gold:#f4c430;--ok:#1f9d55;--ko:#e63946}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--c);color:#fff;padding:22px 0 26px;transition:background .4s}
+.band{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.medal{flex:none;width:78px;height:92px}
+.band h1{font-size:clamp(34px,6vw,52px);display:flex;align-items:center;gap:10px}
+.band p{margin:4px 0 0;opacity:.9;font-size:17px}
+.legend{margin-left:auto;background:#fff;color:#2a2438;border-radius:12px;padding:6px 12px;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend svg{width:22px;height:22px}
+</style>
+<header>
+ <div class="wrap band">
+  <svg class="medal" viewBox="0 0 78 92" aria-hidden="true"><path d="M18 0h14l14 34-12 4z" fill="#b8232f"/><path d="M60 0H46L32 34l12 4z" fill="#1f3f9e"/><circle cx="39" cy="58" r="30" fill="#d99a1e"/><circle cx="39" cy="58" r="25" fill="#f6cf4a"/><circle cx="39" cy="58" r="21" fill="none" stroke="#d99a1e" stroke-dasharray="3 3"/><text id="num" x="39" y="65" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#5a4210">n°1</text></svg>
+  <div>
+   <h1>L'Olympiade du jour <svg width="30" height="30" viewBox="-1 -1 2 2" aria-hidden="true"><polygon fill="#f6cf4a" points="0,-1 .24,-.32 .95,-.31 .38,.12 .59,.81 0,.4 -.59,.81 -.38,.12 -.95,-.31 -.24,-.32"/></svg></h1>
+   <p id="sub">Entraîne-toi à l'Olympiade Mathématique Belge · 4 questions · 15 min</p>
+  </div>
+  <div class="legend" aria-label="Légende des difficultés"><span id="lg1"></span><span id="lg2"></span><span id="lg3"></span></div>
+ </div>
+</header>
+
+<style>
+.setup{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:-14px auto 0;position:relative;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-weight:800;margin-right:6px;min-width:5.5em}
+.pill{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px}
+.pill small{color:var(--soft);font-size:13px;margin-left:4px}
+.pill[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.pill[aria-pressed=true] small{color:#fff;opacity:.85}
+.pill:disabled{opacity:.35;cursor:not-allowed}
+.go{background:var(--gold);color:#2a2008;border:0;border-radius:14px;padding:12px 22px;font-weight:800;font-size:18px;min-height:48px}
+.hint{color:var(--soft);font-size:14px}
+</style>
+<div class="wrap">
+ <section class="setup" aria-label="Choix du niveau et des thèmes">
+  <div class="row" role="group" aria-label="Niveau"><span class="lab">Mon niveau</span><span id="lvls" class="row"></span></div>
+  <div class="row" role="group" aria-label="Thèmes"><span class="lab">Thèmes</span><span id="ths" class="row"></span></div>
+  <div class="row"><button class="go" id="go">Je veux mon Olympiade du jour</button><span class="hint">Aucun thème choisi = un peu de tout.</span></div>
+ </section>
+</div>
+
+<style>
+main{padding:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.q{background:color-mix(in srgb,var(--c) 7%,var(--card));border-left:9px solid var(--c);border-radius:16px;padding:16px 16px 14px 18px;position:relative;display:flex;flex-direction:column;gap:10px}
+.q .n{position:absolute;left:-19px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;border:3px solid var(--bg)}
+.q .ani{position:absolute;right:10px;top:8px;width:40px;height:40px}
+.q .txt{padding-right:44px;font-size:17px}
+.src{color:var(--soft);font-size:13px;font-style:italic}
+.ch{display:flex;flex-wrap:wrap;gap:6px}
+.ch button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px}
+.ch button b{color:var(--c);margin-right:5px}
+.ch button[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.ch button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.ch button.bad{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 12%,var(--card))}
+.free{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.free input{font:inherit;font-size:16px;width:9em;padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.acts button{border:0;border-radius:10px;padding:9px 14px;min-height:44px;font-weight:700;background:var(--c);color:#fff}
+.acts button.sec{background:transparent;color:var(--c);border:2px solid var(--c)}
+.res{font-weight:800}
+.res.ok{color:var(--ok)}.res.ko{color:var(--ko)}
+.sol{background:var(--card);border:1px dashed var(--c);border-radius:12px;padding:10px 12px;font-size:15px}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;background:color-mix(in srgb,var(--c) 14%,var(--card));border-radius:14px;padding:12px 16px}
+.boxes{display:inline-flex;gap:6px;vertical-align:middle;margin:0 6px}
+.boxes i{width:22px;height:22px;border:2px solid var(--c);border-radius:5px;display:grid;place-items:center;font-style:normal;color:#fff;font-size:14px}
+.boxes i.on{background:var(--c)}
+.empty{text-align:center;color:var(--soft);padding:30px 0}
+.tip{font-size:15px}
+.tip b{color:var(--c)}
+</style>
+<main class="wrap" aria-live="polite">
+ <div id="sheet"><p class="empty">Choisis ton niveau puis clique sur le bouton jaune : 4 vraies questions de l'Olympiade t'attendent.</p></div>
+</main>
+
+<style>
+.ann{padding:26px 0 40px}
+.ann h2{font-size:32px;margin-bottom:6px}
+.ann>p{color:var(--soft);margin:0 0 14px;max-width:70ch}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.links a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.links a:hover{border-color:var(--c)}
+.links b{display:block;font-family:"Baloo 2",sans-serif;font-size:19px;color:var(--c)}
+.links span{font-size:14px;color:var(--soft)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:0 0 22px}
+.how div{border-top:4px solid var(--c);background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}
+.how h3{font-size:20px;margin-bottom:4px}
+.note{font-size:13px;color:var(--soft);margin-top:18px}
+</style>
+<section class="wrap ann">
+ <h2>Comment ça marche ?</h2>
+ <div class="how">
+  <div><h3>1. Choisis</h3>Ton niveau (MINI, MIDI ou MAXI) et, si tu veux, un ou plusieurs thèmes.</div>
+  <div><h3>2. Cherche 15 min</h3>2 questions faciles, 1 moyenne, 1 costaud. Brouillon autorisé, calculatrice non (comme le jour J).</div>
+  <div><h3>3. Vérifie</h3>Clique sur « Vérifier », puis lis la correction. Une nouvelle série ? Reclique sur le bouton jaune.</div>
+ </div>
+ <h2>Les annales</h2>
+ <p>Toutes les questions viennent des recueils officiels de la SBPMef, avec les énoncés reformulés. Pour aller plus loin, les recueils complets sont classés par niveau et par thème, avec les réponses à la fin.</p>
+ <div class="links">
+  <a href="https://omb.sbpm.be"><b>Site officiel de l'OMB</b><span>Règlement, calendrier, questionnaires récents</span></a>
+  <a href="https://sbpm.be/wp-content/uploads/2023/01/OMB-9.pdf"><b>Recueil 2015–2018</b><span>OMB 9 · PDF · miNi, miDi, maXi + finales</span></a>
+  <a href="https://sbpm.be/wp-content/uploads/2022/02/OMB-8.pdf"><b>Recueil 2011–2014</b><span>OMB 8 · PDF</span></a>
+  <a href="https://sbpm.be/wp-content/uploads/2022/02/OMB-7.pdf"><b>Recueil 2007–2010</b><span>OMB 7 · PDF</span></a>
+  <a href="https://sbpm.be/wp-content/uploads/2018/10/OMB-5.pdf"><b>Recueil 1999–2002</b><span>OMB 5 · PDF</span></a>
+  <a href="https://omb.sbpm.be/modules/news/visit.php?fileid=63"><b>Exemple de demi-finale</b><span>MAXI · questionnaire à 15 questions</span></a>
+  <a href="https://omb.sbpm.be/modules/news/visit.php?fileid=64"><b>Finales 2026</b><span>Énoncés MINI, MIDI, MAXI</span></a>
+ </div>
+ <p class="note">Codes des sources : E = éliminatoire, D = demi-finale, suivis de l'année et du numéro de la question (ex. E15 N02 = éliminatoire 2015, question 2 miNi). Quand les choix d'origine n'étaient pas disponibles, la question est posée en réponse libre ou les choix ont été complétés.</p>
+</section>
+
+<script>
+{
+const ANI={
+1:'<svg viewBox="-.6 -.7 1.2 1.3"><path fill="#c9a11f" d="M-.42 .15-.36 .62-.08 .38zM.42 .15.36 .62.08 .38z"/><ellipse fill="#f4c430" rx=".46" ry=".4"/><ellipse fill="#fff" cy="-.13" rx=".2" ry=".14"/><ellipse fill="#222" cx="-.17" cy=".06" rx=".055" ry=".08"/><ellipse fill="#222" cx=".17" cy=".06" rx=".055" ry=".08"/><path fill="#e88" d="M-.05-.06H.05L0-.11z"/><path stroke="#555" stroke-width=".02" d="M-.2-.1-.52-.05M-.2-.14-.52-.18M.2-.1.52-.05M.2-.14.52-.18"/></svg>',
+2:'<svg viewBox="-.6 -.6 1.2 1.2"><circle fill="#f28c28" cx="-.33" cy=".3" r=".14"/><circle fill="#f28c28" cx=".33" cy=".3" r=".14"/><ellipse fill="#f28c28" rx=".47" ry=".41"/><path fill="#222" d="M0 .41-.05.27H.05zM-.47.04-.3 0-.45-.06zM.47.04.3 0 .45-.06zM-.44-.14-.3-.12-.4-.22zM.44-.14.3-.12.4-.22z"/><ellipse fill="#fff" cx="-.1" cy="-.15" rx=".15" ry=".12"/><ellipse fill="#fff" cx=".1" cy="-.15" rx=".15" ry=".12"/><circle fill="#222" cx="-.17" cy=".06" r=".05"/><circle fill="#222" cx=".17" cy=".06" r=".05"/><path fill="#222" d="M-.06-.06H.06L0-.12z"/></svg>',
+3:'<svg viewBox="-.65 -.65 1.3 1.3"><g fill="#c4202c">'+[...Array(12)].map((_,i)=>`<circle cx="${(.43*Math.cos(i*Math.PI/6)).toFixed(3)}" cy="${(.43*Math.sin(i*Math.PI/6)).toFixed(3)}" r=".16"/>`).join('')+'<circle r=".45"/></g><circle fill="#f2b65a" r=".31"/><ellipse fill="#fff6dc" cx="-.08" cy="-.12" rx=".12" ry=".1"/><ellipse fill="#fff6dc" cx=".08" cy="-.12" rx=".12" ry=".1"/><circle fill="#222" cx="-.12" cy=".07" r=".045"/><circle fill="#222" cx=".12" cy=".07" r=".045"/><path fill="#7a1a1a" d="M-.06-.04H.06L0-.1z"/></svg>'};
+for(const k in ANI)ANI[k]=ANI[k].replace('<svg ','<svg style="transform:scaleY(-1)" ');
+const LV=[['N','MINI','S1 à S3'],['D','MIDI','S4 et S5'],['X','MAXI','S6 et S7']];
+const TH={calc:'Nombres & calcul',alg:'Algèbre',log:'Logique',prob:'Problèmes',den:'Dénombrement & probas',geo:'Géométrie',ana:'Analyse'};
+const COL=['#6a3fd8','#0f8b8d','#c2185b','#1e6fd9','#e2571e','#3d8b37'];
+const W=['facile','moyen','costaud'];
+// [niveau, thème, difficulté, code, énoncé, choix|null, réponse (index ou texte), correction]
+const B=[
+['N','calc',1,'E15 N02','Quel nombre faut-il écrire dans le cadre pour que 3 × (16 − □ × 2) + 6 = 24 ?',['13','12','10','7','5'],4,'3 × (16 − 2□) = 18, donc 16 − 2□ = 6 et □ = 5.'],
+['N','calc',1,'E15 N11','On écrit 0,4 + 1/3 + 1/5 sous forme d\'une fraction irréductible. Quel est son numérateur ?',null,'14','0,4 = 6/15, 1/3 = 5/15, 1/5 = 3/15 : la somme vaut 14/15.'],
+['N','calc',1,'E16 N01','Quel est le carré du quart du tiers de 144 ?',['3','144','1296','2304','autre réponse'],1,'144 : 3 = 48, puis 48 : 4 = 12, et 12² = 144.'],
+['N','calc',1,'E16 N10','Calcule 6,3 : 0,09.',['0,7','6,21','7','70','700'],3,'On multiplie les deux nombres par 100 : 630 : 9 = 70.'],
+['N','prob',1,'E15 N07','Un bidule vaut 2 trucs, une chose vaut 12 bidules, un machin vaut 5 choses et un bazar vaut 3 machins. Combien de trucs vaut un bazar et demi ?',null,'540','1 bazar = 3 × 5 × 12 × 2 = 360 trucs, donc un bazar et demi = 540 trucs.'],
+['N','prob',1,'D17 N13','Une voiture achetée 16 000 € perd 30 % de sa valeur la 1<sup>re</sup> année, puis 25 % la 2<sup>e</sup> année. Que vaut-elle après 2 ans ?',['12 000 €','11 200 €','8 800 €','8 400 €','7 200 €'],3,'16 000 × 0,70 = 11 200, puis 11 200 × 0,75 = 8 400 €. Piège : on ne retire pas 55 % d\'un coup !'],
+['N','den',1,'D11 N25','Combien de « mots » de six lettres peut-on écrire en utilisant seulement les lettres A et B ?',null,'64','2 choix pour chacune des 6 lettres : 2⁶ = 64.'],
+['N','geo',1,'E12 N15','Quelle droite remarquable d\'un triangle le partage toujours en deux triangles de même aire ?',['une médiane','une hauteur','une bissectrice','une médiatrice','aucune'],0,'La médiane coupe le côté en deux bases égales, et les deux triangles ont la même hauteur : même aire.'],
+['N','alg',2,'E15 N25','(3 + a) × b est égal à 3 + ab uniquement si…',['b = 0','b ≠ 1','3 + a = 0','a = 1','b = 1'],4,'(3 + a)b = 3b + ab. Égal à 3 + ab ⇔ 3b = 3 ⇔ b = 1.'],
+['N','calc',2,'E15 N06','Calcule (1 + 3 + 5 + … + 2015) − (2 + 4 + 6 + … + 2014).',['1','2','1007','1008','1009'],3,'On regroupe : 1 + (3 − 2) + (5 − 4) + … + (2015 − 2014) = 1 + 1007 × 1 = 1008.'],
+['N','calc',2,'E15 N10','Quel est le plus petit nombre de trois chiffres dont la somme des chiffres et le produit des chiffres valent tous les deux 6 ?',null,'123','Produit 6 avec trois chiffres : {1, 1, 6} (somme 8, non) ou {1, 2, 3} (somme 6, oui). Le plus petit : 123.'],
+['N','alg',2,'E15 N16','Trois nombres naturels a, b, c vérifient ab = 6, bc = 10 et ac = 15. Que vaut a + b + c ?',['6','8','10','12','14'],2,'(abc)² = 6 × 10 × 15 = 900, donc abc = 30. Alors a = 30 : 10 = 3, b = 2, c = 5, et a + b + c = 10.'],
+['N','geo',2,'E15 N20','Un rectangle a un périmètre de 56 cm, une aire de 192 cm² et des côtés de longueur entière. Combien mesure son plus grand côté (en cm) ?',null,'16','L + l = 28 et L × l = 192 : on trouve 16 et 12.'],
+['N','den',2,'D16 N07','Un nombre est « ascendant » si ses chiffres sont strictement croissants de gauche à droite (comme 37). Combien y a-t-il de nombres ascendants à deux chiffres ?',null,'36','On choisit 2 chiffres différents parmi 1, 2, …, 9 (0 ne peut pas être devant) et on les range : 9 × 8 : 2 = 36.'],
+['N','log',2,'E16 N23','Un tiroir contient 16 paires de chaussettes, chaque paire d\'une couleur différente. Combien de chaussettes faut-il prendre au hasard, au minimum, pour être sûr d\'avoir une paire de même couleur ?',['32','17','16','9','2'],1,'Avec 16 chaussettes, on peut tomber sur 16 couleurs différentes. La 17<sup>e</sup> complète forcément une paire.'],
+['N','log',2,'D16 N28','Combien faut-il de personnes, au minimum, pour être sûr qu\'au moins 4 d\'entre elles soient nées le même mois ?',null,'37','Avec 36 personnes, on peut en avoir exactement 3 par mois. La 37<sup>e</sup> en fait 4 dans un mois.'],
+['N','prob',2,'D17 N24','La moyenne des nombres de 1 à n vaut 50. Quelle est la moyenne des nombres de 1 à n + 1 ?',['50,02','50,2','50,5','50,75','51'],2,'La moyenne de 1 à n vaut (n + 1) / 2 = 50, donc n = 99. De 1 à 100, la moyenne vaut 101 / 2 = 50,5.'],
+['N','prob',2,'E17 N19','Un réservoir est rempli au sixième de sa capacité. En ajoutant 2 litres, il est rempli au quart. Quelle est sa capacité, en litres ?',null,'24','1/4 − 1/6 = 1/12 de la capacité correspond à 2 L, donc la capacité est 24 L.'],
+['N','prob',2,'E18 N07','Fred a 11,20 € uniquement en pièces de 1, 5 et 10 centimes, avec autant de pièces de chaque sorte. Combien a-t-il de pièces de chaque sorte ?',null,'70','Un lot (1 + 5 + 10) vaut 16 centimes, et 1120 : 16 = 70.'],
+['N','prob',2,'E18 N19','Bill change 600 $ en euros au taux de 1,25 $ pour 1 €, puis reconvertit tous ses euros en dollars à 1,20 $ pour 1 €. Combien de dollars reçoit-il ?',['576 $','600 $','625 $','630 $','720 $'],0,'600 : 1,25 = 480 €, puis 480 × 1,20 = 576 $.'],
+['N','geo',2,'E17 N18','Sur une droite, les points A, B, C, D sont dans cet ordre, avec AC = 17, BD = 19 et AD = 23. Que vaut BC ?',null,'13','AC + BD compte deux fois le segment [BC] : AC + BD = AD + BC, donc BC = 17 + 19 − 23 = 13.'],
+['N','den',2,'E11 N22','Un sac contient 30 cartes : 10 rouges, 10 bleues et 10 vertes. Combien faut-il en tirer, au minimum, pour être sûr d\'avoir au moins une carte de chaque couleur ?',null,'21','Pire des cas : les 20 cartes de deux couleurs sortent d\'abord. La 21<sup>e</sup> apporte la troisième couleur.'],
+['N','log',3,'E15 N23','Un nombre naturel non nul n\'a pas d\'autre diviseur impair que 1 si et seulement s\'il…',['est pair','est impair','est multiple de 3','n\'est pas multiple de 3','est une puissance de 2'],4,'S\'il a un facteur premier impair, c\'est un diviseur impair. Sinon il ne contient que des 2 : c\'est 2<sup>k</sup> (et 1 = 2⁰). Attention : 6 est pair mais divisible par 3.'],
+['N','alg',3,'E15 N26','On sait que 3a = 8b = 5c, avec a, b, c strictement positifs. Quel classement est vrai ?',['c < a < b','b < c < a','b < a < c','a < b < c','a < c < b'],1,'Pose 3a = 8b = 5c = k : a = k/3, b = k/8, c = k/5. Plus on divise par un grand nombre, plus c\'est petit : b < c < a.'],
+['N','prob',3,'E15 N30','En rangeant ses pions en carré plein, Léa en a 7 de trop. Avec 6 pions de plus, elle pourrait faire un carré plein dont le côté compte un pion de plus. Combien a-t-elle de pions ?',null,'43','n² + 7 = (n + 1)² − 6, donc 2n + 1 = 13 et n = 6. Elle a 36 + 7 = 43 pions.'],
+['N','prob',3,'E18 N18','Un glacier double ses ventes le 2<sup>e</sup> jour, les double encore le 3<sup>e</sup>, puis les triple le 4<sup>e</sup> et encore le 5<sup>e</sup>. Le 5<sup>e</sup> jour, il vend 396 glaces. Combien en a-t-il vendu en tout sur les 5 jours ?',null,'605','Ventes : x, 2x, 4x, 12x, 36x. 36x = 396 donne x = 11, et le total vaut 55x = 605.'],
+['N','alg',3,'D12 N18','Dans un théâtre, la 1<sup>re</sup> rangée a 5 places, la 2<sup>e</sup> en a 7, la 3<sup>e</sup> 9, et ainsi de suite. Il y a 252 places en tout. Combien de places compte la dernière rangée ?',null,'31','Avec n rangées, la dernière a 2n + 3 places et le total vaut n(n + 4) = 252, d\'où n = 14. Dernière rangée : 2 × 14 + 3 = 31.'],
+
+['D','calc',1,'D15 D03','Calcule 2015 × 2016 − 2014 × 2015 − 2 × 2015.',null,'0','On met 2015 en facteur : 2015 × (2016 − 2014 − 2) = 2015 × 0 = 0.'],
+['D','calc',1,'D17 D03','Calcule 8 888 888 888 + 3 333 333 333.',null,'12222222221','8 888 888 888 + 3 333 333 333 = 12 222 222 221 (11 chiffres).'],
+['D','alg',1,'E17 D29','On sait que x² + y² = 42 et x + y = 8. Que vaut xy ?',null,'11','(x + y)² = x² + y² + 2xy, donc 64 = 42 + 2xy et xy = 11.'],
+['D','calc',1,'E15 D12','Le reste de la division de n par 6 vaut 5. Quel est le reste de la division de 3n par 6 ?',null,'3','n = 6k + 5, donc 3n = 18k + 15 = 6(3k + 2) + 3.'],
+['D','log',1,'D16 D01','Sur un échiquier, on écrit 1 sur chaque case blanche et −1 sur chaque case noire. Quel est le produit des 64 nombres ?',null,'1','Il y a 32 cases noires, donc 32 facteurs −1 : (−1)³² = 1.'],
+['D','calc',2,'D15 D06','Quelle est la différence entre le plus grand et le plus petit nombre de 4 chiffres tous différents ?',null,'8853','Le plus grand : 9876. Le plus petit : 1023 (pas de 0 en tête). 9876 − 1023 = 8853.'],
+['D','alg',2,'E15 D19','Le double du carré d\'un nombre entier est inférieur de 7 à 15 fois ce nombre. Quel est ce nombre ?',null,'7','2n² = 15n − 7 ⇔ 2n² − 15n + 7 = 0 ⇔ (2n − 1)(n − 7) = 0. La solution entière est 7.'],
+['D','calc',2,'E16 D09','Combien le nombre 2016 a-t-il de diviseurs naturels ?',null,'36','2016 = 2⁵ × 3² × 7, donc (5 + 1)(2 + 1)(1 + 1) = 36 diviseurs.'],
+['D','calc',2,'E16 D17','Quel est le 2016<sup>e</sup> chiffre après la virgule dans l\'écriture décimale de 3/7 ?',null,'1','3/7 = 0,428571 428571… : période de 6 chiffres. 2016 est multiple de 6, donc c\'est le 6<sup>e</sup> chiffre du bloc : 1.'],
+['D','alg',3,'E15 D24','Combien de couples (a ; b) de nombres naturels ont un produit égal au double de leur somme ?',null,'4','ab = 2a + 2b ⇔ (a − 2)(b − 2) = 4. Solutions : (0 ; 0), (3 ; 6), (4 ; 4), (6 ; 3).'],
+['D','calc',3,'D15 D16','Pour combien de nombres naturels n le nombre n² − 40 est-il un carré parfait ?',null,'2','n² − m² = 40 ⇔ (n − m)(n + m) = 40 avec deux facteurs de même parité : 2 × 20 (n = 11) ou 4 × 10 (n = 7).'],
+['D','calc',3,'D16 D05','De combien de façons peut-on écrire 35 comme somme d\'au moins deux nombres naturels consécutifs ?',null,'3','17 + 18 ; 5 + 6 + 7 + 8 + 9 ; 2 + 3 + 4 + 5 + 6 + 7 + 8.'],
+['D','calc',3,'D16 D28','Quelle est la somme de tous les diviseurs naturels de 2016 ?',null,'6552','2016 = 2⁵ × 3² × 7 : la somme vaut (1 + 2 + … + 32)(1 + 3 + 9)(1 + 7) = 63 × 13 × 8 = 6552.'],
+
+['X','calc',1,'E15 X01','Quelle fraction est comprise entre 1/4 et 1/3, à égale distance des deux ?',['11/36','2/6','1/2','5/12','7/24'],4,'C\'est la moyenne : (1/4 + 1/3) / 2 = (7/12) / 2 = 7/24.'],
+['X','alg',1,'E16 X03','Si x > y, quelle inégalité est toujours vraie ?',['−x < −y','−x < y','−x > y','x > −y','−x > −y'],0,'Multiplier par −1 change le sens de l\'inégalité : −x < −y. Les autres dépendent des signes.'],
+['X','log',1,'E15 X17','Quel cas est un contre-exemple à « tout chat blanc est gentil » ?',['un chat blanc qui n\'est pas gentil','un chat gentil qui n\'est pas blanc','un chat ni blanc ni gentil','un chat blanc et gentil','un chat noir très méchant'],0,'Un contre-exemple vérifie l\'hypothèse (blanc) mais pas la conclusion (gentil).'],
+['X','log',1,'E16 X10','Quelle est la négation de « tous les pays ont une équipe nationale de football » ?',['il existe un pays sans équipe nationale','aucun pays n\'a d\'équipe nationale','tous les pays en ont plusieurs','il existe un pays qui en a plusieurs','aucune de ces réponses'],0,'La négation de « pour tout » est « il existe… qui ne… pas ».'],
+['X','prob',1,'E16 X01','On répartit 275 moutons dans 8 wagons, aussi également que possible. Combien y a-t-il de moutons dans un wagon le plus rempli ?',null,'35','275 = 8 × 34 + 3 : trois wagons reçoivent 35 moutons.'],
+['X','geo',1,'E16 X28','ABC est un triangle équilatéral de côté a. Que vaut le produit scalaire AB · AC (vecteurs) ?',['a²','a²/2','a²/4','a²√3/2','a²/6'],1,'AB · AC = a × a × cos 60° = a²/2.'],
+['X','geo',1,'E12 X15','L\'aire totale d\'un tétraèdre régulier vaut 324√3 cm². Quelle est la longueur d\'une arête ?',['6√3 cm','18 cm','12√3 cm','18√3 cm','36 cm'],1,'4 faces équilatérales : 4 × (√3/4)a² = √3 a² = 324√3, donc a² = 324 et a = 18.'],
+['X','ana',1,'E12 X08','f(x) = 2x² + 6 et g(x) = 6/x. Que vaut f(g(2)) ?',['3/7','2','56/9','14','24'],4,'g(2) = 3, puis f(3) = 2 × 9 + 6 = 24.'],
+['X','den',1,'E12 X18','Dix équipes jouent chacune une fois contre chacune des autres. Combien de matchs sont joués ?',['36','45','55','90','autre réponse'],1,'Chaque paire d\'équipes : 10 × 9 / 2 = 45.'],
+['X','calc',2,'E15 X06','Que vaut (1 + 2 + … + 2015) / (1 + 2 + … + 2014) ?',['1','2015','2015/2014','2016/2015','1008/1007'],4,'(2015 × 2016 / 2) / (2014 × 2015 / 2) = 2016/2014 = 1008/1007.'],
+['X','prob',2,'E15 X12','Combien y a-t-il de jours strictement entre le 28 février 2015 et le 29 février 2016 ?',null,'365','Du 1<sup>er</sup> mars 2015 au 28 février 2016 inclus : une année complète qui ne contient pas de 29 février, soit 365 jours.'],
+['X','den',2,'E15 X08','Combien y a-t-il de palindromes à trois chiffres (comme 252) dont la somme des chiffres est paire ?',null,'45','Le nombre s\'écrit aba avec a de 1 à 9. Somme 2a + b paire ⇔ b pair (5 choix). 9 × 5 = 45.'],
+['X','den',2,'D16 X26','Combien de nombres à trois chiffres ont des chiffres strictement croissants de gauche à droite ?',null,'84','On choisit 3 chiffres parmi 1, …, 9 (le 0 ne peut pas être devant) et on les range dans l\'ordre : C(9 ; 3) = 84.'],
+['X','ana',2,'E15 X23','f est une fonction de ℝ dans ℝ avec f(−1) = 5 et f(1) = −5. Que peut-on affirmer ?',['f est paire','f est impaire','f n\'est pas paire','f n\'est pas impaire','f n\'est ni paire ni impaire'],2,'f(−1) ≠ f(1), donc f n\'est pas paire. Elle peut être impaire (f(x) = −5x) ou pas : on ne peut rien dire de plus.'],
+['X','ana',2,'E17 X23','f est strictement croissante sur ℝ. Combien de solutions l\'équation f(x) = 0 a-t-elle ?',['au moins une','au plus une','exactement une','aucune','on ne peut pas savoir'],1,'Strictement croissante ⇒ deux x différents donnent deux images différentes : au plus une solution. eˣ n\'en a aucune, x en a une.'],
+['X','alg',2,'E11 X07','Pour le trinôme −2x² + 3x + 7, on note Σ la somme et Π le produit des racines. Que vaut Σ / Π ?',['3/7','−3/7','7/3','−7/3','autre réponse'],1,'Σ = −b/a = 3/2 et Π = c/a = −7/2, donc Σ / Π = −3/7.'],
+['X','alg',2,'E11 X10','Combien de couples réels (x ; y) vérifient à la fois x² + 4y² = 1 et 4x² + y² = 4 ?',['0','1','2','3','4'],2,'4 × (1<sup>re</sup>) − (2<sup>e</sup>) donne 15y² = 0, donc y = 0 et x = ±1 : 2 couples.'],
+['X','geo',2,'D11 X07','On allonge de 6 cm chaque côté d\'un carré de côté a : son aire double. Que vaut a (en cm) ?',['6','6(2 − √2)','6√2','6(1 + √2)','6(2 + √2)'],3,'(a + 6)² = 2a² ⇔ a + 6 = a√2 ⇔ a = 6/(√2 − 1) = 6(√2 + 1).'],
+['X','geo',2,'D12 X05','Un triangle équilatéral est inscrit dans un cercle, un autre est circonscrit au même cercle. Quel est le rapport de l\'aire du grand à celle du petit ?',null,'4','Le cercle est circonscrit au petit (rayon = 2/3 de sa hauteur) et inscrit dans le grand (rayon = 1/3 de sa hauteur). Les hauteurs sont dans le rapport 2, les aires dans le rapport 4.'],
+['X','ana',2,'E11 X21','f(x) = x + 2 et (g ∘ f)(x) = x² − 4. Que vaut g(2) ?',['−4','−3','−2','0','1'],0,'g(2) = g(f(0)) = 0² − 4 = −4.'],
+['X','calc',2,'E12 X11','Que vaut la somme de tous les entiers de −70 à 50 ?',['−1210','−660','−20','660','1210'],0,'De −50 à 50, tout s\'annule. Il reste −(51 + 52 + … + 70) = −20 × 121 / 2 = −1210.'],
+['X','den',2,'E11 X04','On colorie chaque case d\'un carré 3 × 3 en bleu ou en rouge, les cases des deux diagonales étant toutes de la même couleur. Combien de coloriages sont possibles ?',['32','64','128','256','512'],0,'Les 5 cases des diagonales : 2 choix en tout. Les 4 autres cases : 2⁴ = 16. Total 2 × 16 = 32.'],
+['X','prob',3,'E17 X12','Pablo additionne les numéros des pages qu\'il a lues (depuis la page 1) et trouve 351. Les numéros des pages qu\'il lui reste à lire font 469. Combien de pages compte le livre ?',null,'40','1 + … + k = 351 donne k = 26. Le total 351 + 469 = 820 = n(n + 1)/2, donc n = 40.'],
+['X','den',3,'E17 X22','Quatre amis apportent chacun un cadeau, puis les cadeaux sont redistribués au hasard. Quelle est la probabilité que personne ne reçoive le sien ?',['1/8','1/4','3/8','5/12','1/2'],2,'Sur les 24 distributions, 9 ne laissent personne avec son cadeau (dérangements de 4). 9/24 = 3/8.'],
+['X','ana',3,'E11 X13','S<sub>n</sub> est la somme des n premiers termes de la suite arithmétique 1, 4, 7, 10, … Que vaut S<sub>2n</sub> − S<sub>n</sub> ?',['n(5n + 7)/2','n(7n + 3)/2','n(9n − 1)/2','n(3n − 1)/2','n(n + 1)/2'],2,'S<sub>n</sub> = n(3n − 1)/2 et S<sub>2n</sub> = n(6n − 1). La différence vaut n(12n − 2 − 3n + 1)/2 = n(9n − 1)/2.'],
+['X','ana',3,'D12 X16','Pour k entier naturel, on pose f<sub>k</sub>(x) = cos<sup>k</sup>x + sin<sup>k</sup>x. Combien de ces fonctions sont constantes ?',['aucune','une seule','deux','un nombre fini plus grand que 2','une infinité'],2,'k = 0 (f = 2) et k = 2 (f = 1). Pour les autres k, f<sub>k</sub>(0) = 1 mais f<sub>k</sub>(π/4) = 2<sup>1 − k/2</sup> ≠ 1.'],
+['X','den',3,'D13 X09','De combien de façons peut-on paver un rectangle 12 × 1 avec des rectangles 2 × 1 et 3 × 1 ?',['3','5','9','11','12'],4,'Six 2 × 1 : 1 façon. Trois 2 × 1 et deux 3 × 1 : on choisit les places des 3 parmi 5 pièces, C(5 ; 2) = 10. Quatre 3 × 1 : 1 façon. Total 12.']
+];
+const $=id=>document.getElementById(id);
+let lvl='N',sel=new Set(),seance=0,seen={},score=[];
+try{const s=JSON.parse(localStorage.getItem('odj')||'{}');if(s.lvl)lvl=s.lvl;if(s.seance)seance=s.seance;seen=s.seen||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('odj',JSON.stringify({lvl,seance,seen}))}catch(e){}};
+$('lg1').innerHTML=ANI[1]+'facile';$('lg2').innerHTML=ANI[2]+'moyen';$('lg3').innerHTML=ANI[3]+'costaud';
+function drawPills(){
+ $('lvls').innerHTML=LV.map(([k,n,s])=>`<button class="pill" data-l="${k}" aria-pressed="${k==lvl}">${n}<small>${s}</small></button>`).join('');
+ const av=new Set(B.filter(q=>q[0]==lvl).map(q=>q[1]));
+ for(const t of [...sel])if(!av.has(t))sel.delete(t);
+ $('ths').innerHTML=Object.entries(TH).map(([k,n])=>`<button class="pill" data-t="${k}" aria-pressed="${sel.has(k)}" ${av.has(k)?'':'disabled'}>${n}</button>`).join('');
+}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lvl=b.dataset.l;drawPills();save()});
+$('ths').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;sel.has(t)?sel.delete(t):sel.add(t);drawPills()});
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pick(){
+ const pool=B.filter(q=>q[0]==lvl),inTh=pool.filter(q=>!sel.size||sel.has(q[1]));
+ const used=new Set(seen[lvl]||[]),out=[];
+ for(const d of [1,1,2,3]){
+  const ok=q=>q[2]==d&&!out.includes(q);
+  let c=shuf(inTh.filter(q=>ok(q)&&!used.has(q[3])));
+  if(!c.length)c=shuf(inTh.filter(ok));
+  if(!c.length)c=shuf(pool.filter(q=>ok(q)&&!used.has(q[3])));
+  if(!c.length)c=shuf(pool.filter(ok));
+  if(!c.length)c=shuf(pool.filter(q=>!out.includes(q)));
+  out.push(c[0]);
+ }
+ let u=[...used,...out.map(q=>q[3])];if(u.length>=pool.length-3)u=out.map(q=>q[3]);
+ seen[lvl]=u;return out;
+}
+const src=c=>{const m=c.match(/^([ED])(\d\d) ([NDX])(\d+)/);return `OMB 20${m[2]} · ${m[1]=='E'?'éliminatoire':'demi-finale'} · ${c}`};
+const norm=s=>String(s).replace(/[\s.]/g,'').replace(',','.').replace(/^\+/,'').replace('−','-');
+let cur=[];
+function go(){
+ seance++;save();
+ const col=COL[(seance-1)%COL.length];document.documentElement.style.setProperty('--c',col);
+ $('num').textContent='n°'+seance;
+ const L=LV.find(l=>l[0]==lvl)[1];
+ $('sub').textContent=`${L} · ${sel.size?[...sel].map(t=>TH[t]).join(', '):'Un peu de tout'} · 15 min`;
+ cur=pick();score=[null,null,null,null];
+ $('sheet').innerHTML=`<div class="grid">${cur.map((q,i)=>`
+  <article class="q" data-i="${i}"><span class="n">${i+1}</span><span class="ani" title="${W[q[2]-1]}">${ANI[q[2]]}</span>
+   <div class="txt">${q[4]}</div><div class="src">${src(q[3])} · ${TH[q[1]]}</div>
+   ${q[5]?`<div class="ch">${q[5].map((c,j)=>`<button data-j="${j}" aria-pressed="false"><b>${'ABCDE'[j]}</b>${c}</button>`).join('')}</div>`
+   :`<label class="free">Ta réponse : <input inputmode="text" autocomplete="off" aria-label="Réponse à la question ${i+1}"></label>`}
+   <div class="acts"><button class="chk">Vérifier</button><button class="sec see">Voir la correction</button></div>
+   <div class="res" aria-live="polite"></div><div class="sol" hidden><b>Réponse ${q[5]?'ABCDE'[q[6]]+' ('+q[5][q[6]]+')':q[6].replace(/\B(?=(\d{3})+$)/g,' ')}.</b> ${q[7]}</div>
+  </article>`).join('')}</div>
+  <div class="foot"><span class="tip"><b>Astuce :</b> dans un QCM, commence par éliminer les choix impossibles (signe, ordre de grandeur, parité) : c'est souvent plus rapide que tout calculer.</span>
+  <span><b>Mon score :</b><span class="boxes" id="boxes">${'<i></i>'.repeat(4)}</span>/ 4</span></div>`;
+ $('sheet').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function upd(){const n=score.filter(x=>x).length;$('boxes').innerHTML=[0,1,2,3].map(i=>`<i class="${i<n?'on':''}">${i<n?'✓':''}</i>`).join('')}
+$('sheet').addEventListener('click',e=>{
+ const card=e.target.closest('.q');if(!card)return;const i=+card.dataset.i,q=cur[i];
+ const c=e.target.closest('.ch button');
+ if(c){for(const b of card.querySelectorAll('.ch button'))b.setAttribute('aria-pressed',b==c);return}
+ if(e.target.closest('.see')){card.querySelector('.sol').hidden=false;if(score[i]===null)score[i]=false;return}
+ if(e.target.closest('.chk')){
+  let ok,given;
+  if(q[5]){const p=card.querySelector('.ch [aria-pressed=true]');if(!p){card.querySelector('.res').textContent='Choisis d\'abord une réponse.';card.querySelector('.res').className='res';return}
+   given=+p.dataset.j;ok=given==q[6];
+   for(const b of card.querySelectorAll('.ch button')){b.classList.remove('good','bad');if(+b.dataset.j==q[6])b.classList.add('good');else if(b==p)b.classList.add('bad')}}
+  else{const v=card.querySelector('input').value;if(!v.trim()){card.querySelector('.res').textContent='Écris d\'abord ta réponse.';card.querySelector('.res').className='res';return}ok=norm(v)==norm(q[6])}
+  const r=card.querySelector('.res');r.className='res '+(ok?'ok':'ko');r.textContent=ok?'Bravo, c\'est juste !':'Pas tout à fait… lis la correction.';
+  card.querySelector('.sol').hidden=false;
+  if(score[i]===null)score[i]=ok;upd();
+ }
+});
+$('sheet').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.free input'))e.target.closest('.q').querySelector('.chk').click()});
+$('go').addEventListener('click',go);
+drawPills();
+}
+</script>
+</body>
+</html>
