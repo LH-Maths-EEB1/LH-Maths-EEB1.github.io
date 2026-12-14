@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correction Droites S6 – cours 5-6, ex. 11 à 14</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: classe, calme, lisible au fond de la salle
+   IDEA: la feuille d'exercices posée sur le bureau, corrigée au stylo rouge
+   PICTURE: la page A4 elle-même, cadrée par une caméra
+   COLOUR and TYPE: bureau sombre, papier blanc, encre rouge Caveat ; énoncé en serif type LaTeX
+   LAYOUT: scène plein écran + barre de commandes en bas */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#20252d;color:#e8ecf2;font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:58px 0 64px 0;overflow:hidden;cursor:pointer}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#world.nt{transition:none}
+.page{position:absolute;top:0;width:794px;min-height:1123px;background:#fff;color:#111;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:60px 70px;font:17px/1.5 "STIX Two Text",Georgia,serif}
+.hdr{border:1.5px solid #2a3f8f;background:#eef0fb;border-radius:8px;padding:10px 18px 14px;text-align:center;margin-bottom:34px}
+.hdr .top{display:flex;justify-content:space-between;font-size:13px}
+.hdr h1{margin:6px 0 0;font-size:25px;font-weight:700;line-height:1.2}
+.ex{padding:10px 12px;border-radius:6px;outline:3px solid transparent;outline-offset:4px;transition:outline-color .4s}
+.ex.focus{outline-color:#3b82f6}
+.ex h2{font-size:17px;margin:0 0 6px;font-weight:700}
+.ex h2 b{color:#2a3f8f}
+.ex.cours{padding:4px 12px}
+.ex.cours .box{margin:4px 0}
+.ex ol{margin:6px 0 0;padding-left:26px}
+.ex li{margin:4px 0}
+.q{border-radius:4px;padding:1px 4px;margin-left:-4px;transition:background .35s}
+.q.hl{background:#fde68a}
+.corr{margin-top:14px;border:1px solid #c9ced8;border-radius:6px;min-height:120px;padding:8px 16px 14px;position:relative}
+.corr .lab{font:600 12px Inter,sans-serif;color:#7a8394;margin-bottom:2px}
+.ln{min-height:46px;border-bottom:1px dotted #c3c8d2;display:flex;align-items:flex-end;padding-bottom:3px}
+.qn{font:600 13px Inter,sans-serif;color:#9aa1ad;margin:10px 0 0}
+.rv{font:700 27px/1.15 Caveat,cursive;color:#c8102e;padding-right:.15em;display:inline-flex;align-items:center;gap:.25em;flex-wrap:wrap;clip-path:inset(-12px 100% -12px 0);transition:clip-path .7s ease-out}
+.rv.shown{clip-path:inset(-12px -.4em -12px -.3em)}
+.v{display:inline-block;position:relative;padding-top:.28em}
+.v::before{content:"";position:absolute;left:.05em;right:.05em;top:.12em;border-top:.075em solid currentColor}
+.v::after{content:"";position:absolute;right:.02em;top:.02em;width:.2em;height:.2em;border:solid currentColor;border-width:.075em .075em 0 0;transform:rotate(45deg)}
+.page .v{padding-top:.22em}
+.c{display:inline-flex;align-items:center}
+.c::before,.c::after{content:"";width:.28em;align-self:stretch;border:.07em solid currentColor;border-radius:50%}
+.c::before{border-right:0;border-top-left-radius:.6em .9em;border-bottom-left-radius:.6em .9em}
+.c::after{border-left:0;border-top-right-radius:.6em .9em;border-bottom-right-radius:.6em .9em}
+.c>span{display:flex;flex-direction:column;align-items:center;line-height:1;padding:.05em .15em;gap:.05em}
+.sq{text-decoration:overline}
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#151920;border-top:1px solid #2c333e;display:flex;align-items:center;gap:14px;padding:0 16px}
+#lbl{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cnt{color:#9aa3b2;font-variant-numeric:tabular-nums;white-space:nowrap}
+#prog{position:absolute;left:0;top:-3px;height:3px;background:#3b82f6;transition:width .4s}
+button{background:#262d38;color:#e8ecf2;border:1px solid #3a4250;border-radius:8px;height:44px;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+button:hover{background:#2f3846}
+button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+body.ov .ex{cursor:zoom-in}
+body.ov .ex:hover{outline-color:rgba(59,130,246,.45)}
+@media(max-width:640px){#bar button.opt{display:none}}
+.ex+.ex{margin-top:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;margin:8px 0 0;padding:0;list-style:none}
+.grid3 li{margin:2px 0}
+.fig{display:block;margin:10px auto 4px}
+.ln.sm{min-height:40px}
+#clock{position:fixed;top:10px;right:12px;display:none;background:rgba(20,24,31,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:4px 10px;color:#fff;pointer-events:none;z-index:10;text-align:right;font-family:Inter,system-ui,sans-serif}
+#clock.on{display:block}
+#clock .t{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+#clock .b{font-size:12px;opacity:.8}
+#rtab{position:fixed;left:12px;top:10px;z-index:12;display:inline-flex;align-items:center;gap:7px;background:rgba(20,24,31,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);color:#e3e8f0;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 12px 5px 10px;font:500 12px/1 Inter,sans-serif;letter-spacing:.01em;cursor:pointer;opacity:.7;transition:opacity .2s,background .2s}
+#rtab:hover,#rtab:focus-visible{opacity:1;background:rgba(20,24,31,.7)}
+#rtab:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+#rtab svg{width:14px;height:14px;flex:none}
+#rtab[aria-expanded=true]{opacity:0;pointer-events:none}
+#rpanel{position:fixed;left:0;top:58px;bottom:64px;width:min(360px,85vw);z-index:13;background:#fbfaf7;color:#111;box-shadow:8px 0 30px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .35s ease;overflow-y:auto;padding:16px 18px 20px;font:15px/1.45 "STIX Two Text",Georgia,serif}
+#rpanel.open{transform:none}
+#rpanel h3{font:600 13px Inter,sans-serif;color:#2a3f8f;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+#rclose{background:none;border:0;color:#555;font-size:20px;height:32px;width:32px;cursor:pointer;padding:0}
+#rpanel section{display:none}
+#rpanel section.on{display:block}
+#rpanel h4{font:600 14px Inter,sans-serif;margin:12px 0 6px;color:#222}
+#rpanel ul{margin:0;padding-left:18px}
+#rpanel li{margin:6px 0}
+.box{border:1.5px solid #c96a12;border-radius:6px;padding:6px 12px;margin:10px 0;background:#fff7ee}
+.box .bt{font:700 13px Inter,sans-serif;color:#c96a12;margin-bottom:2px}
+.box.meth{border-color:#2f8a3c;background:#f1faf2}.box.meth .bt{color:#2f8a3c}
+.sec{font-size:19px;font-weight:700;text-decoration:underline;margin:4px 0 10px}
+.ex h2 b{color:#2a3f8f}
+.lnfig{min-height:0;border-bottom:0;padding-top:6px}
+.corr.two{column-count:2;column-gap:28px;column-rule:1px dashed #e0e3ea}
+.corr.two .lab{column-span:all}
+.corr.two .grp,.corr.two .ln{break-inside:avoid}
+.corr.two .grp .qn:first-child{margin-top:2px}
+.page p{margin:6px 0}
+.tb{border:1.5px solid #b36b00;border-radius:6px;overflow:hidden;margin:10px 0}
+.tb .tt{background:#b36b00;color:#fff;font:700 15px Inter,sans-serif;padding:3px 10px}
+.tb .tc{background:#fdf3e6;padding:6px 12px}
+.tb.meth{border-color:#2e7d32}.tb.meth .tt{background:#2e7d32}.tb.meth .tc{background:#edf7ee}
+.tb ul{margin:4px 0;padding-left:20px}
+.ex.exb{border:1px solid #bfc3c9;border-radius:4px;padding:8px 14px;margin:12px 0}
+.exl{font-weight:700;text-decoration:underline;margin-bottom:4px}
+.ex.cours{padding:2px 6px}
+table.eq{border-collapse:collapse;margin:6px 0}table.eq td{padding:5px 6px;vertical-align:middle}
+.f{display:inline-block;min-width:60px;border-bottom:1.5px dotted #c3c8d2;padding:0 2px;vertical-align:middle}
+.f .rv{font-size:24px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin:4px 0 6px 14px}
+ul.items{margin:6px 0;padding-left:22px}ul.items li{margin:8px 0}
+#band{position:fixed;left:0;right:0;top:0;height:58px;background:#151920;border-bottom:1px solid #2c333e;z-index:9}
+#pbadge{position:fixed;top:9px;left:50%;transform:translateX(-50%);z-index:11;background:#d9344a;color:#fff;border-radius:10px;padding:4px 18px;font:700 24px/1.2 Inter,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#pbadge small{font-size:16px;font-weight:600;opacity:.92;margin-left:10px}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},
+ startup:{pageReady:()=>MathJax.startup.defaultPageReady().then(()=>{if(window.__rf)window.__rf()})}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
+</head>
+<body>
+<div id="clock" aria-hidden="true"><div class="t" id="clkT"></div><div class="b" id="clkB"></div></div>
+<button id="rtab" aria-expanded="false" aria-controls="rpanel" title="Rappel de cours (touche R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Rappel de cours</span></button>
+<aside id="rpanel" aria-label="Rappel de cours"><h3>Rappel de cours <button id="rclose" aria-label="Fermer">×</button></h3><section data-ex="c5a"><h4>Cours 5 — équation cartésienne</h4><ul><li>\(M\in d\iff\overrightarrow{AM}\) et \(\vec{u}\) colinéaires \(\iff\det(\overrightarrow{AM},\vec{u})=0\).</li><li>\(\det(\vec{u},\vec{v})=xy'-x'y\).</li><li>Toute droite admet une équation \(ax+by+c=0\) avec \((a\,;b)\neq(0\,;0)\).</li></ul></section><section data-ex="c5b"><h4>Cours 5 — vecteur directeur</h4><ul><li>La droite \(ax+by+c=0\) a pour vecteur directeur \(\vec{u}\begin{pmatrix}-b\\a\end{pmatrix}\).</li><li>Réciproquement, si \(\vec{u}\begin{pmatrix}\alpha\\\beta\end{pmatrix}\) dirige \(d\) : \(d : \beta x-\alpha y+c=0\).</li></ul></section><section data-ex="c6a"><h4>Cours 6 — positions relatives</h4><ul><li>\(ax+by+c=0\) et \(a'x+b'y+c'=0\).</li><li>\(ab'-a'b\neq0\) : sécantes.</li><li>\(ab'-a'b=0\) : parallèles ; coefficients \(a,b,c\) proportionnels : confondues, sinon strictement parallèles.</li></ul></section><section data-ex="c6b"><h4>Cours 6 — intersection</h4><ul><li>Deux droites sécantes ont un unique point d'intersection : on résout le système de leurs équations.</li><li>Combinaison : multiplier les lignes pour obtenir des coefficients opposés, puis additionner.</li><li>Vérifier la solution dans les deux équations.</li></ul></section><section data-ex="ex11"><h4>Exercice 11 — trouver une équation</h4><ul><li>Avec \(\vec{u}\begin{pmatrix}\alpha\\\beta\end{pmatrix}\) : \(\beta x-\alpha y+c=0\), puis \(c\) grâce à un point.</li><li>Droite parallèle à \(ax+by+c=0\) : on garde \(a\) et \(b\).</li><li>L'axe des abscisses est dirigé par \(\vec{i}\begin{pmatrix}1\\0\end{pmatrix}\).</li><li>Représentation \(\begin{cases}x=x_0+k\alpha\\y=y_0+k\beta\end{cases}\) : point \((x_0\,;y_0)\), vecteur \(\begin{pmatrix}\alpha\\\beta\end{pmatrix}\).</li></ul></section><section data-ex="ex12"><h4>Exercice 12 — lire une équation</h4><ul><li>\(ax+by+c=0\) : vecteur directeur \(\vec{u}\begin{pmatrix}-b\\a\end{pmatrix}\).</li><li>Pour un point : choisir \(x\) (ou \(y\)) et calculer l'autre coordonnée.</li><li>\(A\in d\iff\) ses coordonnées vérifient l'équation.</li><li>\(y=mx+p\iff mx-y+p=0\).</li></ul></section><section data-ex="ex13"><h4>Exercice 13 — positions relatives</h4><ul><li>\(ab'-a'b\neq0\) : sécantes.</li><li>\(ab'-a'b=0\) : parallèles ; tous les coefficients proportionnels : confondues, sinon strictement parallèles.</li><li>Mettre d'abord chaque équation sous la forme \(ax+by+c=0\).</li></ul></section><section data-ex="ex14"><h4>Exercice 14 — point d'intersection</h4><ul><li>Sécantes \(\iff ab'-a'b\neq0\) (ou vecteurs directeurs non colinéaires).</li><li>On résout le système (substitution ou combinaison).</li><li>Avec une représentation paramétrique : remplacer \(x\) et \(y\) dans l'équation, trouver \(k\), puis le point.</li></ul></section></aside>
+<div id="stage"><div id="world"><div class="page" id="p7" data-label="Cours p. 7" style="left:0px"><div class="sec">5. Équation cartésienne de droite</div><p>Nous souhaiterions trouver une forme plus simple qu'une représentation paramétrique pour décrire une droite.</p><p>Voyons ce qu'il se passe quand nous utilisons le déterminant :</p><div class="ex exb" id="c5a" data-name="Exemple"><div class="exl">Exemple</div><p>On considère les points A\((-1{,}5\,;0{,}5)\) et B\((0{,}5\,;-2{,}5)\).</p><p>Un vecteur directeur de la droite (AB) est \(\overrightarrow{AB}\)<span class="f"><span class="rv" id="k1">\(\begin{pmatrix}2\\-3\end{pmatrix}\)</span></span>.</p><table class="eq"><tr><td>\(M\begin{pmatrix}x\\y\end{pmatrix}\in(AB)\)</td><td>\(\Longleftrightarrow\) \(\overrightarrow{AM}\)<span class="f"><span class="rv" id="k2">\(\begin{pmatrix}x+1{,}5\\y-0{,}5\end{pmatrix}\)</span></span> et \(\overrightarrow{AB}\)<span class="f"><span class="rv" id="k2b">\(\begin{pmatrix}2\\-3\end{pmatrix}\)</span></span> sont colinéaires.</td></tr><tr><td></td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="k3">\(\det(\overrightarrow{AM}\,;\overrightarrow{AB})=0\)</span></span></td></tr><tr><td></td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="k4">\(-3(x+1{,}5)-2(y-0{,}5)=0\)</span></span></td></tr><tr><td></td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="k5">\(-3x-4{,}5-2y+1=0\)</span></span></td></tr><tr><td></td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="k6">\(-3x-2y-3{,}5=0\)</span></span></td></tr><tr><td></td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="k7">\(3x+2y+3{,}5=0\)</span></span></td></tr></table><p>On appelle cette forme l'équation cartésienne de (AB).</p><p>On note (AB) : <span class="f"><span class="rv" id="k8">\(3x+2y+3{,}5=0\)</span></span></p></div><div class="ex cours" id="c5p1" data-name="Propriété"><div class="tb prop"><div class="tt">Propriété</div><div class="tc">Dans un repère du plan, toute droite \(d\) admet une équation de la forme \(ax+by+c=0\) avec \(a\) et \(b\) non tous les deux nuls.</div></div></div><div class="ex cours" id="c5p2" data-group="g1" data-name="Propriété et preuve"><div class="tb prop"><div class="tt">Propriété</div><div class="tc">La droite \(d\) de vecteur directeur \(\vec{u}(\alpha,\beta)\) admet une équation de la forme \(\beta x-\alpha y+c=0\).</div></div><p><u>preuve :</u></p><table class="eq"><tr><td>\(M\begin{pmatrix}x\\y\end{pmatrix}\in(AB)\)</td><td>\(\Longleftrightarrow\overrightarrow{AM}\begin{pmatrix}x-x_A\\y-y_A\end{pmatrix}\) et \(\vec{u}\begin{pmatrix}\alpha\\\beta\end{pmatrix}\) sont colinéaires.</td></tr><tr><td></td><td>\(\Longleftrightarrow\det(\overrightarrow{AM}\,;\overrightarrow{AB})=0\)</td></tr><tr><td></td><td>\(\Longleftrightarrow\beta(x-x_A)-\alpha(y-y_A)=0\)</td></tr><tr><td></td><td>\(\Longleftrightarrow\beta x-\beta x_A-\alpha y+\alpha y_A=0\)</td></tr><tr><td></td><td>\(\Longleftrightarrow\beta x-\alpha y+\alpha y_A-\beta x_A=0\)</td></tr></table><p>En nommant \(c=\alpha y_A-\beta x_A\), on obtient (\(AB\)) : \(\beta x-\alpha y+c=0\)</p><p>La preuve procédant par équivalence, elle montre que la réciproque est vraie :</p></div><div class="ex cours" id="c5p3" data-group="g1" data-name="Propriété"><div class="tb prop"><div class="tt">Propriété</div><div class="tc">Dans un repère du plan, toute équation de la forme \(ax+by+c=0\) avec \((a;b)\neq(0;0)\) est l'équation d'une droite ayant pour vecteur directeur \(\vec{u}(-b;a)\).</div></div></div></div><div class="page" id="p8" data-label="Cours p. 8" style="left:874px"><div class="ex exb" id="c5b" data-name="Exemple"><div class="exl">Exemple</div><p>La droite (d) d'équation \(2x+7y-3=0\) a pour vecteur directeur le vecteur \(\vec{u}\)<span class="f"><span class="rv" id="k9">\(\begin{pmatrix}-7\\2\end{pmatrix}\)</span></span></p></div><div class="sec">6. Droites parallèles et sécantes</div><div class="ex cours" id="c6p1" data-group="g2" data-name="Propriété"><div class="tb prop"><div class="tt">Propriété</div><div class="tc">Une droite \(d\) de vecteur directeur \(\vec{u}\) et une droite \(d'\) de vecteur directeur \(\vec{v}\) sont parallèles si et seulement si \(\vec{u}\) et \(\vec{v}\) sont colinéaires.</div></div></div><div class="ex cours" id="c6p2" data-group="g2" data-name="Propriété – conséquence"><div class="tb prop"><div class="tt">Propriété – conséquence</div><div class="tc">Soient deux droites d'équations cartésiennes \(ax+by+c=0\) et \(a'x+b'y+c'=0\).<ul><li>si \(ab'-a'b\neq0\), alors les deux droites sont sécantes.</li><li>si \(ab'-a'b=0\) alors les deux droites sont parallèles, éventuellement confondues ;<ul><li>si les coefficients (en particulier, c et c') des deux équations sont proportionnels alors les deux droites sont confondues ;</li><li>sinon alors les deux droites sont strictement parallèles.</li></ul></li></ul></div></div></div><div class="ex exb" id="c6a" data-name="Exemple"><div class="exl">Exemple</div><p>On considère les droites</p><div class="two"><div>\(d_1\) : \(3x-2y+7=0\) ;</div><div>\(d_3\) : \(-3x+2y+3=0\) ;</div><div>\(d_2\) : \(6x-4y+14=0\) ;</div><div>\(d_4\) : \(4x+3y-2=0\).</div></div><ul class="items"><li><span class="q" id="c6q1">\(d_1\) et \(d_2\) :</span> <span class="f"><span class="rv" id="l1">coefficients proportionnels (\(\times2\)) : confondues</span></span></li><li><span class="q" id="c6q2">\(d_1\) et \(d_3\) :</span> <span class="f"><span class="rv" id="l2">\(3\times2-(-3)\times(-2)=0\), mais \(c\) et \(c'\) ne suivent pas : strictement parallèles</span></span></li><li><span class="q" id="c6q3">\(d_1\) et \(d_4\) :</span> <span class="f"><span class="rv" id="l3">\(3\times3-4\times(-2)=17\neq0\) : sécantes</span></span></li></ul></div></div><div class="page" id="p9" data-label="Cours p. 9" style="left:2622px"><div class="ex cours" id="c6m" data-group="g3" data-name="Méthode"><div class="tb meth"><div class="tt">Méthode – Intersection de deux droites sécantes</div><div class="tc">Deux droites sécantes ont un unique point d'intersection. Pour le déterminer, on résout le système constitué par les équations des deux droites.</div></div></div><div class="ex exb" id="c6b" data-group="g3" data-name="Exemple"><div class="exl">Exemple</div><p>Pour les droites \(d_1\) et \(d_4\) ci-dessus, on va procéder par combinaisons linéaires :</p><table class="eq"><tr><td>\(\begin{cases}3x-2y+7=0\\4x+3y-2=0\end{cases}\)</td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="l4">\(\begin{cases}3x-2y+7=0\ {\color{#c8102e}(\times3)}\\4x+3y-2=0\ {\color{#c8102e}(\times2)}\end{cases}\)</span></span></td></tr><tr><td></td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="l5">\(\begin{cases}9x-6y+21=0\\8x+6y-4=0\end{cases}\)</span></span></td></tr><tr><td></td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="l6">\(\begin{cases}9x-6y+21=0\\17x+17=0\end{cases}\) en additionnant</span></span></td></tr><tr><td></td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="l7">\(\begin{cases}-9-6y+21=0\\x=-1\end{cases}\)</span></span></td></tr><tr><td></td><td>\(\Longleftrightarrow\) <span class="f"><span class="rv" id="l8">\(\begin{cases}y=2\\x=-1\end{cases}\)</span></span></td></tr></table><p>Les coordonnées du point d'intersection sont donc <span class="f"><span class="rv" id="l9">\((-1\,;2)\)</span></span>.</p></div></div><div class="page" id="p13" data-label="Exercices p. 3" style="left:1748px"><div class="ex" id="ex11" data-name="Exercice 11"><h2><b>Exercice 11</b> Déterminer une équation cartésienne</h2><div>Dans chaque cas, déterminer une équation cartésienne de la droite.</div><ol><li><span class="q" id="e11q1">La droite \(d_1\) passant par \(A(1\,;3)\) et de vecteur directeur \(\vec{u}\begin{pmatrix}2\\5\end{pmatrix}\).</span></li><li><span class="q" id="e11q2">La droite \((BC)\), avec \(B(-2\,;4)\) et \(C(3\,;1)\).</span></li><li><span class="q" id="e11q3">La droite \(d_3\) passant par \(D(4\,;-1)\) et parallèle à la droite d'équation \(3x+y-2=0\).</span></li><li><span class="q" id="e11q4">La droite \(d_4\) passant par \(E(0\,;2)\) et parallèle à l'axe des abscisses.</span></li><li><span class="q" id="e11q5">La droite \(d_5\) de représentation paramétrique \(\begin{cases}x=2+3k\\y=-1+k\end{cases}\ k\in\mathbb{R}\).</span></li></ol><div class="corr two"><div class="lab">Correction</div><div class="grp"><div class="qn">1.</div><div class="ln"><span class="rv" id="m1">\(\vec{u}\begin{pmatrix}2\\5\end{pmatrix}\) donc \(d_1 : 5x-2y+c=0\)</span></div><div class="ln"><span class="rv" id="m2">\(A\in d_1\) : \(5\times1-2\times3+c=0\iff c=1\), donc \(d_1 : 5x-2y+1=0\)</span></div></div><div class="grp"><div class="qn">2.</div><div class="ln"><span class="rv" id="m3">\(\overrightarrow{BC}\begin{pmatrix}5\\-3\end{pmatrix}\) donc \((BC) : -3x-5y+c=0\)</span></div><div class="ln"><span class="rv" id="m4">\(B\) : \(6-20+c=0\iff c=14\) : \(-3x-5y+14=0\), soit \((BC) : 3x+5y-14=0\)</span></div></div><div class="grp"><div class="qn">3.</div><div class="ln"><span class="rv" id="m5">Parallèle à \(3x+y-2=0\) : \(d_3 : 3x+y+c=0\)</span></div><div class="ln"><span class="rv" id="m6">\(D\) : \(12-1+c=0\iff c=-11\), donc \(d_3 : 3x+y-11=0\)</span></div></div><div class="grp"><div class="qn">4.</div><div class="ln"><span class="rv" id="m7">\(\vec{i}\begin{pmatrix}1\\0\end{pmatrix}\) dirige \(d_4\) : \(0x-1y+c=0\), soit \(-y+c=0\)</span></div><div class="ln"><span class="rv" id="m8">\(E\) : \(-2+c=0\iff c=2\), donc \(d_4 : y-2=0\) (ou \(y=2\))</span></div></div><div class="grp"><div class="qn">5.</div><div class="ln"><span class="rv" id="m9">Point \((2\,;-1)\), vecteur \(\vec{u}\begin{pmatrix}3\\1\end{pmatrix}\) : \(d_5 : x-3y+c=0\)</span></div><div class="ln"><span class="rv" id="m10">\(2+3+c=0\iff c=-5\), donc \(d_5 : x-3y-5=0\)</span></div></div></div></div><div class="ex" id="ex12" data-name="Exercice 12"><h2><b>Exercice 12</b> Lire une équation cartésienne</h2><div>On considère les droites \(d_1 : 2x-5y+3=0\) ; \(d_2 : x+4=0\) ; \(d_3 : y=3x-1\) ; \(d_4 : -x+2y=0\).</div><ol><li><span class="q" id="e12q1">Pour chaque droite, donner un vecteur directeur et les coordonnées d'un point.</span></li><li><span class="q" id="e12q2">Le point \(A(1\,;1)\) appartient-il à chacune de ces droites ?</span></li><li><span class="q" id="e12q3">Tracer les quatre droites dans un même repère.</span></li></ol><div class="corr two"><div class="lab">Correction</div><div class="grp"><div class="qn">1.</div><div class="ln"><span class="rv" id="n1">\(d_1\) : \(\vec{u}\begin{pmatrix}5\\2\end{pmatrix}\), point \((1\,;1)\)</span></div><div class="ln"><span class="rv" id="n2">\(d_2\) : \(\vec{u}\begin{pmatrix}0\\1\end{pmatrix}\), point \((-4\,;0)\)</span></div><div class="ln"><span class="rv" id="n3">\(d_3 : 3x-y-1=0\) : \(\vec{u}\begin{pmatrix}1\\3\end{pmatrix}\), point \((0\,;-1)\)</span></div><div class="ln"><span class="rv" id="n4">\(d_4\) : \(\vec{u}\begin{pmatrix}-2\\-1\end{pmatrix}\), point \((0\,;0)\)</span></div></div><div class="grp"><div class="qn">2.</div><div class="ln"><span class="rv" id="n5">\(d_1\) : \(2\times1-5\times1+3=0\), donc \(A\in d_1\)</span></div><div class="ln"><span class="rv" id="n6">\(d_2\) : \(1+4=5\neq0\) ; \(d_3\) : \(3\times1-1=2\neq1\) ; \(d_4\) : \(-1+2=1\neq0\)</span></div><div class="ln"><span class="rv" id="n7">donc \(A\notin d_2\), \(A\notin d_3\), \(A\notin d_4\)</span></div></div><div class="grp"><div class="qn">3.</div><div class="ln lnfig"><span class="rv" id="n8"><svg width="284" height="240" viewBox="0 0 284 240" style="display:block"><defs><clipPath id="cl"><rect x="10" y="10" width="264" height="220"/></clipPath></defs><line x1="10" y1="10" x2="10" y2="230" stroke="#e2e5ea"/><line x1="32" y1="10" x2="32" y2="230" stroke="#e2e5ea"/><line x1="54" y1="10" x2="54" y2="230" stroke="#e2e5ea"/><line x1="76" y1="10" x2="76" y2="230" stroke="#e2e5ea"/><line x1="98" y1="10" x2="98" y2="230" stroke="#e2e5ea"/><line x1="120" y1="10" x2="120" y2="230" stroke="#e2e5ea"/><line x1="142" y1="10" x2="142" y2="230" stroke="#e2e5ea"/><line x1="164" y1="10" x2="164" y2="230" stroke="#e2e5ea"/><line x1="186" y1="10" x2="186" y2="230" stroke="#e2e5ea"/><line x1="208" y1="10" x2="208" y2="230" stroke="#e2e5ea"/><line x1="230" y1="10" x2="230" y2="230" stroke="#e2e5ea"/><line x1="252" y1="10" x2="252" y2="230" stroke="#e2e5ea"/><line x1="274" y1="10" x2="274" y2="230" stroke="#e2e5ea"/><line x1="10" y1="230" x2="274" y2="230" stroke="#e2e5ea"/><line x1="10" y1="208" x2="274" y2="208" stroke="#e2e5ea"/><line x1="10" y1="186" x2="274" y2="186" stroke="#e2e5ea"/><line x1="10" y1="164" x2="274" y2="164" stroke="#e2e5ea"/><line x1="10" y1="142" x2="274" y2="142" stroke="#e2e5ea"/><line x1="10" y1="120" x2="274" y2="120" stroke="#e2e5ea"/><line x1="10" y1="98" x2="274" y2="98" stroke="#e2e5ea"/><line x1="10" y1="76" x2="274" y2="76" stroke="#e2e5ea"/><line x1="10" y1="54" x2="274" y2="54" stroke="#e2e5ea"/><line x1="10" y1="32" x2="274" y2="32" stroke="#e2e5ea"/><line x1="10" y1="10" x2="274" y2="10" stroke="#e2e5ea"/><line x1="10" y1="142" x2="274" y2="142" stroke="#888"/><line x1="142" y1="230" x2="142" y2="10" stroke="#888"/><g clip-path="url(#cl)" stroke="currentColor" stroke-width="2.2"><line x1="-12" y1="190.4" x2="296" y2="67.2"/><line x1="-12" y1="626" x2="296" y2="-298"/><line x1="-12" y1="219" x2="296" y2="65"/><line x1="54" y1="252" x2="54" y2="-12"/></g><text x="243.2" y="80.4" font-size="15" font-family="Caveat,cursive" font-weight="700" fill="currentColor">d₁</text><text x="192.6" y="25.4" font-size="15" font-family="Caveat,cursive" font-weight="700" fill="currentColor">d₃</text><text x="252" y="100.2" font-size="15" font-family="Caveat,cursive" font-weight="700" fill="currentColor">d₄</text><text x="60.6" y="23.2" font-size="15" font-family="Caveat,cursive" font-weight="700" fill="currentColor">d₂</text><circle cx="164" cy="120" r="3.5" fill="#111"/><text x="169" y="134" font-size="12" fill="#111">A</text><text x="186" y="154" font-size="10" fill="#666" text-anchor="middle">2</text><text x="230" y="154" font-size="10" fill="#666" text-anchor="middle">4</text><text x="139" y="102" font-size="10" fill="#666" text-anchor="end">2</text></svg></span></div></div></div></div><div class="ex" id="ex13" data-name="Exercice 13"><h2><b>Exercice 13</b> Positions relatives de deux droites</h2><div>Dans chaque cas, dire si les droites \(d\) et \(d'\) sont sécantes, strictement parallèles ou confondues.</div><ol><li><span class="q" id="e13q1">\(d : 2x-3y+1=0\) et \(d' : -4x+6y-2=0\)</span></li><li><span class="q" id="e13q2">\(d : x+2y-5=0\) et \(d' : 3x+6y+1=0\)</span></li><li><span class="q" id="e13q3">\(d : 3x-y+2=0\) et \(d' : x+y-6=0\)</span></li><li><span class="q" id="e13q4">\(d : y=2x+1\) et \(d' : 4x-2y+3=0\)</span></li></ol><div class="corr"><div class="lab">Correction</div><div class="ln"><span class="rv" id="o1">1. \(2\times6-(-4)\times(-3)=0\) et \((-4\,;6\,;-2)=-2\times(2\,;-3\,;1)\) : confondues.</span></div><div class="ln"><span class="rv" id="o2">2. \(1\times6-3\times2=0\), mais \(3\times(-5)=-15\neq1\) : strictement parallèles.</span></div><div class="ln"><span class="rv" id="o3">3. \(3\times1-1\times(-1)=4\neq0\) : sécantes.</span></div><div class="ln"><span class="rv" id="o4">4. \(d : 2x-y+1=0\) ; \(2\times(-2)-4\times(-1)=0\), mais \(2\times1\neq3\) : strictement parallèles.</span></div></div></div></div><div class="page" id="p14" data-label="Exercices p. 4" style="left:3496px"><div class="ex" id="ex14" data-name="Exercice 14"><h2><b>Exercice 14</b> Point d'intersection</h2><div>Dans chaque cas, justifier que les droites \(d\) et \(d'\) sont sécantes, puis déterminer les coordonnées de leur point d'intersection.</div><ol><li><span class="q" id="e14q1">\(d : 3x-y+2=0\) et \(d' : x+y-6=0\).</span></li><li><span class="q" id="e14q2">\(d : 2x+y-4=0\) et \(d' : x-3y+5=0\).</span></li><li><span class="q" id="e14q3">\(d : x-2y+1=0\) et \(d'\) de représentation paramétrique \(\begin{cases}x=1+k\\y=2-k\end{cases}\ k\in\mathbb{R}\).</span></li></ol><div class="corr two"><div class="lab">Correction</div><div class="grp"><div class="qn">1.</div><div class="ln"><span class="rv" id="p1l">\(3\times1-1\times(-1)=4\neq0\) : sécantes.</span></div><div class="ln"><span class="rv" id="p2l">En additionnant : \(4x-4=0\iff x=1\), puis \(y=6-x=5\).</span></div><div class="ln"><span class="rv" id="p3l">Point d'intersection : \((1\,;5)\).</span></div></div><div class="grp"><div class="qn">2.</div><div class="ln"><span class="rv" id="p4l">\(2\times(-3)-1\times1=-7\neq0\) : sécantes.</span></div><div class="ln"><span class="rv" id="p5l">\(y=4-2x\) ; \(x-3(4-2x)+5=0\iff 7x-7=0\iff x=1\), puis \(y=2\).</span></div><div class="ln"><span class="rv" id="p6l">Point d'intersection : \((1\,;2)\).</span></div></div><div class="grp"><div class="qn">3.</div><div class="ln"><span class="rv" id="p7l">\(d\) dirigée par \(\begin{pmatrix}2\\1\end{pmatrix}\), \(d'\) par \(\begin{pmatrix}1\\-1\end{pmatrix}\) : \(2\times(-1)-1\times1=-3\neq0\) : sécantes.</span></div><div class="ln"><span class="rv" id="p8l">\((1+k)-2(2-k)+1=0\iff 3k-2=0\iff k=\frac{2}{3}\)</span></div><div class="ln"><span class="rv" id="p9l">Point d'intersection : \(\left(\frac{5}{3}\,;\frac{4}{3}\right)\).</span></div></div></div></div></div></div></div>
+<div id="band"></div><div id="pbadge"></div>
+<div id="bar">
+ <div id="prog"></div><div id="lbl"></div><div id="cnt"></div>
+ <button id="bpp" title="Cadre précédent, complété (Maj + ←)" aria-label="Cadre précédent">«</button>
+ <button id="bp" aria-label="Étape précédente">◀ Préc.</button>
+ <button id="bn" aria-label="Étape suivante">Suiv. ▶</button>
+ <button id="bnn" title="Cadre suivant : termine le cadre en cours (Maj + →)" aria-label="Cadre suivant">»</button>
+ <button id="bo" class="opt">Vue d'ensemble</button>
+ <button id="bf" class="opt">Plein écran</button>
+</div>
+<script>
+{
+const steps=[{"focus": "all", "label": "Vue d'ensemble"}, {"focus": "p7", "label": "Cours p. 7 — 5. Équation cartésienne"}, {"focus": "c5a", "label": "Exemple — énoncé"}, {"focus": "c5a", "label": "Exemple : vecteur directeur", "reveal": "k1"}, {"focus": "c5a", "label": "Exemple : vecteur AM", "reveal": "k2"}, {"focus": "c5a", "label": "Exemple : vecteur AB", "reveal": "k2b"}, {"focus": "c5a", "label": "Exemple : déterminant", "reveal": "k3"}, {"focus": "c5a", "label": "Exemple : calcul du déterminant", "reveal": "k4"}, {"focus": "c5a", "label": "Exemple : développement", "reveal": "k5"}, {"focus": "c5a", "label": "Exemple : réduction", "reveal": "k6"}, {"focus": "c5a", "label": "Exemple : on multiplie par −1", "reveal": "k7"}, {"focus": "c5a", "label": "Exemple : équation cartésienne", "reveal": "k8"}, {"focus": "c5p1", "label": "Propriété"}, {"focus": "c5p2", "label": "Propriété et preuve"}, {"focus": "c5p3", "label": "Propriété réciproque"}, {"focus": "p8", "label": "Cours p. 8"}, {"focus": "c5b", "label": "Exemple — vecteur directeur"}, {"focus": "c5b", "label": "Exemple : u(−b ; a)", "reveal": "k9"}, {"focus": "c6p1", "label": "6. Propriété — droites parallèles"}, {"focus": "c6p2", "label": "Propriété — conséquence"}, {"focus": "c6a", "label": "Exemple — positions relatives"}, {"focus": "c6a", "label": "Exemple : d1 et d2", "reveal": "l1", "hl": "c6q1"}, {"focus": "c6a", "label": "Exemple : d1 et d3", "reveal": "l2", "hl": "c6q2"}, {"focus": "c6a", "label": "Exemple : d1 et d4", "reveal": "l3", "hl": "c6q3"}, {"focus": "p13", "label": "Exercices p. 3"}, {"focus": "ex11", "label": "Exercice 11 — énoncé"}, {"focus": "ex11", "label": "Ex. 11 — droite 1", "hl": "e11q1"}, {"focus": "ex11", "label": "Ex. 11.1 : forme de l'équation", "reveal": "m1", "hl": "e11q1"}, {"focus": "ex11", "label": "Ex. 11.1 : calcul de c", "reveal": "m2", "hl": "e11q1"}, {"focus": "ex11", "label": "Ex. 11 — droite 2", "hl": "e11q2"}, {"focus": "ex11", "label": "Ex. 11.2 : forme de l'équation", "reveal": "m3", "hl": "e11q2"}, {"focus": "ex11", "label": "Ex. 11.2 : calcul de c", "reveal": "m4", "hl": "e11q2"}, {"focus": "ex11", "label": "Ex. 11 — droite 3", "hl": "e11q3"}, {"focus": "ex11", "label": "Ex. 11.3 : forme de l'équation", "reveal": "m5", "hl": "e11q3"}, {"focus": "ex11", "label": "Ex. 11.3 : calcul de c", "reveal": "m6", "hl": "e11q3"}, {"focus": "ex11", "label": "Ex. 11 — droite 4", "hl": "e11q4"}, {"focus": "ex11", "label": "Ex. 11.4 : forme de l'équation", "reveal": "m7", "hl": "e11q4"}, {"focus": "ex11", "label": "Ex. 11.4 : calcul de c", "reveal": "m8", "hl": "e11q4"}, {"focus": "ex11", "label": "Ex. 11 — droite 5", "hl": "e11q5"}, {"focus": "ex11", "label": "Ex. 11.5 : forme de l'équation", "reveal": "m9", "hl": "e11q5"}, {"focus": "ex11", "label": "Ex. 11.5 : calcul de c", "reveal": "m10", "hl": "e11q5"}, {"focus": "ex12", "label": "Exercice 12 — énoncé"}, {"focus": "ex12", "label": "Q1 : vecteur et point", "hl": "e12q1"}, {"focus": "ex12", "label": "Q1 : d1", "reveal": "n1", "hl": "e12q1"}, {"focus": "ex12", "label": "Q1 : d2", "reveal": "n2", "hl": "e12q1"}, {"focus": "ex12", "label": "Q1 : d3", "reveal": "n3", "hl": "e12q1"}, {"focus": "ex12", "label": "Q1 : d4", "reveal": "n4", "hl": "e12q1"}, {"focus": "ex12", "label": "Q2 : A(1 ; 1)", "hl": "e12q2"}, {"focus": "ex12", "label": "Q2 : d1", "reveal": "n5", "hl": "e12q2"}, {"focus": "ex12", "label": "Q2 : d2, d3, d4", "reveal": "n6", "hl": "e12q2"}, {"focus": "ex12", "label": "Q2 : conclusion", "reveal": "n7", "hl": "e12q2"}, {"focus": "ex12", "label": "Q3 : tracé", "hl": "e12q3"}, {"focus": "ex12", "label": "Q3 : les quatre droites", "reveal": "n8", "hl": "e12q3"}, {"focus": "ex13", "label": "Exercice 13 — énoncé"}, {"focus": "ex13", "label": "Ex. 13 — cas 1", "reveal": "o1", "hl": "e13q1"}, {"focus": "ex13", "label": "Ex. 13 — cas 2", "reveal": "o2", "hl": "e13q2"}, {"focus": "ex13", "label": "Ex. 13 — cas 3", "reveal": "o3", "hl": "e13q3"}, {"focus": "ex13", "label": "Ex. 13 — cas 4", "reveal": "o4", "hl": "e13q4"}, {"focus": "p9", "label": "Cours p. 9"}, {"focus": "c6m", "label": "Méthode — intersection"}, {"focus": "c6b", "label": "Exemple — intersection de d1 et d4"}, {"focus": "c6b", "label": "Intersection : ×3 et ×2", "reveal": "l4"}, {"focus": "c6b", "label": "Intersection : on multiplie", "reveal": "l5"}, {"focus": "c6b", "label": "Intersection : on additionne", "reveal": "l6"}, {"focus": "c6b", "label": "Intersection : x = −1, on remplace", "reveal": "l7"}, {"focus": "c6b", "label": "Intersection : y = 2", "reveal": "l8"}, {"focus": "c6b", "label": "Intersection : conclusion", "reveal": "l9"}, {"focus": "p14", "label": "Exercices p. 4"}, {"focus": "ex14", "label": "Exercice 14 — énoncé"}, {"focus": "ex14", "label": "Ex. 14 — cas 1", "hl": "e14q1"}, {"focus": "ex14", "label": "Cas 1 : sécantes ?", "reveal": "p1l", "hl": "e14q1"}, {"focus": "ex14", "label": "Cas 1 : calcul", "reveal": "p2l", "hl": "e14q1"}, {"focus": "ex14", "label": "Cas 1 : point", "reveal": "p3l", "hl": "e14q1"}, {"focus": "ex14", "label": "Ex. 14 — cas 2", "hl": "e14q2"}, {"focus": "ex14", "label": "Cas 2 : sécantes ?", "reveal": "p4l", "hl": "e14q2"}, {"focus": "ex14", "label": "Cas 2 : calcul", "reveal": "p5l", "hl": "e14q2"}, {"focus": "ex14", "label": "Cas 2 : point", "reveal": "p6l", "hl": "e14q2"}, {"focus": "ex14", "label": "Ex. 14 — cas 3", "hl": "e14q3"}, {"focus": "ex14", "label": "Cas 3 : sécantes ?", "reveal": "p7l", "hl": "e14q3"}, {"focus": "ex14", "label": "Cas 3 : valeur de k", "reveal": "p8l", "hl": "e14q3"}, {"focus": "ex14", "label": "Cas 3 : point", "reveal": "p9l", "hl": "e14q3"}, {"focus": "all", "label": "Correction terminée"}];
+const N=steps.length, revealAt={};
+steps.forEach((s,i)=>{if(s.reveal&&revealAt[s.reveal]===undefined)revealAt[s.reveal]=i});
+const stage=document.getElementById('stage'), world=document.getElementById('world');
+let cur=0, scale=1, overview=false, peek=null;
+const isOv=()=>overview||/^(all|p\d+)$/.test(steps[cur].focus);
+function toggleOv(){if(peek){peek=null;overview=true}else overview=!overview;render()}
+
+function rectOf(id){
+ const wr=world.getBoundingClientRect();
+ let els=id==='all'?[...document.querySelectorAll('.page')]:[document.getElementById(id)];
+ if(id!=='all'&&els[0]&&els[0].dataset.group)els=[...document.querySelectorAll('[data-group="'+els[0].dataset.group+'"]')];
+ let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+ els.forEach(e=>{const r=e.getBoundingClientRect();x1=Math.min(x1,(r.left-wr.left)/scale);y1=Math.min(y1,(r.top-wr.top)/scale);x2=Math.max(x2,(r.right-wr.left)/scale);y2=Math.max(y2,(r.bottom-wr.top)/scale)});
+ const m=14;return {x:x1-m,y:y1-m,w:x2-x1+2*m,h:y2-y1+2*m};
+}
+function frame(id,instant){
+ const r=rectOf(id), st=stage.getBoundingClientRect(), m=20;
+ const s=Math.min((st.width-2*m)/r.w,(st.height-2*m)/r.h,4);
+ const tx=st.width/2-(r.x+r.w/2)*s, ty=st.height/2-(r.y+r.h/2)*s;
+ if(instant)world.classList.add('nt');
+ world.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
+ scale=s;
+ if(instant){world.getBoundingClientRect();world.classList.remove('nt')}
+}
+function render(instant){
+ const s=steps[cur];
+ for(const id in revealAt)document.getElementById(id).classList.toggle('shown',revealAt[id]<=cur);
+ document.querySelectorAll('.q').forEach(q=>q.classList.toggle('hl',(!overview||peek)&&q.id===s.hl));
+ let f=peek||(overview?'all':s.focus);
+ const el=f!=='all'&&document.getElementById(f);
+ const ex=el&&el.closest('.ex');
+ if(ex)f=ex.id;
+ window.__curEx=ex?ex.id:null;if(window.__ds)window.__ds();
+ {const fe=f==='all'?null:document.getElementById(f),pg=fe&&fe.closest('.page'),bd=document.getElementById('pbadge');
+  bd.innerHTML=pg?'📖 '+pg.dataset.label+(fe.classList.contains('ex')?'<small>'+fe.dataset.name+'</small>':''):'📖 Cours p. 7 · 8<small>Ex. p. 3 · Cours p. 9 · Ex. p. 4</small>';}
+ document.querySelectorAll('.ex').forEach(e=>e.classList.toggle('focus',(peek||!overview)&&e.id===f));
+ document.body.classList.toggle('ov',!peek&&isOv());
+ frame(f,instant);
+ document.getElementById('lbl').textContent=peek?'Zoom : '+(document.getElementById(peek).dataset.name||'')+' — étape inchangée':(overview?"Vue d'ensemble":s.label);
+ document.getElementById('cnt').textContent=(cur+1)+' / '+N;
+ document.getElementById('prog').style.width=(100*cur/(N-1))+'%';
+ history.replaceState(null,'','#e'+(cur+1));
+}
+function frameOf(i){const f=steps[i].focus;const el=f!=='all'&&document.getElementById(f);const ex=el&&el.closest('.ex');return ex?(ex.dataset.group||ex.id):f}
+function nextFrame(){let i=cur;const f=frameOf(cur);while(i<N-1&&frameOf(i)===f)i++;go(i)}
+function prevFrame(){let i=cur;const f=frameOf(cur);while(i>0&&frameOf(i)===f)i--;go(i)}
+function go(i){cur=Math.max(0,Math.min(N-1,i));overview=false;peek=null;render()}
+function fromHash(){const m=/^#e(\d+)$/.exec(location.hash);if(m){cur=Math.max(0,Math.min(N-1,+m[1]-1))}}
+document.getElementById('bn').onclick=e=>{e.stopPropagation();go(cur+1)};
+document.getElementById('bnn').onclick=e=>{e.stopPropagation();nextFrame()};
+document.getElementById('bpp').onclick=e=>{e.stopPropagation();prevFrame()};
+document.getElementById('bp').onclick=e=>{e.stopPropagation();go(cur-1)};
+document.getElementById('bo').onclick=e=>{e.stopPropagation();toggleOv()};
+document.getElementById('bf').onclick=e=>{e.stopPropagation();fs()};
+function fs(){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(err){}}
+stage.addEventListener('click',e=>{
+ if(peek){peek=null;render();return}
+ if(isOv()){const ex=e.target.closest('.ex');if(ex){peek=ex.id;render();return}}
+ e.shiftKey?go(cur-1):go(cur+1)});
+document.addEventListener('keydown',e=>{
+ const k=e.key;
+ if(e.shiftKey&&k==='ArrowRight'){e.preventDefault();nextFrame()}
+ else if(e.shiftKey&&k==='ArrowLeft'){e.preventDefault();prevFrame()}
+ else if(['ArrowRight',' ','Enter','PageDown'].includes(k)){e.preventDefault();go(cur+1)}
+ else if(['ArrowLeft','Backspace','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+ else if(k==='Home'){go(0)}else if(k==='End'){go(N-1)}
+ else if(k==='o'||k==='O'){toggleOv()}
+ else if(k==='Escape'&&peek){peek=null;render()}
+ else if(k==='f'||k==='F'){fs()}
+});
+window.addEventListener('hashchange',()=>{fromHash();overview=false;peek=null;render()});
+window.__rf=()=>render(true);
+fromHash();
+render(true);
+const ro=new ResizeObserver(()=>render(true));ro.observe(stage);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render(true));
+}
+</script>
+<script>
+{
+const BELLS=['08:10','08:55','09:00','09:45','09:50','10:35','10:55','11:40','11:45','12:30','12:35','13:20','13:25','14:10','14:15','15:00','15:05','15:50'];
+const clk=document.getElementById('clock'),T=document.getElementById('clkT'),B=document.getElementById('clkB');
+const p2=n=>String(n).padStart(2,'0');
+function tick(){
+ const d=new Date(),m=d.getHours()*60+d.getMinutes(),wd=d.getDay();
+ T.textContent=p2(d.getHours())+':'+p2(d.getMinutes());
+ let nx=null;
+ if(wd!==0&&wd!==6)nx=BELLS.find(b=>{const[h,mm]=b.split(':').map(Number);return h*60+mm>m});
+ B.textContent=nx?'Sonnerie à '+nx.replace(':','h'):'Fin des cours';
+}
+function upd(){clk.classList.toggle('on',!!document.fullscreenElement);tick()}
+document.addEventListener('fullscreenchange',upd);
+setInterval(tick,15000);upd();
+}
+</script>
+<script>
+{
+const panel=document.getElementById('rpanel'),tab=document.getElementById('rtab');
+const secs=[...panel.querySelectorAll('section')];
+function sync(){const cur=window.__curEx;const has=secs.some(s=>s.dataset.ex===cur);secs.forEach(s=>s.classList.toggle('on',!has||s.dataset.ex===cur))}
+window.__ds=sync;
+function setOpen(o){panel.classList.toggle('open',o);tab.setAttribute('aria-expanded',o);sync()}
+tab.onclick=e=>{e.stopPropagation();setOpen(!panel.classList.contains('open'))};
+document.getElementById('rclose').onclick=e=>{e.stopPropagation();setOpen(false)};
+panel.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('keydown',e=>{
+ if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey){setOpen(!panel.classList.contains('open'))}
+ else if(e.key==='Escape'&&panel.classList.contains('open')){e.stopImmediatePropagation();setOpen(false)}
+},true);
+sync();
+}
+</script>
+</body>
+</html>

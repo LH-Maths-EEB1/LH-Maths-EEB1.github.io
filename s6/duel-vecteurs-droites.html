@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Duel de maths – Vecteurs et droites</title><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body><style>
+:root{color-scheme:dark;--L:#2f7bff;--R:#ff7a1a;--ink:#f3f6ff;--p:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1426;color:var(--ink);font:16px/1.3 Nunito,system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit}
+#arena{position:fixed;inset:0;display:grid;grid-template-columns:calc(50% + var(--p)*.2%) 1fr;transition:grid-template-columns .6s cubic-bezier(.3,1.4,.5,1)}
+.side{position:relative;overflow:hidden;min-width:0}
+.inner{position:absolute;inset:0;display:flex;flex-direction:column;padding:clamp(12px,2.4vh,24px) clamp(10px,2vw,28px) clamp(40px,7vh,60px);gap:clamp(6px,1.6vh,16px)}
+body.face #arena{grid-template-columns:1fr;grid-template-rows:calc(50% + var(--p)*.08%) 1fr;transition:grid-template-rows .6s cubic-bezier(.3,1.4,.5,1)}
+body.face .inner{padding:clamp(10px,2vmin,20px) clamp(12px,3vmin,24px) clamp(16px,3vmin,26px)}
+body.face #sL .inner{transform:rotate(180deg)}
+body.face #sL{background:radial-gradient(120% 90% at 100% 0%,rgba(47,123,255,.55),transparent 60%),linear-gradient(340deg,#10224d,#0c1733)}
+body.face #sR .hd{flex-direction:row}
+body.face .qcard{font-size:clamp(16px,4.2vmin,32px);min-height:0;flex:0 0 auto}
+body.face .tile{font-size:clamp(15px,4vmin,30px)}
+body.face #wall{left:0;right:0;top:calc(50% + var(--p)*.08%);bottom:auto;width:auto;height:0;transition:top .6s cubic-bezier(.3,1.4,.5,1)}
+body.face #wall::before{top:-5px;bottom:auto;left:0;right:0;width:auto;height:10px;background:linear-gradient(90deg,#fff,#cfe0ff,#fff)}
+body.face #wall.hit::before{animation:hitv .35s}
+@keyframes hitv{50%{transform:scaleY(2.2);box-shadow:0 0 40px #fff,0 0 90px #ffe08a}}
+body.face #track{display:block;left:3px;bottom:auto;top:50%;transform:translateY(-50%);width:6px;height:min(60vh,420px);background:linear-gradient(180deg,var(--L) 0 50%,var(--R) 50%)}
+body.face #track b{left:-4px;width:14px;height:4px;top:calc(50% + var(--p)*.5%);transition:top .6s}
+body.face #timer{top:auto;bottom:0}
+body.face #hud{top:calc(50% + var(--p)*.08%);left:50%;transform:translate(-50%,-50%);transition:top .6s}
+#sL{background:radial-gradient(120% 90% at 0% 100%,rgba(47,123,255,.55),transparent 60%),linear-gradient(160deg,#10224d,#0c1733)}
+#sR{background:radial-gradient(120% 90% at 100% 100%,rgba(255,122,26,.5),transparent 60%),linear-gradient(200deg,#3d1d0b,#241208)}
+.hd{display:flex;align-items:center;gap:10px;font:700 clamp(15px,2.2vh,22px) Fredoka,sans-serif}
+#sR .hd{flex-direction:row-reverse}
+.hd .nm{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.hd .pts{background:rgba(255,255,255,.12);border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
+.qcard{background:rgba(255,255,255,.95);color:#14203a;border-radius:18px;padding:clamp(10px,2.4vh,24px) clamp(12px,2vw,22px);font-size:clamp(17px,3.4vh,34px);font-weight:700;text-align:center;min-height:22%;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.tiles{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(6px,1.4vh,14px);min-height:0}
+.tile{position:relative;border:0;border-radius:16px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);font-size:clamp(16px,3.2vh,32px);font-weight:800;cursor:pointer;display:grid;place-items:center;padding:6px 10px;min-height:0;overflow:hidden;transition:transform .1s,background .2s,opacity .2s}
+#sL .tile{box-shadow:0 5px 0 #0a1a40}#sR .tile{box-shadow:0 5px 0 #3a1a06}
+.tile:active{transform:translateY(3px)}
+.tile .k{position:absolute;left:8px;top:6px;font:700 12px Nunito;opacity:.5}
+.tile.good{background:#16a34a;border-color:#4ade80}
+.tile.bad{background:#b91c1c;border-color:#f87171;animation:sh .35s}
+.tile.dim{opacity:.35}
+.side.locked .tiles{filter:grayscale(.7) brightness(.7)}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#wall{position:absolute;top:0;bottom:0;left:calc(50% + var(--p)*.2%);width:0;transition:left .6s cubic-bezier(.3,1.4,.5,1);z-index:5;pointer-events:none}
+#wall::before{content:"";position:absolute;top:0;bottom:0;left:-5px;width:10px;background:linear-gradient(#fff,#cfe0ff,#fff);box-shadow:0 0 24px #fff,0 0 60px rgba(255,255,255,.6);border-radius:6px}
+#wall.hit::before{animation:hit .35s}
+@keyframes hit{50%{transform:scaleX(2.2);box-shadow:0 0 40px #fff,0 0 90px #ffe08a}}
+#timer{position:absolute;top:0;left:0;right:0;height:6px;background:rgba(255,255,255,.12);z-index:6}
+#timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--L),#fff,var(--R));transform-origin:center}
+#track{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:min(42vw,420px);height:10px;border-radius:5px;background:linear-gradient(90deg,var(--L) 0 50%,var(--R) 50%);z-index:6;opacity:.85}
+#track b{position:absolute;top:-6px;width:4px;height:22px;background:#fff;border-radius:2px;left:calc(50% + var(--p)*.5%);transition:left .6s;box-shadow:0 0 8px #fff}
+.ball{position:fixed;width:16px;height:16px;border-radius:50%;z-index:8;pointer-events:none}
+.flash{position:fixed;z-index:9;font:700 clamp(28px,7vh,64px) Fredoka;pointer-events:none;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.ov{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(8,12,24,.78);backdrop-filter:blur(6px)}
+.ov.on{display:grid}
+.box{background:#fff;color:#14203a;border-radius:24px;padding:clamp(16px,3vh,32px) clamp(18px,3vw,40px);width:min(720px,94vw);max-height:94vh;overflow:auto;text-align:center}
+.box h1{font:700 clamp(30px,6vh,54px) Fredoka;margin:0;line-height:1}
+.box h1 span{color:var(--L)}.box h1 em{font-style:normal;color:var(--R)}
+.box .sub{color:#55607a;margin:6px 0 14px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.row label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px;text-align:left}
+.row input{border:2px solid #dbe3f1;border-radius:12px;padding:10px 12px;font:700 17px Nunito;width:220px;color:#14203a;background:#fff}
+#nL{border-color:var(--L)}#nR{border-color:var(--R)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.chips button{border:2px solid #dbe3f1;background:#fff;color:#14203a;border-radius:999px;padding:6px 12px;min-height:40px;font-weight:800;cursor:pointer}
+.chips button[aria-pressed=true]{background:#14203a;color:#fff;border-color:#14203a}
+.go{border:0;border-radius:16px;background:linear-gradient(90deg,var(--L),var(--R));color:#fff;font:700 24px Fredoka;padding:14px 36px;margin-top:12px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.help{font-size:13.5px;color:#55607a;margin-top:12px;line-height:1.45}
+#cd{font:700 min(40vh,40vw) Fredoka;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+.win{font:700 clamp(34px,7vh,60px) Fredoka;margin:4px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;text-align:left}
+.stats div{border-radius:14px;padding:10px 14px;background:#f2f5fb;font-size:15px}
+.stats div b{font:700 18px Fredoka}
+#rot{display:none;position:fixed;inset:0;z-index:30;background:#0d1426;place-items:center;text-align:center;padding:20px;font:700 22px Fredoka}
+@media (orientation:portrait) and (max-width:700px){body:not(.face) #rot{display:grid}}
+@media (orientation:landscape) and (max-height:500px){body.face #rot{display:grid}}
+#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:2px;background:#0d1426;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px;font:700 13px Nunito;white-space:nowrap}
+#hud span{padding:3px 10px;font-variant-numeric:tabular-nums}
+#snd{border:0;background:none;padding:0 6px;font-size:14px;cursor:pointer}
+#quit{border:0;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;font:700 13px Nunito;cursor:pointer}
+</style>
+<div id="arena">
+ <section class="side" id="sL"><div class="inner"><div class="hd"><span class="nm" id="hL"></span><span class="pts" id="pL">0</span></div><div class="qcard" id="qL"></div><div class="tiles" id="tL"></div></div></section>
+ <section class="side" id="sR"><div class="inner"><div class="hd"><span class="nm" id="hR"></span><span class="pts" id="pR">0</span></div><div class="qcard" id="qR"></div><div class="tiles" id="tR"></div></div></section>
+</div>
+<div id="wall"></div><div id="timer"><i id="ti"></i></div><div id="track"><b></b></div>
+<div id="hud"><span id="rnd"></span><button id="snd" aria-label="Son">🔊</button><button id="quit">Menu</button></div>
+<div class="ov on" id="setup"><div class="box">
+ <h1><span>Duel</span> de <em>maths</em></h1><div class="sub" id="stitle"></div>
+ <div class="row"><label>À gauche<input id="nL" maxlength="16" value="Équipe bleue"></label><label>À droite<input id="nR" maxlength="16" value="Équipe orange"></label></div>
+ <div class="chips" id="themes"></div>
+ <div class="chips" id="rounds"></div>
+ <div class="chips" id="times"></div>
+ <div class="chips" id="layout"></div>
+ <button class="go" id="start">C'est parti !</button>
+ <div class="help">Les deux joueurs répondent <b>en même temps</b> à la même question. Le premier qui trouve la bonne réponse envoie une salve de billes sur le mur : plus il est rapide, plus le mur avance vers l'adversaire. Une erreur bloque le joueur pour cette question et fait reculer le mur d'un petit bond. Celui qui pousse le mur jusqu'au bout gagne, sinon celui qui l'a le plus avancé à la fin.<br>Au clavier : <b>1 2 3 4</b> à gauche, <b>7 8 9 0</b> à droite.</div>
+</div></div>
+<div class="ov" id="count"><div id="cd">3</div></div>
+<div class="ov" id="end"><div class="box"><div class="sub">Fin du duel</div><div class="win" id="winner"></div><div class="stats" id="stats"></div><button class="go" id="again">Revanche !</button><div class="help"><a href="#" id="menu" style="color:#55607a">Changer les réglages</a></div></div></div>
+<div id="rot"></div>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
+<script>
+{
+const D={"titre": "Vecteurs et droites", "sous_titre": "S6M5 · Chapitre 5", "qcm": [{"t": "Coordonnées", "q": "\\(A(1\\,;2)\\text{, }B(4\\,;6)\\text{ : }\\overrightarrow{AB}\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}3\\\\4\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}-3\\\\-4\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}5\\\\8\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}3\\\\-4\\end{pmatrix}\\)", 0]]}, {"t": "Coordonnées", "q": "\\(A(-2\\,;3)\\text{, }B(1\\,;-1)\\text{ : }\\overrightarrow{AB}\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}3\\\\-4\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}-3\\\\4\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-1\\\\2\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}3\\\\4\\end{pmatrix}\\)", 0]]}, {"t": "Coordonnées", "q": "\\(A(0\\,;-4)\\text{, }B(3\\,;2)\\text{ : }\\overrightarrow{AB}\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}3\\\\6\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}-3\\\\-6\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}3\\\\-2\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}3\\\\-6\\end{pmatrix}\\)", 0]]}, {"t": "Coordonnées", "q": "\\(A(5\\,;1)\\text{, }B(2\\,;-3)\\text{ : }\\overrightarrow{AB}\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}-3\\\\-4\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}3\\\\4\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}7\\\\-2\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-3\\\\4\\end{pmatrix}\\)", 0]]}, {"t": "Coordonnées", "q": "\\(A(-1\\,;-1)\\text{, }B(3\\,;4)\\text{ : }\\overrightarrow{AB}\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}4\\\\5\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}-4\\\\-5\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}2\\\\3\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}4\\\\-5\\end{pmatrix}\\)", 0]]}, {"t": "Coordonnées", "q": "\\(\\vec u\\begin{pmatrix}2\\\\-1\\end{pmatrix}+\\vec v\\begin{pmatrix}3\\\\4\\end{pmatrix}\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}5\\\\3\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}-1\\\\-5\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}6\\\\-4\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}5\\\\-3\\end{pmatrix}\\)", 0]]}, {"t": "Coordonnées", "q": "\\(\\vec u\\begin{pmatrix}-3\\\\2\\end{pmatrix}+\\vec v\\begin{pmatrix}1\\\\5\\end{pmatrix}\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}-2\\\\7\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}-4\\\\-3\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-3\\\\10\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-2\\\\-7\\end{pmatrix}\\)", 0]]}, {"t": "Coordonnées", "q": "\\(3\\vec u\\text{ avec }\\vec u\\begin{pmatrix}2\\\\-5\\end{pmatrix}\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}6\\\\-15\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}5\\\\-2\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}6\\\\-5\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-6\\\\15\\end{pmatrix}\\)", 0]]}, {"t": "Coordonnées", "q": "\\(\\left\\|\\vec u\\right\\|\\text{ avec }\\vec u\\begin{pmatrix}6\\\\8\\end{pmatrix}\\text{ ?}\\)", "c": [["\\(10\\)", 1], ["\\(14\\)", 0], ["\\(100\\)", 0], ["\\(\\sqrt{14}\\)", 0]]}, {"t": "Colinéarité", "q": "\\(\\det\\left(\\begin{pmatrix}2\\\\3\\end{pmatrix},\\begin{pmatrix}4\\\\6\\end{pmatrix}\\right)\\text{ ?}\\)", "c": [["\\(0\\)", 1], ["\\(24\\)", 0], ["\\(-10\\)", 0], ["\\(1\\)", 0]]}, {"t": "Colinéarité", "q": "\\(\\det\\left(\\begin{pmatrix}1\\\\-2\\end{pmatrix},\\begin{pmatrix}3\\\\5\\end{pmatrix}\\right)\\text{ ?}\\)", "c": [["\\(11\\)", 1], ["\\(-1\\)", 0], ["\\(13\\)", 0], ["\\(-11\\)", 0]]}, {"t": "Colinéarité", "q": "\\(\\det\\left(\\begin{pmatrix}-2\\\\4\\end{pmatrix},\\begin{pmatrix}1\\\\-2\\end{pmatrix}\\right)\\text{ ?}\\)", "c": [["\\(0\\)", 1], ["\\(8\\)", 0], ["\\(6\\)", 0], ["\\(1\\)", 0]]}, {"t": "Colinéarité", "q": "\\(\\det\\left(\\begin{pmatrix}3\\\\1\\end{pmatrix},\\begin{pmatrix}2\\\\5\\end{pmatrix}\\right)\\text{ ?}\\)", "c": [["\\(13\\)", 1], ["\\(17\\)", 0], ["\\(1\\)", 0], ["\\(-13\\)", 0]]}, {"t": "Colinéarité", "q": "\\(\\det\\left(\\begin{pmatrix}5\\\\-1\\end{pmatrix},\\begin{pmatrix}-10\\\\2\\end{pmatrix}\\right)\\text{ ?}\\)", "c": [["\\(0\\)", 1], ["\\(20\\)", 0], ["\\(-48\\)", 0], ["\\(1\\)", 0]]}, {"t": "Colinéarité", "q": "\\(\\text{Colinéaire à }\\begin{pmatrix}3\\\\-1\\end{pmatrix}\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}-6\\\\2\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}6\\\\2\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-1\\\\3\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}3\\\\1\\end{pmatrix}\\)", 0]]}, {"t": "Colinéarité", "q": "\\(\\begin{pmatrix}m\\\\2\\end{pmatrix}\\text{ colinéaire à }\\begin{pmatrix}6\\\\4\\end{pmatrix}\\text{ : }m=\\text{ ?}\\)", "c": [["\\(3\\)", 1], ["\\(12\\)", 0], ["\\(\\frac13\\)", 0], ["\\(-3\\)", 0]]}, {"t": "Colinéarité", "q": "\\(\\begin{pmatrix}2\\\\m\\end{pmatrix}\\text{ colinéaire à }\\begin{pmatrix}4\\\\10\\end{pmatrix}\\text{ : }m=\\text{ ?}\\)", "c": [["\\(5\\)", 1], ["\\(20\\)", 0], ["\\(8\\)", 0], ["\\(-5\\)", 0]]}, {"t": "Colinéarité", "q": "\\(A,B,C\\text{ alignés }\\iff\\text{ ?}\\)", "c": [["\\(\\det(\\overrightarrow{AB},\\overrightarrow{AC})=0\\)", 1], ["\\(AB=AC\\)", 0], ["\\(\\overrightarrow{AB}=\\overrightarrow{AC}\\)", 0], ["\\(\\det(\\overrightarrow{AB},\\overrightarrow{AC})=1\\)", 0]]}, {"t": "Vecteur directeur", "q": "\\(\\begin{cases}x=1+2k\\\\y=-3+k\\end{cases}\\text{ : vecteur directeur ?}\\)", "c": [["\\(\\begin{pmatrix}2\\\\1\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}1\\\\-3\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}1\\\\2\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-2\\\\1\\end{pmatrix}\\)", 0]]}, {"t": "Vecteur directeur", "q": "\\(\\begin{cases}x=-k\\\\y=4+3k\\end{cases}\\text{ : vecteur directeur ?}\\)", "c": [["\\(\\begin{pmatrix}-1\\\\3\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}0\\\\4\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}3\\\\-1\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}1\\\\3\\end{pmatrix}\\)", 0]]}, {"t": "Vecteur directeur", "q": "\\(\\begin{cases}x=2+3k\\\\y=5-2k\\end{cases}\\text{ : vecteur directeur ?}\\)", "c": [["\\(\\begin{pmatrix}3\\\\-2\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}2\\\\5\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-2\\\\3\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-3\\\\-2\\end{pmatrix}\\)", 0]]}, {"t": "Vecteur directeur", "q": "\\(\\begin{cases}x=1+2k\\\\y=-3+k\\end{cases}\\text{ : point pour }k=1\\text{ ?}\\)", "c": [["\\((3\\,;-2)\\)", 1], ["\\((3\\,;2)\\)", 0], ["\\((1\\,;-3)\\)", 0], ["\\((-2\\,;3)\\)", 0]]}, {"t": "Vecteur directeur", "q": "\\(\\begin{cases}x=-k\\\\y=4+3k\\end{cases}\\text{ : point pour }k=2\\text{ ?}\\)", "c": [["\\((-2\\,;10)\\)", 1], ["\\((1\\,;5)\\)", 0], ["\\((0\\,;4)\\)", 0], ["\\((10\\,;-2)\\)", 0]]}, {"t": "Vecteur directeur", "q": "\\(\\text{Vecteur directeur de }3x+2y-5=0\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}-2\\\\3\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}3\\\\2\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}2\\\\3\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-3\\\\2\\end{pmatrix}\\)", 0]]}, {"t": "Vecteur directeur", "q": "\\(\\text{Vecteur directeur de }x-4y+1=0\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}4\\\\1\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}1\\\\-4\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-4\\\\1\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}1\\\\4\\end{pmatrix}\\)", 0]]}, {"t": "Vecteur directeur", "q": "\\(\\text{Vecteur directeur de }y=2x-3\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}1\\\\2\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}2\\\\-3\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}2\\\\1\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}-3\\\\2\\end{pmatrix}\\)", 0]]}, {"t": "Vecteur directeur", "q": "\\(\\text{Vecteur directeur de }(AB)\\text{, }A(1\\,;1)\\text{, }B(3\\,;7)\\text{ ?}\\)", "c": [["\\(\\begin{pmatrix}1\\\\3\\end{pmatrix}\\)", 1], ["\\(\\begin{pmatrix}3\\\\1\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}4\\\\8\\end{pmatrix}\\)", 0], ["\\(\\begin{pmatrix}2\\\\-6\\end{pmatrix}\\)", 0]]}, {"t": "Équation de droite", "q": "\\(A(2\\,;1)\\in x-3y+1=0\\text{ ?}\\)", "c": [["oui", 1], ["non", 0], ["seulement si \\(y=0\\)", 0], ["on ne peut pas savoir", 0]]}, {"t": "Équation de droite", "q": "\\(B(1\\,;4)\\in 2x+y-5=0\\text{ ?}\\)", "c": [["non", 1], ["oui", 0], ["seulement si \\(x=0\\)", 0], ["on ne peut pas savoir", 0]]}, {"t": "Équation de droite", "q": "\\(\\text{Droite par }O\\text{, vecteur }\\begin{pmatrix}1\\\\2\\end{pmatrix}\\text{ ?}\\)", "c": [["\\(2x-y=0\\)", 1], ["\\(x+2y=0\\)", 0], ["\\(x-2y=0\\)", 0], ["\\(2x+y=0\\)", 0]]}, {"t": "Équation de droite", "q": "\\(\\text{Droite par }A(1\\,;2)\\text{, vecteur }\\begin{pmatrix}3\\\\4\\end{pmatrix}\\text{ ?}\\)", "c": [["\\(4x-3y+2=0\\)", 1], ["\\(3x+4y-11=0\\)", 0], ["\\(4x-3y-2=0\\)", 0], ["\\(4x+3y-10=0\\)", 0]]}, {"t": "Équation de droite", "q": "\\(\\text{Droite par }A(0\\,;3)\\text{, vecteur }\\begin{pmatrix}1\\\\0\\end{pmatrix}\\text{ ?}\\)", "c": [["\\(y=3\\)", 1], ["\\(x=3\\)", 0], ["\\(y=0\\)", 0], ["\\(x+y=3\\)", 0]]}, {"t": "Équation de droite", "q": "\\(\\text{Droite par }A(2\\,;0)\\text{, vecteur }\\begin{pmatrix}0\\\\1\\end{pmatrix}\\text{ ?}\\)", "c": [["\\(x=2\\)", 1], ["\\(y=2\\)", 0], ["\\(x=0\\)", 0], ["\\(x+y=2\\)", 0]]}, {"t": "Équation de droite", "q": "\\(\\text{Parallèle à }2x-y+7=0\\text{ passant par }O\\text{ ?}\\)", "c": [["\\(2x-y=0\\)", 1], ["\\(x+2y=0\\)", 0], ["\\(2x-y+7=0\\)", 0], ["\\(-x+2y=0\\)", 0]]}, {"t": "Équation de droite", "q": "\\(x+y-4=0\\text{ coupe l'axe des abscisses en ?}\\)", "c": [["\\((4\\,;0)\\)", 1], ["\\((0\\,;4)\\)", 0], ["\\((-4\\,;0)\\)", 0], ["\\((1\\,;1)\\)", 0]]}, {"t": "Équation de droite", "q": "\\(\\text{Point de }2x-y+1=0\\text{ d'abscisse }1\\text{ ?}\\)", "c": [["\\((1\\,;3)\\)", 1], ["\\((1\\,;-1)\\)", 0], ["\\((1\\,;1)\\)", 0], ["\\((1\\,;2)\\)", 0]]}, {"t": "Positions relatives", "q": "\\(2x-3y+1=0\\text{ et }-4x+6y-2=0\\text{ : ?}\\)", "c": [["confondues", 1], ["strictement parallèles", 0], ["sécantes", 0], ["perpendiculaires", 0]]}, {"t": "Positions relatives", "q": "\\(x+2y-5=0\\text{ et }3x+6y+1=0\\text{ : ?}\\)", "c": [["strictement parallèles", 1], ["confondues", 0], ["sécantes", 0], ["perpendiculaires", 0]]}, {"t": "Positions relatives", "q": "\\(3x-y+2=0\\text{ et }x+y-6=0\\text{ : ?}\\)", "c": [["sécantes", 1], ["confondues", 0], ["strictement parallèles", 0], ["perpendiculaires", 0]]}, {"t": "Positions relatives", "q": "\\(x-y=0\\text{ et }2x-2y+3=0\\text{ : ?}\\)", "c": [["strictement parallèles", 1], ["confondues", 0], ["sécantes", 0], ["perpendiculaires", 0]]}, {"t": "Positions relatives", "q": "\\(2x+y-4=0\\text{ et }x-3y+5=0\\text{ : ?}\\)", "c": [["sécantes", 1], ["confondues", 0], ["strictement parallèles", 0], ["perpendiculaires", 0]]}, {"t": "Positions relatives", "q": "\\(x+3y-2=0\\text{ et }2x+6y-4=0\\text{ : ?}\\)", "c": [["confondues", 1], ["strictement parallèles", 0], ["sécantes", 0], ["perpendiculaires", 0]]}, {"t": "Positions relatives", "q": "\\(ab'-a'b\\neq0\\text{ : les droites sont…}\\)", "c": [["sécantes", 1], ["parallèles", 0], ["confondues", 0], ["perpendiculaires", 0]]}, {"t": "Positions relatives", "q": "\\(\\text{Droites de vecteurs }\\begin{pmatrix}2\\\\1\\end{pmatrix}\\text{ et }\\begin{pmatrix}6\\\\3\\end{pmatrix}\\text{ : ?}\\)", "c": [["parallèles", 1], ["sécantes", 0], ["perpendiculaires", 0], ["confondues forcément", 0]]}, {"t": "Positions relatives", "q": "\\(\\text{Intersection de }x=2\\text{ et }y=3\\text{ ?}\\)", "c": [["\\((2\\,;3)\\)", 1], ["\\((3\\,;2)\\)", 0], ["\\((0\\,;0)\\)", 0], ["\\((2\\,;0)\\)", 0]]}, {"t": "Positions relatives", "q": "\\(\\text{Intersection de }y=x\\text{ et }y=4\\text{ ?}\\)", "c": [["\\((4\\,;4)\\)", 1], ["\\((0\\,;4)\\)", 0], ["\\((4\\,;0)\\)", 0], ["\\((1\\,;4)\\)", 0]]}, {"t": "Positions relatives", "q": "\\(\\text{Intersection de }x+y=5\\text{ et }x=1\\text{ ?}\\)", "c": [["\\((1\\,;4)\\)", 1], ["\\((4\\,;1)\\)", 0], ["\\((1\\,;5)\\)", 0], ["\\((5\\,;1)\\)", 0]]}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const tp=els=>{try{if(window.MathJax&&MathJax.typesetPromise)return MathJax.typesetPromise(els)}catch(e){}return Promise.resolve()};
+document.title='Duel de maths – '+(D.titre||'');$('stitle').textContent=[D.titre,D.sous_titre].filter(Boolean).join(' · ');
+const bank=(D.qcm||[]).filter(q=>q&&q.q&&q.c&&q.c.length>=2&&q.c.some(c=>c[1]));
+const themes=['Tout',...new Set(bank.map(q=>q.t).filter(Boolean))];
+let th='Tout',NR=15,TQ=15;
+function chips(el,vals,cur,lab,set){el.innerHTML=vals.map(v=>'<button aria-pressed="'+(v===cur)+'">'+esc(lab(v))+'</button>').join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=[...el.children].indexOf(b);set(vals[i]);[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b))}}
+if(themes.length>2)chips($('themes'),themes,th,v=>v,v=>th=v);
+chips($('rounds'),[10,15,20],NR,v=>v+' questions',v=>NR=v);
+chips($('times'),[10,15,20],TQ,v=>v+' s par question',v=>TQ=v);
+let face=matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<600;
+const setFace=v=>{face=v;document.body.classList.toggle('face',v);$('rot').textContent=v?'Tourne le téléphone en mode portrait 📱↻':'Tourne le téléphone en mode paysage 📱↻'};setFace(face);
+chips($('layout'),[false,true],face,v=>v?'Face à face : un en haut, un en bas (téléphone à plat)':'Côte à côte : gauche / droite (tableau)',setFace);
+/* ---- sons (synthétisés, aucun fichier) ---- */
+let AC=null,mute=false;try{mute=localStorage.getItem('duel-mute')==='1'}catch(e){}
+const sndBtn=$('snd');const upSnd=()=>sndBtn.textContent=mute?'🔇':'🔊';upSnd();
+sndBtn.onclick=e=>{e.stopPropagation();mute=!mute;try{localStorage.setItem('duel-mute',mute?'1':'0')}catch(e){}upSnd();if(!mute)audio()};
+function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(f,d,type,vol,when,slide){if(mute||!AC)return;const t0=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol||.2,t0+.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+.05)}
+function noise(d,vol,when,lp){if(mute||!AC)return;const t0=AC.currentTime+(when||0),n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=lp||900;g.gain.value=vol||.4;s.connect(f).connect(g).connect(AC.destination);s.start(t0)}
+const SFX={
+ beep:()=>tone(660,.12,'square',.08),
+ go:()=>{tone(880,.25,'square',.09);tone(1320,.25,'square',.05)},
+ good:()=>{[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.18,i*.07))},
+ boom:n=>{const k=Math.min(6,Math.ceil(n/4));for(let i=0;i<k;i++){noise(.18,.35,i*.05,700);tone(140,.16,'sine',.25,i*.05,55)}},
+ hit:big=>{noise(.35,big?.6:.4,0,big?500:350);tone(90,.3,'sine',.35,0,40)},
+ bad:()=>{tone(180,.28,'sawtooth',.12,0,110);tone(170,.28,'sawtooth',.08,.02,100)},
+ timeout:()=>{tone(392,.18,'triangle',.12);tone(330,.28,'triangle',.12,.16)},
+ win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.18,i*.13));tone(1047,.7,'triangle',.16,.55);tone(784,.7,'triangle',.1,.55)}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let pool=[],ri=0,p=0,cur=null,locked={L:false,R:false},over=true,t0=0,raf=0,stats,timerTO=null;
+const setP=v=>{p=Math.max(-100,Math.min(100,v));document.documentElement.style.setProperty('--p',p);$('wall').classList.remove('hit');void $('wall').offsetWidth;$('wall').classList.add('hit')};
+const SK='duel-vus-'+(D.titre||'')+'-'+bank.length;let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem(SK)||'[]'))}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem(SK,JSON.stringify([...seen]))}catch(e){}};
+function start(){const cand=bank.map((q,i)=>i).filter(i=>th==='Tout'||bank[i].t===th);if(!cand.length){$('stitle').textContent='Aucune question pour ce thème.';return}
+ let fresh=cand.filter(i=>!seen.has(i));if(fresh.length<Math.min(NR,cand.length)){cand.forEach(i=>seen.delete(i));fresh=cand.slice()}
+ pool=shuf(fresh).concat(shuf(cand.filter(i=>!fresh.includes(i)))).map(i=>({...bank[i],_i:i}));
+ stats={L:{ok:0,ko:0,t:0},R:{ok:0,ko:0,t:0}};ri=0;p=0;document.documentElement.style.setProperty('--p',0);$('pL').textContent=0;$('pR').textContent=0;
+ $('hL').textContent=$('nL').value||'Gauche';$('hR').textContent=$('nR').value||'Droite';
+ $('setup').classList.remove('on');$('end').classList.remove('on');$('count').classList.add('on');let n=3;$('cd').textContent=n;SFX.beep();
+ const iv=setInterval(()=>{n--;if(n>0){$('cd').textContent=n;SFX.beep()}else if(n===0){$('cd').textContent='Go !';SFX.go()}else{clearInterval(iv);$('count').classList.remove('on');next()}},700)}
+function next(){if(Math.abs(p)>=100||ri>=Math.min(NR,pool.length))return finish();
+ const q=pool[ri++];seen.add(q._i);saveSeen();cur={q,c:shuf(q.c)};locked={L:false,R:false};over=false;$('rnd').textContent='Q '+ri+' / '+Math.min(NR,pool.length);
+ for(const s of['L','R']){$('s'+s).classList.remove('locked');$('q'+s).innerHTML=esc(q.q);const keys=s==='L'?['1','2','3','4']:['7','8','9','0'];
+  $('t'+s).innerHTML=cur.c.map((c,i)=>'<button class="tile" data-s="'+s+'" data-i="'+i+'"><span class="k">'+keys[i]+'</span><span>'+esc(c[0])+'</span></button>').join('')}
+ tp([$('sL'),$('sR')]).then(()=>{if(over)return;t0=performance.now();tick()})}
+function tick(){cancelAnimationFrame(raf);const f=()=>{if(over)return;const e=(performance.now()-t0)/1000;$('ti').style.transform='scaleX('+Math.max(0,1-e/TQ)+')';if(e>=TQ){reveal();SFX.timeout();setTimeout(next,1500);return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function reveal(){over=true;for(const s of['L','R'])[...$('t'+s).children].forEach((b,i)=>{if(cur.c[i][1])b.classList.add('good');else if(!b.classList.contains('bad'))b.classList.add('dim')})}
+function answer(s,i){if(over||locked[s]||!cur||i>=cur.c.length)return;const btn=$('t'+s).children[i];const e=(performance.now()-t0)/1000;const o=s==='L'?'R':'L';
+ if(cur.c[i][1]){const push=Math.round(8+12*Math.max(0,1-e/TQ));stats[s].ok++;stats[s].t+=e;reveal();btn.classList.add('good');SFX.good();
+  $('p'+s).textContent=+$('p'+s).textContent+push;setTimeout(()=>SFX.boom(push),120);fire(s,push);setTimeout(()=>{setP(p+(s==='L'?push:-push));SFX.hit(push>=15);pop('+'+push,s)},620);setTimeout(next,2000)}
+ else{stats[s].ko++;locked[s]=true;btn.classList.add('bad');SFX.bad();$('s'+s).classList.add('locked');setP(p+(s==='L'?-4:4));pop('−4',s,true);
+  if(locked[o]){reveal();setTimeout(next,1500)}}}
+function fire(s,n){const w=$('wall').getBoundingClientRect();const k=Math.min(10,Math.ceil(n/2));const fc=document.body.classList.contains('face');const W=innerWidth,H=innerHeight;
+ for(let j=0;j<k;j++){const b=document.createElement('div');b.className='ball';b.style.background=s==='L'?'radial-gradient(circle at 30% 30%,#fff,#2f7bff)':'radial-gradient(circle at 30% 30%,#fff,#ff7a1a)';
+  const r=.1+.8*Math.random();let x0,y0,x1,y1;
+  if(fc){x0=W*r;y0=s==='L'?-20:H+4;x1=W*(.1+.8*Math.random());y1=w.top-8+(s==='L'?-6:6)}
+  else{x0=s==='L'?-20:W+4;y0=H*r;x1=w.left-8+(s==='L'?-6:6);y1=H*(.1+.8*Math.random())}
+  b.style.left=x0+'px';b.style.top=y0+'px';document.body.appendChild(b);
+  const dx=x1-x0,dy=y1-y0;try{b.animate([{transform:'translate(0,0) scale(.7)'},{transform:'translate('+dx+'px,'+dy+'px) scale(1)'}],{duration:420,delay:j*45,easing:'cubic-bezier(.5,0,1,1)',fill:'forwards'}).onfinish=()=>b.remove()}catch(e){b.remove()}}}
+function pop(txt,s,bad){const f=document.createElement('div');f.className='flash';f.textContent=txt;f.style.color=bad?'#f87171':'#fff';const r=$('s'+s).getBoundingClientRect();f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top+r.height*.45)+'px';document.body.appendChild(f);
+ try{const rt=document.body.classList.contains('face')&&s==='L'?' rotate(180deg)':'';f.animate([{opacity:0,transform:'translateY(20px) scale(.6)'+rt},{opacity:1,transform:'translateY(0) scale(1.1)'+rt},{opacity:0,transform:'translateY(-40px) scale(1)'+rt}],{duration:1100,fill:'forwards'}).onfinish=()=>f.remove()}catch(e){f.remove()}}
+function finish(){over=true;cancelAnimationFrame(raf);const nL=$('hL').textContent,nR=$('hR').textContent;
+ $('winner').innerHTML=p>0?'<span style="color:var(--L)">'+esc(nL)+'</span> gagne !':p<0?'<span style="color:var(--R)">'+esc(nR)+'</span> gagne !':'Égalité parfaite !';
+ const st=(s,n)=>'<div><b style="color:var(--'+s+')">'+esc(n)+'</b><br>'+stats[s].ok+' bonne'+(stats[s].ok>1?'s':'')+' réponse'+(stats[s].ok>1?'s':'')+' · '+stats[s].ko+' erreur'+(stats[s].ko>1?'s':'')+'<br>'+(stats[s].ok?'Temps moyen : '+(stats[s].t/stats[s].ok).toFixed(1).replace('.',',')+' s':'—')+'</div>';
+ $('stats').innerHTML=st('L',nL)+st('R',nR);$('end').classList.add('on');SFX.win()}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.tile');if(!b)return;e.preventDefault();answer(b.dataset.s,+b.dataset.i)});
+const KL={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3},KR={Digit7:0,Digit8:1,Digit9:2,Digit0:3,Numpad7:0,Numpad8:1,Numpad9:2,Numpad0:3};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code in KL)answer('L',KL[e.code]);else if(e.code in KR)answer('R',KR[e.code])});
+$('start').onclick=()=>{audio();start()};$('again').onclick=()=>{audio();start()};
+$('menu').onclick=e=>{e.preventDefault();$('end').classList.remove('on');$('setup').classList.add('on')};
+$('quit').onclick=()=>{over=true;cancelAnimationFrame(raf);$('setup').classList.add('on')};
+if(!bank.length){$('start').disabled=true;$('stitle').textContent='Aucune question dans la banque.'}
+}
+</script>
+</body></html>
